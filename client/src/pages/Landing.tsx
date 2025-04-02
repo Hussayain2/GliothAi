@@ -71,6 +71,40 @@ export default function Landing() {
               backgroundSize: '30px 30px'
             }}></div>
           </div>
+          
+          {/* Light star vectors */}
+          <div className="absolute top-40 left-1/4 opacity-5">
+            <svg width="240" height="240" viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg">
+              <g className="shimmer-effect">
+                {/* Star rays */}
+                <line x1="120" y1="20" x2="120" y2="220" stroke="rgba(255,255,255,0.3)" strokeWidth="0.5" />
+                <line x1="20" y1="120" x2="220" y2="120" stroke="rgba(255,255,255,0.3)" strokeWidth="0.5" />
+                <line x1="45" y1="45" x2="195" y2="195" stroke="rgba(255,255,255,0.2)" strokeWidth="0.5" />
+                <line x1="195" y1="45" x2="45" y2="195" stroke="rgba(255,255,255,0.2)" strokeWidth="0.5" />
+                
+                {/* Flare circles */}
+                <circle cx="120" cy="120" r="8" fill="rgba(255,255,255,0.5)" className="pulse-animation" />
+                <circle cx="120" cy="120" r="30" fill="none" stroke="rgba(255,255,255,0.1)" strokeWidth="0.5" className="pulse-animation" style={{animationDelay: '1s'}} />
+                <circle cx="120" cy="120" r="50" fill="none" stroke="rgba(255,255,255,0.05)" strokeWidth="0.3" className="pulse-animation" style={{animationDelay: '2s'}} />
+              </g>
+            </svg>
+          </div>
+          
+          <div className="absolute bottom-60 right-1/4 opacity-5">
+            <svg width="160" height="160" viewBox="0 0 160 160" xmlns="http://www.w3.org/2000/svg">
+              <g className="shimmer-effect">
+                {/* Star rays */}
+                <line x1="80" y1="20" x2="80" y2="140" stroke="rgba(255,255,255,0.2)" strokeWidth="0.5" />
+                <line x1="20" y1="80" x2="140" y2="80" stroke="rgba(255,255,255,0.2)" strokeWidth="0.5" />
+                <line x1="35" y1="35" x2="125" y2="125" stroke="rgba(255,255,255,0.15)" strokeWidth="0.5" />
+                <line x1="125" y1="35" x2="35" y2="125" stroke="rgba(255,255,255,0.15)" strokeWidth="0.5" />
+                
+                {/* Flare circle */}
+                <circle cx="80" cy="80" r="5" fill="rgba(255,255,255,0.4)" className="pulse-animation" />
+                <circle cx="80" cy="80" r="20" fill="none" stroke="rgba(255,255,255,0.1)" strokeWidth="0.3" className="pulse-animation" style={{animationDelay: '0.5s'}} />
+              </g>
+            </svg>
+          </div>
 
           {/* Vertical timeline markers */}
           <div className="absolute left-1/3 h-full w-px bg-gradient-to-b from-transparent via-white/10 to-transparent"></div>
