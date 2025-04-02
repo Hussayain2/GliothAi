@@ -177,28 +177,27 @@ export default function Landing() {
         {/* Extremely minimal main content container - Scale AI style */}
         <div className="max-w-3xl mx-auto px-5 relative z-10">
           {/* Ultra-minimalist heading with benefits as revolving text - Scale AI style */}
-          <h1 className="text-4xl sm:text-5xl font-light tracking-tight text-center leading-[1.1] mb-4 text-white">
-            Glioth
+          <h1 className="text-4xl sm:text-5xl font-light tracking-tight text-center leading-[1.1] mb-8 text-white">
+            Glioth: <span className="text-white/80">
+              <TypeAnimation
+                sequence={[
+                  'save time with intelligent workflow',
+                  2000,
+                  'reduce errors with AI assistance',
+                  2000,
+                  'streamline clinical communications',
+                  2000,
+                  'optimize resource allocation',
+                  2000,
+                  'HIPAA-compliant documentation',
+                  2000,
+                ]}
+                wrapper="span"
+                speed={50}
+                repeat={Infinity}
+              />
+            </span>
           </h1>
-          <h2 className="text-xl font-light tracking-tight text-center leading-[1.1] mb-8 text-white/80">
-            <TypeAnimation
-              sequence={[
-                'Save time with intelligent workflow',
-                2000,
-                'Reduce errors with AI assistance',
-                2000,
-                'Streamline clinical communications',
-                2000,
-                'Optimize resource allocation',
-                2000,
-                'HIPAA-compliant documentation',
-                2000,
-              ]}
-              wrapper="span"
-              speed={50}
-              repeat={Infinity}
-            />
-          </h2>
           
           {/* Clean, crisp description - ChatGPT style */}
           <p className="text-sm md:text-base text-center text-white/60 max-w-xl mx-auto mb-10 leading-relaxed font-light">
