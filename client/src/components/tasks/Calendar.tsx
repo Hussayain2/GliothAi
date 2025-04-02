@@ -1,7 +1,8 @@
 import { useState, useEffect } from "react";
 import { Task } from "@shared/schema";
 import { Skeleton } from "@/components/ui/skeleton";
-import { startOfMonth, endOfMonth, startOfWeek, endOfWeek, eachDayOfInterval, format, isSameMonth, isToday } from "date-fns";
+import { startOfMonth, endOfMonth, startOfWeek, endOfWeek, eachDayOfInterval, format, isSameMonth, isToday, isPast, isFuture } from "date-fns";
+import { Video, Link, Calendar as CalendarIcon } from "lucide-react";
 
 interface CalendarProps {
   currentDate: Date;
@@ -40,6 +41,26 @@ export default function Calendar({ currentDate, view, getTasksForDate, isLoading
     return format(date, "h:mm a");
   };
   
+  // Get meeting status indicator
+  const getMeetingStatusIndicator = (task: Task) => {
+    if (task.taskType !== 'event' || !task.startTime || !task.meetingPlatform) return null;
+    
+    const startTime = new Date(task.startTime);
+    const endTime = task.endTime ? new Date(task.endTime) : null;
+    
+    // If the meeting is happening now (started but not ended)
+    if (isPast(startTime) && (!endTime || isFuture(endTime))) {
+      return (
+        <span className="ml-1 inline-flex items-center">
+          <div className="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse mr-1"></div>
+          <span className="text-green-400">Live</span>
+        </span>
+      );
+    }
+    
+    return null;
+  };
+  
   // Render a single calendar event
   const renderEvent = (task: Task, colorClass: string = "bg-zinc-900 border-white/10") => {
     let timeDisplay = "";
@@ -53,11 +74,28 @@ export default function Calendar({ currentDate, view, getTasksForDate, isLoading
     }
     
     return (
-      <div key={task.id} className={`px-1.5 py-0.5 mb-1 text-xs rounded border-l-2 truncate ${colorClass}`}>
-        {timeDisplay && (
-          <span className="font-light text-white/80">{timeDisplay} </span>
-        )}
-        <span className="text-white/90">{task.title}</span>
+      <div key={task.id} className={`px-1.5 py-0.5 mb-1 text-xs rounded border-l-2 ${colorClass}`}>
+        <div className="flex items-center justify-between truncate">
+          <div className="truncate">
+            {timeDisplay && (
+              <span className="font-light text-white/80">{timeDisplay} </span>
+            )}
+            <span className="text-white/90">{task.title}</span>
+            {getMeetingStatusIndicator(task)}
+          </div>
+          
+          {task.taskType === 'event' && task.meetingPlatform && task.meetingLink && (
+            <a 
+              href={task.meetingLink}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="ml-1 flex-shrink-0 text-white/50 hover:text-white/90 transition-colors"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <Video className="h-3 w-3" />
+            </a>
+          )}
+        </div>
       </div>
     );
   };

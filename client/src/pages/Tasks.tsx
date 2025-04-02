@@ -323,30 +323,66 @@ export default function Tasks() {
                     
                     {taskType === "event" && (
                       <>
-                        
-                        <FormField
-                          control={form.control}
-                          name="meetingPlatform"
-                          render={({ field }) => (
-                            <FormItem>
-                              <FormLabel className="text-white/70">Meeting Platform</FormLabel>
-                              <Select onValueChange={field.onChange} defaultValue={field.value}>
-                                <FormControl>
-                                  <SelectTrigger className="bg-zinc-900 border-white/5 text-white/80">
-                                    <SelectValue placeholder="Select platform" />
-                                  </SelectTrigger>
-                                </FormControl>
-                                <SelectContent className="bg-zinc-900 border-white/5 text-white/80">
-                                  <SelectItem value="zoom">Zoom</SelectItem>
-                                  <SelectItem value="google_meet">Google Meet</SelectItem>
-                                  <SelectItem value="teams">Microsoft Teams</SelectItem>
-                                  <SelectItem value="other">Other</SelectItem>
-                                </SelectContent>
-                              </Select>
-                              <FormMessage className="text-red-400" />
-                            </FormItem>
-                          )}
-                        />
+                        <div className="space-y-1 mb-4">
+                          <FormLabel className="text-white/70">Meeting Details</FormLabel>
+                          <div className="flex gap-3 items-start">
+                            <FormField
+                              control={form.control}
+                              name="meetingPlatform"
+                              render={({ field }) => (
+                                <FormItem className="flex-1">
+                                  <Select 
+                                    onValueChange={(value) => {
+                                      field.onChange(value);
+                                      
+                                      // Auto-generate meeting links based on platform
+                                      if (value === "zoom") {
+                                        const meetingId = Math.floor(Math.random() * 1000000000).toString().padStart(9, '0');
+                                        form.setValue("meetingLink", `https://zoom.us/j/${meetingId}`);
+                                      } else if (value === "google_meet") {
+                                        const meetCode = Array.from({length: 3}, () => 
+                                          String.fromCharCode(97 + Math.floor(Math.random() * 26))).join('') + 
+                                          '-' + Array.from({length: 4}, () => 
+                                          String.fromCharCode(97 + Math.floor(Math.random() * 26))).join('');
+                                        form.setValue("meetingLink", `https://meet.google.com/${meetCode}`);
+                                      } else if (value === "teams") {
+                                        const meetingId = Math.random().toString(36).substring(2, 10);
+                                        form.setValue("meetingLink", `https://teams.microsoft.com/l/meetup-join/${meetingId}`);
+                                      } else {
+                                        // For "other", don't auto-generate
+                                        form.setValue("meetingLink", "");
+                                      }
+                                    }} 
+                                    defaultValue={field.value}
+                                  >
+                                    <FormControl>
+                                      <SelectTrigger className="bg-zinc-900 border-white/5 text-white/80">
+                                        <SelectValue placeholder="Select platform" />
+                                      </SelectTrigger>
+                                    </FormControl>
+                                    <SelectContent className="bg-zinc-900 border-white/5 text-white/80">
+                                      <SelectItem value="zoom">Zoom</SelectItem>
+                                      <SelectItem value="google_meet">Google Meet</SelectItem>
+                                      <SelectItem value="teams">Microsoft Teams</SelectItem>
+                                      <SelectItem value="other">Other</SelectItem>
+                                    </SelectContent>
+                                  </Select>
+                                  <FormMessage className="text-red-400" />
+                                </FormItem>
+                              )}
+                            />
+                            
+                            {/* Meeting Status Badge */}
+                            {form.watch("meetingPlatform") && (
+                              <div className="flex items-center h-10 px-3 bg-zinc-900 rounded-md border border-white/5">
+                                <div className="flex items-center">
+                                  <div className="w-2 h-2 rounded-full bg-green-500 animate-pulse mr-2"></div>
+                                  <span className="text-xs text-white/70">Ready</span>
+                                </div>
+                              </div>
+                            )}
+                          </div>
+                        </div>
                         
                         <FormField
                           control={form.control}
@@ -354,14 +390,35 @@ export default function Tasks() {
                           render={({ field }) => (
                             <FormItem>
                               <FormLabel className="text-white/70">Meeting Link</FormLabel>
-                              <FormControl>
-                                <Input 
-                                  placeholder="https://zoom.us/j/123456789" 
-                                  className="bg-zinc-900 border-white/5 text-white/80"
-                                  {...field}
-                                  value={field.value || ""}
-                                />
-                              </FormControl>
+                              <div className="flex items-center gap-2">
+                                <FormControl className="flex-1">
+                                  <Input 
+                                    placeholder={form.watch("meetingPlatform") === "other" ? 
+                                      "Enter custom meeting URL" : "Auto-generated link (can be edited)"}
+                                    className="bg-zinc-900 border-white/5 text-white/80"
+                                    {...field}
+                                    value={field.value || ""}
+                                  />
+                                </FormControl>
+                                {field.value && (
+                                  <Button
+                                    type="button"
+                                    variant="outline"
+                                    className="h-10 px-3 bg-zinc-900 border-white/5 text-white/70 hover:bg-zinc-800 hover:text-white transition-colors"
+                                    onClick={() => {
+                                      // Copy to clipboard
+                                      navigator.clipboard.writeText(field.value || "");
+                                    }}
+                                  >
+                                    Copy
+                                  </Button>
+                                )}
+                              </div>
+                              <div className="text-xs text-white/40 mt-1">
+                                {form.watch("meetingPlatform") === "other" ? 
+                                  "Enter your custom meeting URL" : 
+                                  "A link has been auto-generated. You can edit it if needed."}
+                              </div>
                               <FormMessage className="text-red-400" />
                             </FormItem>
                           )}

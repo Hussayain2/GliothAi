@@ -1,7 +1,7 @@
 import { Task } from "@shared/schema";
 import { Checkbox } from "@/components/ui/checkbox";
-import { format } from "date-fns";
-import { Plus } from "lucide-react";
+import { format, isFuture, isPast, isToday } from "date-fns";
+import { Calendar, Link, Plus, Video } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 
 interface TaskListProps {
@@ -30,8 +30,82 @@ export default function TaskList({ tasks, isLoading, onToggleTask }: TaskListPro
   const incompleteTask = tasks.filter(task => !task.isCompleted);
   const completedTasks = tasks.filter(task => task.isCompleted);
   
+  // Get meeting status
+  const getMeetingStatus = (task: Task) => {
+    if (task.taskType !== 'event' || !task.startTime || !task.meetingPlatform) return null;
+    
+    const now = new Date();
+    const startTime = new Date(task.startTime);
+    const endTime = task.endTime ? new Date(task.endTime) : null;
+    
+    // If the meeting is happening now (started but not ended)
+    if (isPast(startTime) && (!endTime || isFuture(endTime))) {
+      return (
+        <div className="flex items-center gap-1 bg-green-500/20 text-green-400 px-2 py-0.5 rounded-sm text-xs">
+          <div className="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse"></div>
+          <span>Live</span>
+        </div>
+      );
+    }
+    
+    // If the meeting is today but not started yet
+    if (isToday(startTime) && isFuture(startTime)) {
+      return (
+        <div className="flex items-center gap-1 bg-blue-500/10 text-blue-400 px-2 py-0.5 rounded-sm text-xs">
+          <Calendar className="w-3 h-3" />
+          <span>Today</span>
+        </div>
+      );
+    }
+    
+    // If the meeting is in the future
+    if (isFuture(startTime)) {
+      return (
+        <div className="flex items-center gap-1 bg-zinc-800 text-white/60 px-2 py-0.5 rounded-sm text-xs">
+          <Calendar className="w-3 h-3" />
+          <span>Upcoming</span>
+        </div>
+      );
+    }
+    
+    // If the meeting is past
+    return (
+      <div className="flex items-center gap-1 bg-zinc-800 text-white/40 px-2 py-0.5 rounded-sm text-xs">
+        <span>Ended</span>
+      </div>
+    );
+  };
+  
   // Get badge for task based on priority or due time
   const getTaskBadge = (task: Task) => {
+    // For meetings with platform and link, show special indicator
+    if (task.taskType === 'event' && task.meetingPlatform && task.meetingLink) {
+      const platformLabels = {
+        'zoom': 'Zoom',
+        'google_meet': 'Meet',
+        'teams': 'Teams',
+        'other': 'Meeting'
+      };
+      
+      const platformLabel = platformLabels[task.meetingPlatform as keyof typeof platformLabels] || 'Meeting';
+      
+      return (
+        <div className="ml-auto flex items-center gap-2">
+          {getMeetingStatus(task)}
+          <a 
+            href={task.meetingLink} 
+            target="_blank" 
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs bg-zinc-900 hover:bg-zinc-800 text-white/60 hover:text-white transition-colors border border-white/5 focus:outline-none focus:ring-1 focus:ring-white/20"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <Video className="w-3 h-3" />
+            {platformLabel}
+          </a>
+        </div>
+      );
+    }
+    
     // If task has start and end times
     if (task.startTime && task.endTime) {
       return (
