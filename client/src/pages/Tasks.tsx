@@ -34,66 +34,63 @@ export default function Tasks() {
 
   return (
     <div className="h-full flex flex-col">
-      <div className="h-full flex flex-col bg-background text-foreground">
-        <div className="p-4 border-b border-border/30 flex justify-between items-center">
-          <h2 className="text-lg font-medium text-foreground">Tasks & Calendar</h2>
+      <div className="h-full flex flex-col bg-black text-white">
+        <div className="p-4 border-b border-white/5 flex justify-between items-center">
+          <h2 className="text-lg font-light text-white">Tasks & Calendar</h2>
           <div className="flex space-x-2">
-            <Button 
-              variant="outline" 
-              size="sm" 
-              className="flex items-center gap-1.5"
+            <button 
+              className="flex items-center gap-1.5 py-1.5 px-3 bg-zinc-900 border border-white/5 hover:bg-zinc-800 text-white/60 hover:text-white/80 transition-colors duration-200 rounded-md text-xs"
             >
-              <Filter className="h-4 w-4 opacity-70" />
+              <Filter className="h-3.5 w-3.5" />
               Filter
-            </Button>
-            <Button variant="secondary" className="flex items-center gap-1.5">
-              <Plus className="h-4 w-4" />
+            </button>
+            <button className="flex items-center gap-1.5 py-1.5 px-3 bg-white text-black hover:bg-white/90 transition-colors duration-200 rounded-md text-xs">
+              <Plus className="h-3.5 w-3.5" />
               Add Task
-            </Button>
+            </button>
           </div>
         </div>
         
         {/* Calendar header */}
-        <div className="px-4 py-3 flex items-center justify-between border-b border-border/30">
+        <div className="px-4 py-3 flex items-center justify-between border-b border-white/5">
           <div className="flex items-center">
             <button 
-              className="p-1 rounded-full hover:bg-muted/60 text-foreground/70 transition-colors"
+              className="p-1.5 rounded-md hover:bg-zinc-900 text-white/60 hover:text-white/80 transition-colors"
               onClick={navigatePrevious}
             >
-              <ChevronLeft className="h-5 w-5" />
+              <ChevronLeft className="h-4 w-4" />
             </button>
-            <h3 className="text-lg font-medium text-foreground mx-4">{monthYearDisplay}</h3>
+            <h3 className="text-base font-light text-white mx-4">{monthYearDisplay}</h3>
             <button 
-              className="p-1 rounded-full hover:bg-muted/60 text-foreground/70 transition-colors"
+              className="p-1.5 rounded-md hover:bg-zinc-900 text-white/60 hover:text-white/80 transition-colors"
               onClick={navigateNext}
             >
-              <ChevronRight className="h-5 w-5" />
+              <ChevronRight className="h-4 w-4" />
             </button>
           </div>
           
           <div className="flex space-x-2">
-            <Button 
-              variant={calendarView === "month" ? "secondary" : "ghost"} 
-              size="sm"
+            <button 
+              className="px-3 py-1.5 text-xs rounded-md bg-white text-black hover:bg-white/90 transition-colors"
               onClick={goToToday}
             >
               Today
-            </Button>
-            <div className="border-r border-border/30 mx-1"></div>
+            </button>
+            <div className="border-r border-white/5 mx-1"></div>
             <button 
-              className={`px-3 py-1 text-sm rounded-md transition-colors ${calendarView === 'day' ? 'bg-accent text-accent-foreground' : 'text-muted-foreground hover:bg-muted/60'}`}
+              className={`px-3 py-1.5 text-xs rounded-md transition-colors ${calendarView === 'day' ? 'bg-white/10 text-white' : 'text-white/60 hover:bg-zinc-900 hover:text-white/80'}`}
               onClick={() => setCalendarView('day')}
             >
               Day
             </button>
             <button 
-              className={`px-3 py-1 text-sm rounded-md transition-colors ${calendarView === 'week' ? 'bg-accent text-accent-foreground' : 'text-muted-foreground hover:bg-muted/60'}`}
+              className={`px-3 py-1.5 text-xs rounded-md transition-colors ${calendarView === 'week' ? 'bg-white/10 text-white' : 'text-white/60 hover:bg-zinc-900 hover:text-white/80'}`}
               onClick={() => setCalendarView('week')}
             >
               Week
             </button>
             <button 
-              className={`px-3 py-1 text-sm rounded-md transition-colors ${calendarView === 'month' ? 'bg-accent text-accent-foreground' : 'text-muted-foreground hover:bg-muted/60'}`}
+              className={`px-3 py-1.5 text-xs rounded-md transition-colors ${calendarView === 'month' ? 'bg-white/10 text-white' : 'text-white/60 hover:bg-zinc-900 hover:text-white/80'}`}
               onClick={() => setCalendarView('month')}
             >
               Month
@@ -112,7 +109,8 @@ export default function Tasks() {
         </div>
         
         {/* Task list */}
-        <div className="border-t border-border/30 p-4">
+        <div className="border-t border-white/5 p-4">
+          <h3 className="text-sm font-light text-white/80 mb-3">Today's Tasks</h3>
           <TaskList
             tasks={todaysTasks || []}
             isLoading={isLoading}

@@ -28,12 +28,12 @@ function Router() {
     <>
       {isAppPage ? (
         // App layout with sidebar for authenticated pages
-        <div className="h-screen overflow-hidden bg-background text-foreground flex">
+        <div className="h-screen overflow-hidden bg-black text-white flex">
           {/* Sidebar component */}
           <Sidebar />
 
           {/* Main content - ChatGPT style content area */}
-          <main className="flex-1 overflow-hidden flex flex-col">
+          <main className="flex-1 overflow-hidden flex flex-col bg-black">
             <div className="flex-1 overflow-hidden">
               <Switch>
                 <Route path="/assistant" component={AIAssistant} />

@@ -23,13 +23,13 @@ function MessageBubble({ message }: { message: MessageType }) {
   return (
     <div className={cn(
       "py-5 px-4 md:px-8 lg:px-16 xl:px-32 flex items-start message-bubble",
-      isUserMessage ? "user-message" : "ai-message",
+      isUserMessage ? "bg-zinc-950 border-b border-white/5" : "bg-black border-b border-white/5",
     )}>
       <div className="flex-1 min-w-0">
-        <div className="text-sm text-muted-foreground mb-1.5">
+        <div className="text-xs text-white/40 mb-1.5 font-light">
           {isUserMessage ? "You" : "Glioth"}
         </div>
-        <div className="whitespace-pre-wrap break-words leading-relaxed text-foreground/90">
+        <div className="whitespace-pre-wrap break-words leading-relaxed text-white/90 text-sm font-light">
           {message.content}
         </div>
       </div>
@@ -40,15 +40,15 @@ function MessageBubble({ message }: { message: MessageType }) {
 // Typing indicator component
 function TypingIndicator() {
   return (
-    <div className="py-5 px-4 md:px-8 lg:px-16 xl:px-32 flex items-start ai-message">
+    <div className="py-5 px-4 md:px-8 lg:px-16 xl:px-32 flex items-start bg-black border-b border-white/5">
       <div className="flex-1 min-w-0">
-        <div className="text-sm text-muted-foreground mb-1.5">
+        <div className="text-xs text-white/40 mb-1.5 font-light">
           Glioth
         </div>
         <div className="flex space-x-1 items-center">
-          <div className="typing-dot w-2 h-2 rounded-full bg-foreground/50"></div>
-          <div className="typing-dot w-2 h-2 rounded-full bg-foreground/50"></div>
-          <div className="typing-dot w-2 h-2 rounded-full bg-foreground/50"></div>
+          <div className="typing-dot w-1.5 h-1.5 rounded-full bg-white/50"></div>
+          <div className="typing-dot w-1.5 h-1.5 rounded-full bg-white/50"></div>
+          <div className="typing-dot w-1.5 h-1.5 rounded-full bg-white/50"></div>
         </div>
       </div>
     </div>
@@ -69,16 +69,14 @@ function FollowUpOptions({
     <div className="mt-2 px-4 md:px-8 lg:px-16 xl:px-32">
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-4">
         {options.map((option, index) => (
-          <Button
+          <button
             key={index}
-            variant="outline"
-            size="sm"
             onClick={() => onSelect(option)}
-            className="justify-start h-auto py-2.5 px-3 text-sm border-border/30 hover:bg-accent/50 text-left scale-transition shadow-none"
+            className="flex items-center justify-start bg-zinc-900 border border-white/5 hover:bg-zinc-800 transition-colors duration-200 rounded-md py-2 px-3 text-sm text-white/80"
           >
-            <Sparkles className="h-3.5 w-3.5 mr-2 opacity-70" />
-            <span className="truncate">{option.text}</span>
-          </Button>
+            <Sparkles className="h-3 w-3 mr-2 text-white/40" />
+            <span className="truncate font-light">{option.text}</span>
+          </button>
         ))}
       </div>
     </div>
@@ -88,30 +86,29 @@ function FollowUpOptions({
 // Suggested actions component
 function SuggestedActions() {
   const actions = [
-    { icon: <MessageSquare className="h-4 w-4" />, text: "Start a new conversation with Lucy" },
-    { icon: <Calendar className="h-4 w-4" />, text: "Book appointment for Lucy at 4pm" },
-    { icon: <FileText className="h-4 w-4" />, text: "Create invoice for $99" },
+    { icon: <MessageSquare className="h-3.5 w-3.5" />, text: "Start a new conversation with Lucy" },
+    { icon: <Calendar className="h-3.5 w-3.5" />, text: "Book appointment for Lucy at 4pm" },
+    { icon: <FileText className="h-3.5 w-3.5" />, text: "Create invoice for $99" },
   ];
   
   return (
     <div className="px-4 md:px-8 lg:px-16 xl:px-32 mb-8">
       <div className="max-w-3xl mx-auto">
         <div className="mb-4 mt-4 flex items-center gap-2">
-          <Sparkles className="h-3.5 w-3.5 opacity-70" />
-          <span className="text-sm text-muted-foreground">Suggested actions</span>
+          <Sparkles className="h-3 w-3 text-white/40" />
+          <span className="text-xs text-white/40 font-light">Suggested actions</span>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           {actions.map((action, index) => (
-            <Button 
-              key={index} 
-              variant="outline" 
-              className="h-auto py-3 justify-start text-left scale-transition border-border/30 hover:bg-accent/50 shadow-none"
+            <button 
+              key={index}
+              className="flex items-center bg-zinc-900 border border-white/5 hover:bg-zinc-800 transition-colors duration-200 rounded-md h-auto py-2.5 px-3 text-left"
             >
-              <div className="mr-3 p-1.5 rounded-md flex items-center justify-center opacity-70">
+              <div className="mr-2.5 text-white/40">
                 {action.icon}
               </div>
-              <span className="text-sm">{action.text}</span>
-            </Button>
+              <span className="text-xs text-white/80 font-light">{action.text}</span>
+            </button>
           ))}
         </div>
       </div>
@@ -123,11 +120,11 @@ function SuggestedActions() {
 function EmptyState() {
   return (
     <div className="h-full flex flex-col items-center justify-center px-4 text-center">
-      <div className="mb-6 h-16 w-16 flex items-center justify-center">
-        <Sparkles className="h-8 w-8 opacity-70" />
+      <div className="mb-6 h-12 w-12 flex items-center justify-center bg-zinc-900 rounded-full border border-white/5">
+        <Sparkles className="h-6 w-6 text-white/60" />
       </div>
-      <h2 className="text-2xl font-semibold mb-2">How can I help you today?</h2>
-      <p className="text-muted-foreground max-w-md mb-8">
+      <h2 className="text-xl font-light text-white mb-3">How can I help you today?</h2>
+      <p className="text-white/60 max-w-md mb-8 text-sm font-light">
         I can help you manage appointments, create forms, send invoices, and handle all your communications in one place.
       </p>
       <SuggestedActions />
@@ -138,15 +135,13 @@ function EmptyState() {
 // New conversation button component
 function NewConversationButton({ onClick }: { onClick: () => void }) {
   return (
-    <Button
-      variant="ghost"
-      size="sm"
-      className="absolute top-4 right-4 flex items-center gap-1 scale-transition z-10 opacity-80 hover:opacity-100"
+    <button
+      className="absolute top-4 right-4 flex items-center gap-1.5 py-1.5 px-3 bg-zinc-900 border border-white/5 hover:bg-zinc-800 transition-colors duration-200 rounded-md z-10 text-white/60 hover:text-white/80 text-xs"
       onClick={onClick}
     >
-      <Plus className="w-4 h-4" />
+      <Plus className="w-3.5 h-3.5" />
       New chat
-    </Button>
+    </button>
   );
 }
 
@@ -216,43 +211,40 @@ export default function AIAssistant() {
       </div>
       
       {/* Input area */}
-      <div className="p-4 sm:p-6 border-t border-border/30 bg-background/80 backdrop-blur-sm">
+      <div className="p-4 sm:p-6 border-t border-white/5 bg-zinc-950 backdrop-blur-sm">
         <div className="max-w-3xl mx-auto relative">
-          <form onSubmit={handleSubmit} className="relative chat-input-container">
-            <Textarea
+          <form onSubmit={handleSubmit} className="relative">
+            <textarea
               ref={textareaRef}
               value={inputValue}
               onChange={(e) => setInputValue(e.target.value)}
               onKeyDown={handleKeyDown}
               placeholder="Message Glioth..."
-              className="chat-input min-h-[56px] max-h-[150px] pr-14 resize-none py-3 shadow-sm"
+              className="w-full bg-zinc-900 border border-white/5 focus:border-white/10 rounded-md resize-none py-3 px-3 pr-10 text-white/80 text-sm min-h-[56px] max-h-[150px] focus:outline-none placeholder:text-white/40"
             />
             
-            <div className="absolute right-3 bottom-3 flex">
+            <div className="absolute right-2 bottom-2.5 flex">
               {inputValue.trim() === "" ? (
-                <Button
+                <button
                   type="button"
-                  size="icon"
-                  variant="ghost"
                   disabled={isPending}
                   onClick={clearConversation}
-                  className="text-muted-foreground hover:text-foreground opacity-70 hover:opacity-100 transition-opacity"
+                  className="p-1.5 text-white/40 hover:text-white/80 transition-colors rounded-md hover:bg-white/5"
                 >
                   <RefreshCw className="h-4 w-4" />
-                </Button>
+                </button>
               ) : (
-                <Button 
+                <button 
                   type="submit" 
-                  size="icon"
                   disabled={isPending}
-                  className="chat-submit-button h-8 w-8 p-0 rounded-full"
+                  className="p-1.5 bg-white text-black rounded-md hover:bg-white/90 transition-colors disabled:opacity-50"
                 >
                   <ArrowUp className="h-4 w-4" />
-                </Button>
+                </button>
               )}
             </div>
           </form>
-          <p className="text-xs text-center mt-2 text-muted-foreground opacity-70">
+          <p className="text-xs text-center mt-3 text-white/40 font-light">
             Glioth can make mistakes. Consider checking important information.
           </p>
         </div>
