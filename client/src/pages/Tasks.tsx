@@ -33,20 +33,20 @@ export default function Tasks() {
   const monthYearDisplay = `${monthNames[currentDate.getMonth()]} ${currentDate.getFullYear()}`;
 
   return (
-    <div className="p-4 h-full">
-      <div className="bg-white border border-gray-200 rounded-lg shadow-sm h-full flex flex-col">
-        <div className="p-4 border-b border-gray-200 flex justify-between items-center">
-          <h2 className="text-lg font-semibold text-gray-800">Tasks & Calendar</h2>
+    <div className="h-full flex flex-col">
+      <div className="h-full flex flex-col bg-background text-foreground">
+        <div className="p-4 border-b border-border/30 flex justify-between items-center">
+          <h2 className="text-lg font-medium text-foreground">Tasks & Calendar</h2>
           <div className="flex space-x-2">
             <Button 
               variant="outline" 
               size="sm" 
               className="flex items-center gap-1.5"
             >
-              <Filter className="h-4 w-4" />
+              <Filter className="h-4 w-4 opacity-70" />
               Filter
             </Button>
-            <Button className="flex items-center gap-1.5">
+            <Button variant="secondary" className="flex items-center gap-1.5">
               <Plus className="h-4 w-4" />
               Add Task
             </Button>
@@ -54,17 +54,17 @@ export default function Tasks() {
         </div>
         
         {/* Calendar header */}
-        <div className="px-4 py-3 flex items-center justify-between border-b border-gray-200">
+        <div className="px-4 py-3 flex items-center justify-between border-b border-border/30">
           <div className="flex items-center">
             <button 
-              className="p-1 rounded-full hover:bg-gray-100 text-gray-600"
+              className="p-1 rounded-full hover:bg-muted/60 text-foreground/70 transition-colors"
               onClick={navigatePrevious}
             >
               <ChevronLeft className="h-5 w-5" />
             </button>
-            <h3 className="text-lg font-medium text-gray-900 mx-4">{monthYearDisplay}</h3>
+            <h3 className="text-lg font-medium text-foreground mx-4">{monthYearDisplay}</h3>
             <button 
-              className="p-1 rounded-full hover:bg-gray-100 text-gray-600"
+              className="p-1 rounded-full hover:bg-muted/60 text-foreground/70 transition-colors"
               onClick={navigateNext}
             >
               <ChevronRight className="h-5 w-5" />
@@ -79,21 +79,21 @@ export default function Tasks() {
             >
               Today
             </Button>
-            <div className="border-r border-gray-300 mx-1"></div>
+            <div className="border-r border-border/30 mx-1"></div>
             <button 
-              className={`px-3 py-1 text-sm rounded ${calendarView === 'day' ? 'bg-gray-100 text-gray-800' : 'text-gray-500 hover:bg-gray-100'}`}
+              className={`px-3 py-1 text-sm rounded-md transition-colors ${calendarView === 'day' ? 'bg-accent text-accent-foreground' : 'text-muted-foreground hover:bg-muted/60'}`}
               onClick={() => setCalendarView('day')}
             >
               Day
             </button>
             <button 
-              className={`px-3 py-1 text-sm rounded ${calendarView === 'week' ? 'bg-gray-100 text-gray-800' : 'text-gray-500 hover:bg-gray-100'}`}
+              className={`px-3 py-1 text-sm rounded-md transition-colors ${calendarView === 'week' ? 'bg-accent text-accent-foreground' : 'text-muted-foreground hover:bg-muted/60'}`}
               onClick={() => setCalendarView('week')}
             >
               Week
             </button>
             <button 
-              className={`px-3 py-1 text-sm rounded ${calendarView === 'month' ? 'bg-gray-100 text-gray-800' : 'text-gray-500 hover:bg-gray-100'}`}
+              className={`px-3 py-1 text-sm rounded-md transition-colors ${calendarView === 'month' ? 'bg-accent text-accent-foreground' : 'text-muted-foreground hover:bg-muted/60'}`}
               onClick={() => setCalendarView('month')}
             >
               Month
@@ -112,7 +112,7 @@ export default function Tasks() {
         </div>
         
         {/* Task list */}
-        <div className="border-t border-gray-200 p-4">
+        <div className="border-t border-border/30 p-4">
           <TaskList
             tasks={todaysTasks || []}
             isLoading={isLoading}

@@ -20,20 +20,20 @@ export default function Forms() {
   } = useForms();
 
   return (
-    <div className="p-4 h-full">
-      <div className="bg-white border border-gray-200 rounded-lg shadow-sm h-full flex flex-col">
-        <div className="p-4 border-b border-gray-200 flex justify-between items-center">
-          <h2 className="text-lg font-semibold text-gray-800">Forms & Invoices</h2>
+    <div className="h-full flex flex-col">
+      <div className="h-full flex flex-col bg-background text-foreground">
+        <div className="p-4 border-b border-border/30 flex justify-between items-center">
+          <h2 className="text-lg font-medium text-foreground">Forms & Invoices</h2>
           <div className="flex space-x-2">
             <Button 
               variant="outline" 
               size="sm" 
               className="flex items-center gap-1.5"
             >
-              <Filter className="h-4 w-4" />
+              <Filter className="h-4 w-4 opacity-70" />
               Filter
             </Button>
-            <Button className="flex items-center gap-1.5">
+            <Button variant="secondary" className="flex items-center gap-1.5">
               <Plus className="h-4 w-4" />
               Create New
             </Button>
@@ -60,17 +60,17 @@ export default function Forms() {
           ) : (
             <div className="flex items-center justify-center h-full">
               <div className="text-center p-6">
-                <div className="bg-gray-100 p-4 rounded-full inline-flex items-center justify-center mb-4">
-                  <FileText className="h-8 w-8 text-gray-400" />
+                <div className="bg-muted/40 p-4 rounded-full inline-flex items-center justify-center mb-4">
+                  <FileText className="h-8 w-8 text-muted-foreground" />
                 </div>
-                <h3 className="text-lg font-medium text-gray-900">No documents found</h3>
-                <p className="mt-1 text-sm text-gray-500">
+                <h3 className="text-lg font-medium text-foreground">No documents found</h3>
+                <p className="mt-1 text-sm text-muted-foreground">
                   {activeType === 'all' 
                     ? 'Create new documents by clicking the "Create New" button.'
                     : `No ${activeType}s found. Create a new one or switch categories.`
                   }
                 </p>
-                <Button className="mt-4">
+                <Button variant="secondary" className="mt-4">
                   <Plus className="h-4 w-4 mr-2" />
                   Create Document
                 </Button>

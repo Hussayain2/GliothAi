@@ -30,31 +30,31 @@ export default function Sidebar() {
       {/* Navigation links */}
       <nav className="flex-1 px-3 space-y-1 overflow-y-auto scale-transition">
         <Link href="/assistant">
-          <a className={`flex items-center px-3 py-2.5 text-foreground ${isActive('/assistant') ? 'bg-muted font-medium' : 'hover:bg-muted/50'} sidebar-link transition-colors duration-200`}>
+          <div className={`flex items-center px-3 py-2.5 text-foreground ${isActive('/assistant') ? 'bg-muted font-medium' : 'hover:bg-muted/50'} sidebar-link transition-colors duration-200`}>
             <Sparkles className="h-4 w-4 mr-3 sidebar-icon opacity-70" />
             <span>AI</span>
-          </a>
+          </div>
         </Link>
         
         <Link href="/conversations">
-          <a className={`flex items-center px-3 py-2.5 text-foreground ${isActive('/conversations') ? 'bg-muted font-medium' : 'hover:bg-muted/50'} sidebar-link transition-colors duration-200`}>
+          <div className={`flex items-center px-3 py-2.5 text-foreground ${isActive('/conversations') ? 'bg-muted font-medium' : 'hover:bg-muted/50'} sidebar-link transition-colors duration-200`}>
             <MessageSquare className="h-4 w-4 mr-3 sidebar-icon opacity-70" />
             <span>Conversations</span>
-          </a>
+          </div>
         </Link>
         
         <Link href="/forms">
-          <a className={`flex items-center px-3 py-2.5 text-foreground ${isActive('/forms') ? 'bg-muted font-medium' : 'hover:bg-muted/50'} sidebar-link transition-colors duration-200`}>
+          <div className={`flex items-center px-3 py-2.5 text-foreground ${isActive('/forms') ? 'bg-muted font-medium' : 'hover:bg-muted/50'} sidebar-link transition-colors duration-200`}>
             <FileText className="h-4 w-4 mr-3 sidebar-icon opacity-70" />
             <span>Forms</span>
-          </a>
+          </div>
         </Link>
         
         <Link href="/tasks">
-          <a className={`flex items-center px-3 py-2.5 text-foreground ${isActive('/tasks') ? 'bg-muted font-medium' : 'hover:bg-muted/50'} sidebar-link transition-colors duration-200`}>
+          <div className={`flex items-center px-3 py-2.5 text-foreground ${isActive('/tasks') ? 'bg-muted font-medium' : 'hover:bg-muted/50'} sidebar-link transition-colors duration-200`}>
             <Calendar className="h-4 w-4 mr-3 sidebar-icon opacity-70" />
             <span>Tasks</span>
-          </a>
+          </div>
         </Link>
         
         <div className="pt-6 mt-6 border-t border-border/30">
@@ -62,26 +62,26 @@ export default function Sidebar() {
             Recent
           </h3>
           
-          <a href="#" className="flex items-center px-3 py-2 text-foreground hover:bg-muted/50 sidebar-link transition-colors duration-200">
+          <div className="flex items-center px-3 py-2 text-foreground hover:bg-muted/50 sidebar-link transition-colors duration-200 cursor-pointer">
             <div className="w-5 h-5 rounded-full bg-muted flex items-center justify-center text-xs opacity-70 mr-3">
               L
             </div>
             <span className="text-sm">Lucy Smith</span>
-          </a>
+          </div>
           
-          <a href="#" className="flex items-center px-3 py-2 text-foreground hover:bg-muted/50 sidebar-link transition-colors duration-200">
+          <div className="flex items-center px-3 py-2 text-foreground hover:bg-muted/50 sidebar-link transition-colors duration-200 cursor-pointer">
             <div className="w-5 h-5 rounded-full bg-muted flex items-center justify-center text-xs opacity-70 mr-3">
               D
             </div>
             <span className="text-sm">David Johnson</span>
-          </a>
+          </div>
           
-          <a href="#" className="flex items-center px-3 py-2 text-foreground hover:bg-muted/50 sidebar-link transition-colors duration-200">
+          <div className="flex items-center px-3 py-2 text-foreground hover:bg-muted/50 sidebar-link transition-colors duration-200 cursor-pointer">
             <div className="w-5 h-5 rounded-full bg-muted flex items-center justify-center text-xs opacity-70 mr-3">
               M
             </div>
             <span className="text-sm">Maria Garcia</span>
-          </a>
+          </div>
         </div>
       </nav>
       

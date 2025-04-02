@@ -7,67 +7,51 @@ interface FormTabsProps {
 
 export default function FormTabs({ activeTab, onTabChange }: FormTabsProps) {
   return (
-    <div className="border-b border-gray-200">
-      <nav className="flex -mb-px px-4" aria-label="Tabs">
-        <a 
-          href="#" 
-          className={`border-b-2 whitespace-nowrap py-3 px-3 text-sm font-medium ${
+    <div className="border-b border-border/30">
+      <nav className="flex px-4" aria-label="Tabs">
+        <button 
+          className={`whitespace-nowrap py-3 px-3 text-sm transition-colors duration-150 ${
             activeTab === 'all' 
-              ? 'border-primary-500 text-primary-600' 
-              : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+              ? 'text-primary border-b border-primary' 
+              : 'text-muted-foreground hover:text-foreground'
           }`}
-          onClick={(e) => {
-            e.preventDefault();
-            onTabChange('all');
-          }}
+          onClick={() => onTabChange('all')}
         >
           All Documents
-        </a>
+        </button>
         
-        <a 
-          href="#" 
-          className={`border-b-2 whitespace-nowrap py-3 px-3 text-sm font-medium ${
+        <button 
+          className={`whitespace-nowrap py-3 px-3 text-sm transition-colors duration-150 ${
             activeTab === 'invoice' 
-              ? 'border-primary-500 text-primary-600' 
-              : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+              ? 'text-primary border-b border-primary' 
+              : 'text-muted-foreground hover:text-foreground'
           }`}
-          onClick={(e) => {
-            e.preventDefault();
-            onTabChange('invoice');
-          }}
+          onClick={() => onTabChange('invoice')}
         >
           Invoices
-        </a>
+        </button>
         
-        <a 
-          href="#" 
-          className={`border-b-2 whitespace-nowrap py-3 px-3 text-sm font-medium ${
+        <button 
+          className={`whitespace-nowrap py-3 px-3 text-sm transition-colors duration-150 ${
             activeTab === 'form' 
-              ? 'border-primary-500 text-primary-600' 
-              : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+              ? 'text-primary border-b border-primary' 
+              : 'text-muted-foreground hover:text-foreground'
           }`}
-          onClick={(e) => {
-            e.preventDefault();
-            onTabChange('form');
-          }}
+          onClick={() => onTabChange('form')}
         >
           Forms
-        </a>
+        </button>
         
-        <a 
-          href="#" 
-          className={`border-b-2 whitespace-nowrap py-3 px-3 text-sm font-medium ${
+        <button 
+          className={`whitespace-nowrap py-3 px-3 text-sm transition-colors duration-150 ${
             activeTab === 'template' 
-              ? 'border-primary-500 text-primary-600' 
-              : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+              ? 'text-primary border-b border-primary' 
+              : 'text-muted-foreground hover:text-foreground'
           }`}
-          onClick={(e) => {
-            e.preventDefault();
-            onTabChange('template');
-          }}
+          onClick={() => onTabChange('template')}
         >
           Templates
-        </a>
+        </button>
       </nav>
     </div>
   );
