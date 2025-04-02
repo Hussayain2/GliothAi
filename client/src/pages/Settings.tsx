@@ -108,10 +108,10 @@ export default function Settings() {
                   </div>
                   
                   <div className="pt-2 flex gap-2">
-                    <button className="py-1.5 px-3 bg-zinc-800 text-white/80 hover:bg-zinc-700 hover:text-white transition-colors duration-200 rounded-md text-xs border border-white/10">
+                    <button className="py-1.5 px-3 bg-zinc-900 border border-white/5 hover:bg-zinc-800 transition-colors duration-200 rounded-md text-white/60 hover:text-white/80 text-xs">
                       Save Changes
                     </button>
-                    <button className="py-1.5 px-3 bg-transparent text-white/70 hover:text-white transition-colors duration-200 rounded-md text-xs border border-white/10">
+                    <button className="py-1.5 px-3 bg-transparent text-white/60 hover:text-white/80 transition-colors duration-200 rounded-md text-xs border border-white/5">
                       Cancel
                     </button>
                   </div>
@@ -129,7 +129,7 @@ export default function Settings() {
                     <User className="h-4 w-4 text-white/40" />
                     <span className="text-sm text-white/70">Last login: April 2, 2025</span>
                   </div>
-                  <button className="flex items-center gap-1.5 py-1.5 px-3 bg-zinc-800 text-white/80 hover:bg-zinc-700 hover:text-white transition-colors duration-200 rounded-md text-xs border border-white/10">
+                  <button className="flex items-center gap-1.5 py-1.5 px-3 bg-zinc-900 border border-white/5 hover:bg-zinc-800 transition-colors duration-200 rounded-md text-white/60 hover:text-white/80 text-xs">
                     <LogOut className="h-3.5 w-3.5" />
                     Logout
                   </button>
@@ -163,7 +163,7 @@ export default function Settings() {
                       <MessageSquare className="h-4 w-4 text-white/40" />
                       <span className="text-sm text-white/80">WhatsApp</span>
                     </div>
-                    <button className="flex items-center gap-1.5 py-1.5 px-3 bg-zinc-800 text-white/80 hover:bg-zinc-700 hover:text-white transition-colors duration-200 rounded-md text-xs border border-white/10">
+                    <button className="flex items-center gap-1.5 py-1.5 px-3 bg-zinc-900 border border-white/5 hover:bg-zinc-800 transition-colors duration-200 rounded-md text-white/60 hover:text-white/80 text-xs">
                       Connect
                     </button>
                   </div>
@@ -173,7 +173,7 @@ export default function Settings() {
                       <MessageSquare className="h-4 w-4 text-white/40" />
                       <span className="text-sm text-white/80">Messenger</span>
                     </div>
-                    <button className="flex items-center gap-1.5 py-1.5 px-3 bg-zinc-800 text-white/80 hover:bg-zinc-700 hover:text-white transition-colors duration-200 rounded-md text-xs border border-white/10">
+                    <button className="flex items-center gap-1.5 py-1.5 px-3 bg-zinc-900 border border-white/5 hover:bg-zinc-800 transition-colors duration-200 rounded-md text-white/60 hover:text-white/80 text-xs">
                       Connect
                     </button>
                   </div>
@@ -186,40 +186,40 @@ export default function Settings() {
           {activeTab === 'forms' && (
             <div className="max-w-2xl mx-auto space-y-6">
               <div className="space-y-4">
-                <h3 className="text-base font-medium text-foreground">Payment Integrations</h3>
-                <p className="text-sm text-muted-foreground mb-4">
+                <h3 className="text-base font-light text-white">Payment Integrations</h3>
+                <p className="text-sm text-white/60 font-light mb-4">
                   Connect payment processors for invoices and forms
                 </p>
                 
                 <div className="space-y-4 max-w-md">
-                  <div className="flex items-center justify-between py-3 border-b border-border/30">
+                  <div className="flex items-center justify-between py-3 border-b border-white/5">
                     <div className="flex items-center gap-2">
-                      <CreditCard className="h-4 w-4 opacity-70" />
-                      <span className="text-sm">Stripe</span>
+                      <CreditCard className="h-4 w-4 text-white/40" />
+                      <span className="text-sm text-white/80">Stripe</span>
                     </div>
-                    <Button variant="secondary" size="sm">
+                    <button className="flex items-center gap-1.5 py-1.5 px-3 bg-zinc-900 border border-white/5 hover:bg-zinc-800 transition-colors duration-200 rounded-md text-white/60 hover:text-white/80 text-xs">
                       Connect
-                    </Button>
+                    </button>
                   </div>
                   
-                  <div className="flex items-center justify-between py-3 border-b border-border/30">
+                  <div className="flex items-center justify-between py-3 border-b border-white/5">
                     <div className="flex items-center gap-2">
-                      <CreditCard className="h-4 w-4 opacity-70" />
-                      <span className="text-sm">Square</span>
+                      <CreditCard className="h-4 w-4 text-white/40" />
+                      <span className="text-sm text-white/80">Square</span>
                     </div>
-                    <Button variant="secondary" size="sm">
+                    <button className="flex items-center gap-1.5 py-1.5 px-3 bg-zinc-900 border border-white/5 hover:bg-zinc-800 transition-colors duration-200 rounded-md text-white/60 hover:text-white/80 text-xs">
                       Connect
-                    </Button>
+                    </button>
                   </div>
                   
                   <div className="flex items-center justify-between py-3">
                     <div className="flex items-center gap-2">
-                      <CreditCard className="h-4 w-4 opacity-70" />
-                      <span className="text-sm">Clover</span>
+                      <CreditCard className="h-4 w-4 text-white/40" />
+                      <span className="text-sm text-white/80">Clover</span>
                     </div>
-                    <Button variant="secondary" size="sm">
+                    <button className="flex items-center gap-1.5 py-1.5 px-3 bg-zinc-900 border border-white/5 hover:bg-zinc-800 transition-colors duration-200 rounded-md text-white/60 hover:text-white/80 text-xs">
                       Connect
-                    </Button>
+                    </button>
                   </div>
                 </div>
               </div>
@@ -230,40 +230,40 @@ export default function Settings() {
           {activeTab === 'tasks' && (
             <div className="max-w-2xl mx-auto space-y-6">
               <div className="space-y-4">
-                <h3 className="text-base font-medium text-foreground">Calendar & Meeting Tools</h3>
-                <p className="text-sm text-muted-foreground mb-4">
+                <h3 className="text-base font-light text-white">Calendar & Meeting Tools</h3>
+                <p className="text-sm text-white/60 font-light mb-4">
                   Sync with external calendars and communication tools
                 </p>
                 
                 <div className="space-y-4 max-w-md">
-                  <div className="flex items-center justify-between py-3 border-b border-border/30">
+                  <div className="flex items-center justify-between py-3 border-b border-white/5">
                     <div className="flex items-center gap-2">
-                      <Calendar className="h-4 w-4 opacity-70" />
-                      <span className="text-sm">Google Calendar</span>
+                      <Calendar className="h-4 w-4 text-white/40" />
+                      <span className="text-sm text-white/80">Google Calendar</span>
                     </div>
-                    <Button variant="secondary" size="sm">
+                    <button className="flex items-center gap-1.5 py-1.5 px-3 bg-zinc-900 border border-white/5 hover:bg-zinc-800 transition-colors duration-200 rounded-md text-white/60 hover:text-white/80 text-xs">
                       Connect
-                    </Button>
+                    </button>
                   </div>
                   
-                  <div className="flex items-center justify-between py-3 border-b border-border/30">
+                  <div className="flex items-center justify-between py-3 border-b border-white/5">
                     <div className="flex items-center gap-2">
-                      <Video className="h-4 w-4 opacity-70" />
-                      <span className="text-sm">Zoom</span>
+                      <Video className="h-4 w-4 text-white/40" />
+                      <span className="text-sm text-white/80">Zoom</span>
                     </div>
-                    <Button variant="secondary" size="sm">
+                    <button className="flex items-center gap-1.5 py-1.5 px-3 bg-zinc-900 border border-white/5 hover:bg-zinc-800 transition-colors duration-200 rounded-md text-white/60 hover:text-white/80 text-xs">
                       Connect
-                    </Button>
+                    </button>
                   </div>
                   
                   <div className="flex items-center justify-between py-3">
                     <div className="flex items-center gap-2">
-                      <Video className="h-4 w-4 opacity-70" />
-                      <span className="text-sm">Google Meet</span>
+                      <Video className="h-4 w-4 text-white/40" />
+                      <span className="text-sm text-white/80">Google Meet</span>
                     </div>
-                    <Button variant="secondary" size="sm">
+                    <button className="flex items-center gap-1.5 py-1.5 px-3 bg-zinc-900 border border-white/5 hover:bg-zinc-800 transition-colors duration-200 rounded-md text-white/60 hover:text-white/80 text-xs">
                       Connect
-                    </Button>
+                    </button>
                   </div>
                 </div>
               </div>
