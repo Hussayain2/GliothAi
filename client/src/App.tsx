@@ -1,20 +1,13 @@
-import { Switch, Route, useLocation } from "wouter";
-import { queryClient } from "./lib/queryClient";
-import { QueryClientProvider } from "@tanstack/react-query";
+import { Route, Switch, useLocation } from "wouter";
 import { Toaster } from "@/components/ui/toaster";
 import NotFound from "@/pages/not-found";
-import Sidebar from "./components/layout/Sidebar";
-import TabNavigation from "./components/layout/TabNavigation";
-import Assistant from "./pages/Assistant";
-import Conversations from "./pages/Conversations";
-import Forms from "./pages/Forms";
-import Tasks from "./pages/Tasks";
 import { useEffect } from "react";
+import AIAssistant from "@/pages/AIAssistant";
 
 function Router() {
   const [location, setLocation] = useLocation();
   
-  // Redirect to Assistant page if at root
+  // Redirect to main page if at root
   useEffect(() => {
     if (location === "/") {
       setLocation("/assistant");
@@ -22,21 +15,16 @@ function Router() {
   }, [location, setLocation]);
 
   return (
-    <div className="flex h-screen overflow-hidden bg-gray-50">
-      <Sidebar />
+    <div className="h-screen overflow-hidden bg-gray-50 flex flex-col">
+      <header className="h-14 border-b border-border flex items-center px-6">
+        <h1 className="text-xl font-semibold text-primary">Glioth</h1>
+      </header>
       
-      <main className="flex-1 flex flex-col h-full overflow-hidden">
-        <TabNavigation />
-        
-        <div className="flex-1 overflow-y-auto">
-          <Switch>
-            <Route path="/assistant" component={Assistant} />
-            <Route path="/conversations" component={Conversations} />
-            <Route path="/forms" component={Forms} />
-            <Route path="/tasks" component={Tasks} />
-            <Route component={NotFound} />
-          </Switch>
-        </div>
+      <main className="flex-1 overflow-hidden">
+        <Switch>
+          <Route path="/assistant" component={AIAssistant} />
+          <Route component={NotFound} />
+        </Switch>
       </main>
     </div>
   );
@@ -44,10 +32,10 @@ function Router() {
 
 function App() {
   return (
-    <QueryClientProvider client={queryClient}>
+    <>
       <Router />
       <Toaster />
-    </QueryClientProvider>
+    </>
   );
 }
 
