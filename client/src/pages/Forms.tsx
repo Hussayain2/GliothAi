@@ -14,7 +14,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
-import { FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { Form as FormProvider, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -180,101 +180,103 @@ export default function Forms() {
           <DialogHeader>
             <DialogTitle className="text-white font-light text-xl">Create New Document</DialogTitle>
           </DialogHeader>
-          <form onSubmit={form.handleSubmit(onSubmit)}>
-            <div className="space-y-4 py-2">
-              <FormField
-                control={form.control}
-                name="title"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel className="text-white/70">Title</FormLabel>
-                    <FormControl>
-                      <Input 
-                        placeholder="Enter document title" 
-                        className="bg-zinc-900 border-white/5 text-white/80"
-                        {...field}
-                      />
-                    </FormControl>
-                    <FormMessage className="text-red-400" />
-                  </FormItem>
-                )}
-              />
-              
-              <FormField
-                control={form.control}
-                name="formType"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel className="text-white/70">Document Type</FormLabel>
-                    <Select onValueChange={field.onChange} defaultValue={field.value}>
+          <FormProvider {...form}>
+            <form onSubmit={form.handleSubmit(onSubmit)}>
+              <div className="space-y-4 py-2">
+                <FormField
+                  control={form.control}
+                  name="title"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel className="text-white/70">Title</FormLabel>
                       <FormControl>
-                        <SelectTrigger className="bg-zinc-900 border-white/5 text-white/80">
-                          <SelectValue placeholder="Select type" />
-                        </SelectTrigger>
+                        <Input 
+                          placeholder="Enter document title" 
+                          className="bg-zinc-900 border-white/5 text-white/80"
+                          {...field}
+                        />
                       </FormControl>
-                      <SelectContent className="bg-zinc-900 border-white/5 text-white/80">
-                        <SelectItem value="form" className="flex items-center">
-                          <div className="flex items-center">
-                            <File className="h-3.5 w-3.5 mr-2 text-white/60" />
-                            <span>Form</span>
-                          </div>
-                        </SelectItem>
-                        <SelectItem value="invoice">
-                          <div className="flex items-center">
-                            <FileSpreadsheet className="h-3.5 w-3.5 mr-2 text-white/60" />
-                            <span>Invoice</span>
-                          </div>
-                        </SelectItem>
-                        <SelectItem value="template">
-                          <div className="flex items-center">
-                            <Layout className="h-3.5 w-3.5 mr-2 text-white/60" />
-                            <span>Template</span>
-                          </div>
-                        </SelectItem>
-                      </SelectContent>
-                    </Select>
-                    <FormMessage className="text-red-400" />
-                  </FormItem>
-                )}
-              />
+                      <FormMessage className="text-red-400" />
+                    </FormItem>
+                  )}
+                />
+                
+                <FormField
+                  control={form.control}
+                  name="formType"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel className="text-white/70">Document Type</FormLabel>
+                      <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <FormControl>
+                          <SelectTrigger className="bg-zinc-900 border-white/5 text-white/80">
+                            <SelectValue placeholder="Select type" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent className="bg-zinc-900 border-white/5 text-white/80">
+                          <SelectItem value="form">
+                            <div className="flex items-center">
+                              <File className="h-3.5 w-3.5 mr-2 text-white/60" />
+                              <span>Form</span>
+                            </div>
+                          </SelectItem>
+                          <SelectItem value="invoice">
+                            <div className="flex items-center">
+                              <FileSpreadsheet className="h-3.5 w-3.5 mr-2 text-white/60" />
+                              <span>Invoice</span>
+                            </div>
+                          </SelectItem>
+                          <SelectItem value="template">
+                            <div className="flex items-center">
+                              <Layout className="h-3.5 w-3.5 mr-2 text-white/60" />
+                              <span>Template</span>
+                            </div>
+                          </SelectItem>
+                        </SelectContent>
+                      </Select>
+                      <FormMessage className="text-red-400" />
+                    </FormItem>
+                  )}
+                />
+                
+                <FormField
+                  control={form.control}
+                  name="content"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel className="text-white/70">Content</FormLabel>
+                      <FormControl>
+                        <Textarea 
+                          placeholder="Enter form content or description" 
+                          className="bg-zinc-900 border-white/5 text-white/80 min-h-[100px]"
+                          {...field}
+                          value={field.value || ""}
+                        />
+                      </FormControl>
+                      <FormMessage className="text-red-400" />
+                    </FormItem>
+                  )}
+                />
+              </div>
               
-              <FormField
-                control={form.control}
-                name="content"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel className="text-white/70">Content</FormLabel>
-                    <FormControl>
-                      <Textarea 
-                        placeholder="Enter form content or description" 
-                        className="bg-zinc-900 border-white/5 text-white/80 min-h-[100px]"
-                        {...field}
-                        value={field.value || ""}
-                      />
-                    </FormControl>
-                    <FormMessage className="text-red-400" />
-                  </FormItem>
-                )}
-              />
-            </div>
-            
-            <DialogFooter className="mt-4">
-              <Button 
-                type="button" 
-                variant="outline" 
-                className="bg-transparent border-white/10 text-white/70 hover:bg-zinc-900 hover:text-white"
-                onClick={() => setIsCreateFormOpen(false)}
-              >
-                Cancel
-              </Button>
-              <Button 
-                type="submit" 
-                className="bg-white/10 hover:bg-white/20 text-white border-0" 
-              >
-                Create
-              </Button>
-            </DialogFooter>
-          </form>
+              <DialogFooter className="mt-4">
+                <Button 
+                  type="button" 
+                  variant="outline" 
+                  className="bg-transparent border-white/10 text-white/70 hover:bg-zinc-900 hover:text-white"
+                  onClick={() => setIsCreateFormOpen(false)}
+                >
+                  Cancel
+                </Button>
+                <Button 
+                  type="submit" 
+                  className="bg-white/10 hover:bg-white/20 text-white border-0" 
+                >
+                  Create
+                </Button>
+              </DialogFooter>
+            </form>
+          </FormProvider>
         </DialogContent>
       </Dialog>
     </div>
