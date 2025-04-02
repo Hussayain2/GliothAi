@@ -77,7 +77,7 @@ export default function Landing() {
           <div className="absolute right-1/3 h-full w-px bg-gradient-to-b from-transparent via-white/10 to-transparent"></div>
           
           {/* Circular patient indicators */}
-          <div className="absolute left-1/5 top-52 float-animation" style={{animationDuration: '20s'}}>
+          <div className="absolute left-[20%] top-52 float-animation" style={{animationDuration: '20s'}}>
             <svg width="160" height="160" viewBox="0 0 160 160" xmlns="http://www.w3.org/2000/svg">
               <g opacity="0.15">
                 {/* Patient data node */}
@@ -161,7 +161,7 @@ export default function Landing() {
           </div>
           
           {/* Vital monitoring dashboard element */}
-          <div className="absolute right-1/6 bottom-1/4 wave-animation">
+          <div className="absolute right-[16%] bottom-1/4 wave-animation">
             <svg width="160" height="80" viewBox="0 0 160 80" xmlns="http://www.w3.org/2000/svg">
               <g opacity="0.2">
                 {/* Heart rate line */}
