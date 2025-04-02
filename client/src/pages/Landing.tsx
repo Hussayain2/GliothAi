@@ -78,55 +78,55 @@ export default function Landing() {
         </div>
         
         {/* Scale AI inspired floating 3D holographic circles */}
-        <div className="absolute left-[15%] top-[20%] opacity-[0.05] float-animation" style={{animationDuration: '50s'}}>
+        <div className="absolute left-[15%] top-[20%] opacity-[0.15] float-animation" style={{animationDuration: '50s'}}>
           <svg width="400" height="400" viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">
             <g className="shimmer-effect">
               {/* Outer circle */}
-              <circle cx="200" cy="200" r="160" fill="none" stroke="white" strokeWidth="0.3" className="spin-animation" style={{animationDuration: '60s'}} />
+              <circle cx="200" cy="200" r="160" fill="none" stroke="white" strokeWidth="0.5" className="spin-animation" style={{animationDuration: '60s'}} />
               
               {/* Middle circle */}
-              <circle cx="200" cy="200" r="120" fill="none" stroke="white" strokeWidth="0.3" className="spin-animation" style={{animationDuration: '45s', animationDirection: 'reverse'}} />
+              <circle cx="200" cy="200" r="120" fill="none" stroke="white" strokeWidth="0.5" className="spin-animation" style={{animationDuration: '45s', animationDirection: 'reverse'}} />
               
               {/* Inner circle */}
-              <circle cx="200" cy="200" r="80" fill="none" stroke="white" strokeWidth="0.3" className="spin-animation" style={{animationDuration: '30s'}} />
+              <circle cx="200" cy="200" r="80" fill="none" stroke="white" strokeWidth="0.5" className="spin-animation" style={{animationDuration: '30s'}} />
               
               {/* Cross section lines */}
-              <line x1="40" y1="200" x2="360" y2="200" stroke="white" strokeWidth="0.2" strokeDasharray="1,8" />
-              <line x1="200" y1="40" x2="200" y2="360" stroke="white" strokeWidth="0.2" strokeDasharray="1,8" />
+              <line x1="40" y1="200" x2="360" y2="200" stroke="white" strokeWidth="0.4" strokeDasharray="1,8" />
+              <line x1="200" y1="40" x2="200" y2="360" stroke="white" strokeWidth="0.4" strokeDasharray="1,8" />
               
               {/* Diagonal cross section lines */}
-              <line x1="70" y1="70" x2="330" y2="330" stroke="white" strokeWidth="0.2" strokeDasharray="1,12" />
-              <line x1="330" y1="70" x2="70" y2="330" stroke="white" strokeWidth="0.2" strokeDasharray="1,12" />
+              <line x1="70" y1="70" x2="330" y2="330" stroke="white" strokeWidth="0.4" strokeDasharray="1,12" />
+              <line x1="330" y1="70" x2="70" y2="330" stroke="white" strokeWidth="0.4" strokeDasharray="1,12" />
               
               {/* Center point */}
-              <circle cx="200" cy="200" r="2" fill="white" className="pulse-animation" />
+              <circle cx="200" cy="200" r="3" fill="white" className="pulse-animation" />
             </g>
           </svg>
         </div>
         
-        <div className="absolute right-[15%] bottom-[25%] opacity-[0.05] float-animation" style={{animationDuration: '40s', animationDelay: '5s'}}>
+        <div className="absolute right-[15%] bottom-[25%] opacity-[0.15] float-animation" style={{animationDuration: '40s', animationDelay: '5s'}}>
           <svg width="300" height="300" viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg">
             <g className="shimmer-effect">
               {/* Outer ring */}
-              <circle cx="150" cy="150" r="120" fill="none" stroke="white" strokeWidth="0.3" className="spin-animation" style={{animationDuration: '50s', animationDirection: 'reverse'}} />
+              <circle cx="150" cy="150" r="120" fill="none" stroke="white" strokeWidth="0.5" className="spin-animation" style={{animationDuration: '50s', animationDirection: 'reverse'}} />
               
               {/* Middle ring */}
-              <circle cx="150" cy="150" r="80" fill="none" stroke="white" strokeWidth="0.3" className="spin-animation" style={{animationDuration: '35s'}} />
+              <circle cx="150" cy="150" r="80" fill="none" stroke="white" strokeWidth="0.5" className="spin-animation" style={{animationDuration: '35s'}} />
               
               {/* Inner ring */}
-              <circle cx="150" cy="150" r="40" fill="none" stroke="white" strokeWidth="0.3" className="spin-animation" style={{animationDuration: '20s', animationDirection: 'reverse'}} />
+              <circle cx="150" cy="150" r="40" fill="none" stroke="white" strokeWidth="0.5" className="spin-animation" style={{animationDuration: '20s', animationDirection: 'reverse'}} />
               
               {/* Orbital path */}
-              <ellipse cx="150" cy="150" rx="120" ry="60" fill="none" stroke="white" strokeWidth="0.2" strokeDasharray="1,6" transform="rotate(30 150 150)" className="spin-animation" style={{animationDuration: '70s'}} />
+              <ellipse cx="150" cy="150" rx="120" ry="60" fill="none" stroke="white" strokeWidth="0.4" strokeDasharray="1,6" transform="rotate(30 150 150)" className="spin-animation" style={{animationDuration: '70s'}} />
               
               {/* Center point */}
-              <circle cx="150" cy="150" r="1.5" fill="white" className="pulse-animation" />
+              <circle cx="150" cy="150" r="2.5" fill="white" className="pulse-animation" />
               
               {/* Orbital points */}
-              <circle cx="150" cy="30" r="1" fill="white" className="pulse-animation" style={{animationDelay: '1s'}} />
-              <circle cx="150" cy="270" r="1" fill="white" className="pulse-animation" style={{animationDelay: '2s'}} />
-              <circle cx="30" cy="150" r="1" fill="white" className="pulse-animation" style={{animationDelay: '3s'}} />
-              <circle cx="270" cy="150" r="1" fill="white" className="pulse-animation" style={{animationDelay: '4s'}} />
+              <circle cx="150" cy="30" r="1.5" fill="white" className="pulse-animation" style={{animationDelay: '1s'}} />
+              <circle cx="150" cy="270" r="1.5" fill="white" className="pulse-animation" style={{animationDelay: '2s'}} />
+              <circle cx="30" cy="150" r="1.5" fill="white" className="pulse-animation" style={{animationDelay: '3s'}} />
+              <circle cx="270" cy="150" r="1.5" fill="white" className="pulse-animation" style={{animationDelay: '4s'}} />
             </g>
           </svg>
         </div>
