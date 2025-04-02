@@ -8,7 +8,9 @@ import {
   insertMessageSchema, 
   insertFormSchema, 
   insertTaskSchema,
-  AssistantRequest 
+  AssistantRequest,
+  InsertTask,
+  Task
 } from "@shared/schema";
 import { processAssistantMessage, generateConversationReply } from "./ai/openai";
 
@@ -114,7 +116,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Generate avatar initials from the display name
       const initials = displayName
         .split(' ')
-        .map(part => part.charAt(0))
+        .map((part: string) => part.charAt(0))
         .slice(0, 2)
         .join('')
         .toUpperCase();
@@ -402,41 +404,56 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Get the current user ID from the session
       const userId = (req.session && req.session.userId) ? req.session.userId : undefined;
       
-      console.log('Session info:', req.session);
-      console.log('Current userId from session:', userId);
-      console.log('Request body type:', typeof req.body, 'Content:', req.body);
-      
       if (!userId) {
         return res.status(401).json({ message: 'Authentication required' });
       }
 
       try {
-        // Create a basic task manually with required fields to bypass schema validation
-        const task = await storage.createTask({
+        // Determine if this is a to-do task or an event based on taskType
+        const taskType = req.body.taskType || 'todo';
+        
+        // Create task with our enhanced schema
+        const taskData: Partial<InsertTask> = {
           userId,
           title: req.body.title || "New Task",
           description: req.body.description || "",
-          dueDate: req.body.dueDate ? new Date(req.body.dueDate) : null,
           priority: req.body.priority || "normal",
-          status: req.body.status || "todo",
-          isCompleted: false
-        });
-        console.log('Task created successfully:', task);
+          taskType,
+          status: req.body.status || "pending",
+          isCompleted: req.body.isCompleted || false,
+          dueDate: req.body.dueDate ? new Date(req.body.dueDate) : undefined
+        };
+        
+        // Add event-specific properties if this is an event
+        if (taskType === 'event') {
+          taskData.location = req.body.location;
+          taskData.meetingLink = req.body.meetingLink;
+          taskData.meetingPlatform = req.body.meetingPlatform;
+          taskData.startTime = req.body.startTime ? new Date(req.body.startTime) : undefined;
+          taskData.endTime = req.body.endTime ? new Date(req.body.endTime) : undefined;
+          taskData.participants = req.body.participants;
+        }
+        
+        // Add related entity if provided
+        if (req.body.relatedTo) {
+          taskData.relatedTo = req.body.relatedTo;
+        }
+        
+        const task = await storage.createTask(taskData as InsertTask);
+        console.log('Task created successfully');
         res.status(201).json(task);
       } catch (storageError) {
         console.error('Storage error details:', storageError);
         return res.status(500).json({
           message: 'Database error while creating task',
-          error: storageError instanceof Error ? storageError.message : String(storageError),
-          stack: storageError instanceof Error ? storageError.stack : null
+          error: storageError instanceof Error ? storageError.message : String(storageError)
         });
       }
     } catch (error) {
       console.error('Task creation error:', error);
       res.status(400).json({
         message: 'General error creating task',
-        error: error instanceof Error ? error.message : String(error),
-        stack: error instanceof Error ? error.stack : null
+        error: error instanceof Error ? error.message : String(error)
       });
     }
   });
@@ -465,7 +482,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(403).json({ message: 'You do not have permission to update this task' });
       }
       
-      const task = await storage.updateTask(id, req.body);
+      // Process date fields correctly
+      const updates: Partial<Task> = { ...req.body };
+      
+      if (updates.dueDate && typeof updates.dueDate === 'string') {
+        updates.dueDate = new Date(updates.dueDate);
+      }
+      
+      if (updates.startTime && typeof updates.startTime === 'string') {
+        updates.startTime = new Date(updates.startTime);
+      }
+      
+      if (updates.endTime && typeof updates.endTime === 'string') {
+        updates.endTime = new Date(updates.endTime);
+      }
+      
+      const task = await storage.updateTask(id, updates);
       res.json(task);
     } catch (error) {
       console.error('Task update error:', error);

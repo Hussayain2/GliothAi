@@ -100,6 +100,14 @@ export const tasks = pgTable("tasks", {
   dueDate: timestamp("due_date"),
   isCompleted: boolean("is_completed").default(false),
   priority: text("priority").default("normal"), // 'low', 'normal', 'high'
+  taskType: text("task_type").default("todo"), // 'todo', 'event'
+  status: text("status").default("pending"), // 'pending', 'in_progress', 'completed', 'cancelled'
+  location: text("location"), // Physical location or 'remote'
+  meetingLink: text("meeting_link"), // URL for Zoom, Google Meet, etc.
+  meetingPlatform: text("meeting_platform"), // 'zoom', 'google_meet', 'teams', etc.
+  startTime: timestamp("start_time"), // For events with specific start times
+  endTime: timestamp("end_time"), // For events with specific end times
+  participants: jsonb("participants"), // Array of participant info
   relatedTo: jsonb("related_to"), // Can link to a conversation, form, etc.
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
@@ -111,6 +119,14 @@ export const insertTaskSchema = createInsertSchema(tasks).pick({
   dueDate: true,
   isCompleted: true,
   priority: true,
+  taskType: true,
+  status: true,
+  location: true,
+  meetingLink: true,
+  meetingPlatform: true,
+  startTime: true,
+  endTime: true,
+  participants: true,
   relatedTo: true,
 });
 
