@@ -14,12 +14,12 @@ export default function TaskList({ tasks, isLoading, onToggleTask }: TaskListPro
   if (isLoading) {
     return (
       <div>
-        <h3 className="text-sm font-medium text-foreground mb-3">Today's Tasks</h3>
+        <h3 className="text-sm font-light text-white mb-3">Today's Tasks</h3>
         <div className="space-y-4">
           {[1, 2, 3].map(i => (
             <div key={i} className="flex items-center">
-              <Skeleton className="h-4 w-4 mr-2" />
-              <Skeleton className="h-4 w-full" />
+              <Skeleton className="h-4 w-4 mr-2 bg-white/5" />
+              <Skeleton className="h-4 w-full bg-white/5" />
             </div>
           ))}
         </div>
@@ -34,7 +34,7 @@ export default function TaskList({ tasks, isLoading, onToggleTask }: TaskListPro
   const getTaskBadge = (task: Task) => {
     if (task.dueDate) {
       return (
-        <span className="ml-auto inline-flex items-center px-2 py-0.5 rounded-md text-xs font-medium bg-accent/30 text-accent-foreground">
+        <span className="ml-auto inline-flex items-center px-2 py-0.5 rounded-md text-xs font-light bg-zinc-900 text-white/70 border border-white/5">
           {format(new Date(task.dueDate), "h:mm a")}
         </span>
       );
@@ -42,7 +42,7 @@ export default function TaskList({ tasks, isLoading, onToggleTask }: TaskListPro
     
     if (task.priority === "high") {
       return (
-        <span className="ml-auto inline-flex items-center px-2 py-0.5 rounded-md text-xs font-medium bg-accent/30 text-accent-foreground">
+        <span className="ml-auto inline-flex items-center px-2 py-0.5 rounded-md text-xs font-light bg-zinc-900 text-white/70 border border-white/5">
           High Priority
         </span>
       );
@@ -50,7 +50,7 @@ export default function TaskList({ tasks, isLoading, onToggleTask }: TaskListPro
     
     if (task.isCompleted) {
       return (
-        <span className="ml-auto inline-flex items-center px-2 py-0.5 rounded-md text-xs font-medium bg-muted/60 text-muted-foreground">
+        <span className="ml-auto inline-flex items-center px-2 py-0.5 rounded-md text-xs font-light bg-zinc-950 text-white/50 border border-white/5">
           Completed
         </span>
       );
@@ -61,10 +61,10 @@ export default function TaskList({ tasks, isLoading, onToggleTask }: TaskListPro
 
   return (
     <div>
-      <h3 className="text-sm font-medium text-foreground mb-3">Today's Tasks</h3>
+      <h3 className="text-sm font-light text-white mb-3">Today's Tasks</h3>
       <div className="space-y-3">
         {incompleteTask.length === 0 && completedTasks.length === 0 ? (
-          <div className="text-sm text-muted-foreground text-center py-2">
+          <div className="text-sm text-white/50 text-center py-2">
             No tasks for today. Create a new task to get started.
           </div>
         ) : (
@@ -75,24 +75,24 @@ export default function TaskList({ tasks, isLoading, onToggleTask }: TaskListPro
                 <Checkbox 
                   checked={task.isCompleted === true}
                   onCheckedChange={() => onToggleTask(task.id, Boolean(task.isCompleted))}
-                  className="h-4 w-4 text-primary transition-colors"
+                  className="h-4 w-4 border-white/20 text-white/80 transition-colors"
                 />
-                <span className="ml-2 text-sm text-foreground group-hover:text-primary transition-colors duration-200">{task.title}</span>
+                <span className="ml-2 text-sm text-white/80 group-hover:text-white transition-colors duration-200">{task.title}</span>
                 {getTaskBadge(task)}
               </div>
             ))}
             
             {/* Completed tasks */}
             {completedTasks.length > 0 && (
-              <div className="mt-4 pt-2 border-t border-border/30">
+              <div className="mt-4 pt-2 border-t border-white/5">
                 {completedTasks.map(task => (
                   <div key={task.id} className="flex items-center group">
                     <Checkbox 
                       checked={task.isCompleted === true}
                       onCheckedChange={() => onToggleTask(task.id, Boolean(task.isCompleted))}
-                      className="h-4 w-4 text-muted-foreground transition-colors"
+                      className="h-4 w-4 border-white/10 text-white/40 transition-colors"
                     />
-                    <span className="ml-2 text-sm text-muted-foreground line-through">{task.title}</span>
+                    <span className="ml-2 text-sm text-white/40 line-through">{task.title}</span>
                     {getTaskBadge(task)}
                   </div>
                 ))}
@@ -101,7 +101,7 @@ export default function TaskList({ tasks, isLoading, onToggleTask }: TaskListPro
           </>
         )}
         
-        <button className="text-sm text-primary hover:text-primary/80 font-medium flex items-center transition-colors mt-4">
+        <button className="text-sm text-white/70 hover:text-white/90 font-light flex items-center transition-colors mt-4">
           <Plus className="h-4 w-4 mr-1" />
           Add new task
         </button>

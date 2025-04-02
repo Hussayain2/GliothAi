@@ -41,12 +41,12 @@ export default function Calendar({ currentDate, view, getTasksForDate, isLoading
   };
   
   // Render a single calendar event
-  const renderEvent = (task: Task, colorClass: string = "bg-primary-100 border-primary-400") => {
+  const renderEvent = (task: Task, colorClass: string = "bg-zinc-900 border-white/20") => {
     return (
-      <div key={task.id} className={`px-1 py-0.5 mb-1 text-xs rounded border-l-2 truncate ${colorClass}`}>
+      <div key={task.id} className={`px-1.5 py-0.5 mb-1 text-xs rounded border-l border-opacity-60 truncate ${colorClass}`}>
         {task.dueDate && (
-          <span className="font-medium">{formatEventTime(task.dueDate)}</span>
-        )} {task.title}
+          <span className="font-light text-white/80">{formatEventTime(task.dueDate)}</span>
+        )} <span className="text-white/70">{task.title}</span>
       </div>
     );
   };
@@ -57,10 +57,10 @@ export default function Calendar({ currentDate, view, getTasksForDate, isLoading
   if (isLoading) {
     return (
       <div className="space-y-4">
-        <Skeleton className="h-6 w-full" />
-        <div className="grid grid-cols-7 gap-4">
+        <Skeleton className="h-6 w-full bg-white/5" />
+        <div className="grid grid-cols-7 gap-px">
           {Array(35).fill(0).map((_, i) => (
-            <Skeleton key={i} className="h-24 w-full" />
+            <Skeleton key={i} className="h-24 w-full bg-white/5" />
           ))}
         </div>
       </div>
@@ -70,14 +70,14 @@ export default function Calendar({ currentDate, view, getTasksForDate, isLoading
   return (
     <div>
       {/* Days of week */}
-      <div className="grid grid-cols-7 gap-px mb-1">
+      <div className="grid grid-cols-7 gap-px mb-2">
         {daysOfWeek.map(day => (
-          <div key={day} className="text-xs font-medium text-gray-500 text-center">{day}</div>
+          <div key={day} className="text-xs font-light text-white/50 text-center">{day}</div>
         ))}
       </div>
       
       {/* Calendar days grid */}
-      <div className="grid grid-cols-7 gap-px rounded-lg overflow-hidden border border-gray-200">
+      <div className="grid grid-cols-7 gap-px rounded-lg overflow-hidden border border-white/5">
         {calendarDays.map(day => {
           const dayTasks = getTasksForDate(day);
           const isCurrentMonth = isSameMonth(day, currentDate);
@@ -86,23 +86,29 @@ export default function Calendar({ currentDate, view, getTasksForDate, isLoading
           return (
             <div 
               key={day.toString()} 
-              className={`h-24 border border-gray-200 p-1 overflow-hidden ${
-                !isCurrentMonth ? 'bg-gray-50' : ''
-              } ${isTodayDate ? 'bg-primary-50 border-primary-200' : ''}`}
+              className={`h-24 border border-white/5 p-1.5 overflow-hidden ${
+                !isCurrentMonth ? 'bg-zinc-950' : 'bg-zinc-900/30'
+              } ${isTodayDate ? 'bg-zinc-800/70 border-white/10' : ''}`}
             >
               {/* Day number */}
-              <div className="text-right text-xs font-semibold text-gray-700 mb-1">
+              <div className={`text-right text-xs mb-1.5 ${
+                isCurrentMonth 
+                  ? isTodayDate 
+                    ? 'font-medium text-white' 
+                    : 'font-light text-white/70' 
+                  : 'font-light text-white/30'
+              }`}>
                 {format(day, "d")}
               </div>
               
               {/* Events for this day */}
               {dayTasks.map(task => {
                 // Determine color based on priority
-                let colorClass = "bg-primary-100 border-primary-400";
+                let colorClass = "bg-zinc-900 border-white/20 text-white/80";
                 if (task.priority === "high") {
-                  colorClass = "bg-yellow-100 border-yellow-400";
+                  colorClass = "bg-zinc-800/90 border-yellow-500/50 text-white/80";
                 } else if (task.priority === "low") {
-                  colorClass = "bg-blue-100 border-blue-400";
+                  colorClass = "bg-zinc-900 border-blue-500/30 text-white/70";
                 }
                 
                 return renderEvent(task, colorClass);
