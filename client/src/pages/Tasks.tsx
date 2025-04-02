@@ -79,6 +79,7 @@ export default function Tasks() {
     let startTime: Date | undefined = undefined;
     let endTime: Date | undefined = undefined;
     
+    // Set time for both task types, not just events
     if (data.startTimeStr && data.dueDate) {
       const [startHours, startMinutes] = data.startTimeStr.split(':').map(Number);
       startTime = new Date(data.dueDate);
@@ -248,45 +249,46 @@ export default function Tasks() {
                       )}
                     />
                     
+                    <div className="flex gap-4">
+                      <FormField
+                        control={form.control}
+                        name="startTimeStr"
+                        render={({ field }) => (
+                          <FormItem className="flex-1">
+                            <FormLabel className="text-white/70">Start Time</FormLabel>
+                            <FormControl>
+                              <Input 
+                                type="time" 
+                                className="bg-zinc-900 border-white/5 text-white/80"
+                                {...field}
+                              />
+                            </FormControl>
+                            <FormMessage className="text-red-400" />
+                          </FormItem>
+                        )}
+                      />
+                      
+                      <FormField
+                        control={form.control}
+                        name="endTimeStr"
+                        render={({ field }) => (
+                          <FormItem className="flex-1">
+                            <FormLabel className="text-white/70">End Time</FormLabel>
+                            <FormControl>
+                              <Input 
+                                type="time" 
+                                className="bg-zinc-900 border-white/5 text-white/80"
+                                {...field}
+                              />
+                            </FormControl>
+                            <FormMessage className="text-red-400" />
+                          </FormItem>
+                        )}
+                      />
+                    </div>
+                    
                     {taskType === "event" && (
                       <>
-                        <div className="flex gap-4">
-                          <FormField
-                            control={form.control}
-                            name="startTimeStr"
-                            render={({ field }) => (
-                              <FormItem className="flex-1">
-                                <FormLabel className="text-white/70">Start Time</FormLabel>
-                                <FormControl>
-                                  <Input 
-                                    type="time" 
-                                    className="bg-zinc-900 border-white/5 text-white/80"
-                                    {...field}
-                                  />
-                                </FormControl>
-                                <FormMessage className="text-red-400" />
-                              </FormItem>
-                            )}
-                          />
-                          
-                          <FormField
-                            control={form.control}
-                            name="endTimeStr"
-                            render={({ field }) => (
-                              <FormItem className="flex-1">
-                                <FormLabel className="text-white/70">End Time</FormLabel>
-                                <FormControl>
-                                  <Input 
-                                    type="time" 
-                                    className="bg-zinc-900 border-white/5 text-white/80"
-                                    {...field}
-                                  />
-                                </FormControl>
-                                <FormMessage className="text-red-400" />
-                              </FormItem>
-                            )}
-                          />
-                        </div>
                         
                         <FormField
                           control={form.control}
