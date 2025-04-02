@@ -361,9 +361,8 @@ export default function Landing() {
         
         <div className="max-w-7xl mx-auto px-6 relative z-10">
           <div className="mb-20 text-center">
-            <div className="inline-flex items-center px-3 py-1 mb-6 border border-white/10 rounded-full text-xs font-medium bg-white/5 text-white/80 backdrop-blur-sm">
-              <Gauge className="h-3.5 w-3.5 mr-2 text-white" />
-              <span>SEAMLESS EXPERIENCE</span>
+            <div className="inline-flex items-center px-3 py-1 mb-6 border border-white/10 rounded-full text-xs bg-white/5 text-white/70 backdrop-blur-sm">
+              <span className="font-light tracking-tight">SEAMLESS EXPERIENCE</span>
             </div>
             <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold mb-6 bg-clip-text text-transparent bg-gradient-to-r from-white via-white to-white/90">
               How Glioth works
@@ -377,13 +376,13 @@ export default function Landing() {
             {/* Step 1 */}
             <div className="relative group">
               {/* Connection line */}
-              <div className="hidden md:block absolute top-28 left-full w-full h-0.5 bg-gradient-to-r from-blue-500/30 to-transparent -translate-x-8 z-0"></div>
+              <div className="hidden md:block absolute top-28 left-full w-full h-0.5 bg-gradient-to-r from-white/30 to-transparent -translate-x-8 z-0"></div>
               
               <div className="relative z-10 flex flex-col items-center">
                 <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-white/20 to-white/5 border border-white/20 flex items-center justify-center mb-6 group-hover:border-white/40 transition-colors">
                   <ExternalLink className="h-8 w-8 text-white" />
                 </div>
-                <div className="absolute -top-4 -right-4 w-8 h-8 rounded-full bg-blue-500/10 border border-blue-500/20 flex items-center justify-center text-blue-400 font-bold">
+                <div className="absolute -top-4 -right-4 w-8 h-8 rounded-full bg-white/10 border border-white/20 flex items-center justify-center text-white font-medium">
                   1
                 </div>
                 <h3 className="text-xl font-bold mb-3 text-center">Connect your systems</h3>
@@ -396,13 +395,13 @@ export default function Landing() {
             {/* Step 2 */}
             <div className="relative group">
               {/* Connection line */}
-              <div className="hidden md:block absolute top-28 left-full w-full h-0.5 bg-gradient-to-r from-blue-500/30 to-transparent -translate-x-8 z-0"></div>
+              <div className="hidden md:block absolute top-28 left-full w-full h-0.5 bg-gradient-to-r from-white/30 to-transparent -translate-x-8 z-0"></div>
               
               <div className="relative z-10 flex flex-col items-center">
                 <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-white/20 to-white/5 border border-white/20 flex items-center justify-center mb-6 group-hover:border-white/40 transition-colors">
                   <BrainCircuit className="h-8 w-8 text-white" />
                 </div>
-                <div className="absolute -top-4 -right-4 w-8 h-8 rounded-full bg-blue-500/10 border border-blue-500/20 flex items-center justify-center text-blue-400 font-bold">
+                <div className="absolute -top-4 -right-4 w-8 h-8 rounded-full bg-white/10 border border-white/20 flex items-center justify-center text-white font-medium">
                   2
                 </div>
                 <h3 className="text-xl font-bold mb-3 text-center">AI learns your clinic</h3>
@@ -418,7 +417,7 @@ export default function Landing() {
                 <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-white/20 to-white/5 border border-white/20 flex items-center justify-center mb-6 group-hover:border-white/40 transition-colors">
                   <MessageSquare className="h-8 w-8 text-white" />
                 </div>
-                <div className="absolute -top-4 -right-4 w-8 h-8 rounded-full bg-white/10 border border-white/20 flex items-center justify-center text-white font-bold">
+                <div className="absolute -top-4 -right-4 w-8 h-8 rounded-full bg-white/10 border border-white/20 flex items-center justify-center text-white font-medium">
                   3
                 </div>
                 <h3 className="text-xl font-bold mb-3 text-center">One interface for everything</h3>
@@ -445,16 +444,16 @@ export default function Landing() {
                   <div>
                     <div className="flex items-center mb-1">
                       <h4 className="text-2xl font-bold">Enterprise-Grade Security</h4>
-                      <div className="ml-3 px-2 py-0.5 rounded-full border border-white/30 bg-white/10 text-xs font-medium text-white">HIPAA Compliant</div>
+                      <div className="ml-3 px-2 py-0.5 rounded-full border border-white/20 bg-white/5 text-xs text-white/70">HIPAA Compliant</div>
                     </div>
                     <p className="text-white/70 max-w-lg">
                       Glioth is built from the ground up with security in mind. Your patient data is protected with end-to-end encryption and access controls that meet and exceed industry standards.
                     </p>
                   </div>
                 </div>
-                <a href="#security" className="flex items-center px-4 py-2 rounded-md bg-white/5 border border-white/10 hover:bg-white/10 transition-colors">
-                  <span className="font-medium text-sm mr-2">Security details</span>
-                  <ArrowRight className="h-4 w-4" />
+                <a href="#security" className="flex items-center px-3 py-1.5 rounded-md bg-white/5 border border-white/10 hover:bg-white/10 transition-colors">
+                  <span className="text-xs text-white/70 mr-2">Security details</span>
+                  <ArrowRight className="h-3.5 w-3.5 text-white/70" />
                 </a>
               </div>
               
