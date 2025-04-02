@@ -2,6 +2,23 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Söhne font family - same as used by OpenAI in ChatGPT */
+@font-face {
+  font-family: 'Söhne';
+  src: url('https://cdn.replit.com/_next/static/media/sohne-buch.5be4741a.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Söhne';
+  src: url('https://cdn.replit.com/_next/static/media/sohne-halbfett.4d6e2bdd.woff2') format('woff2');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
 @layer base {
   :root {
     --background: 0 0% 100%;
@@ -51,32 +68,32 @@
   }
 
   .dark {
-    --background: 0 0% 10%;
+    --background: 0 0% 8%;
     --foreground: 0 0% 98%;
 
-    --card: 0 0% 8%;
+    --card: 0 0% 6%;
     --card-foreground: 0 0% 98%;
 
-    --popover: 0 0% 7%;
+    --popover: 0 0% 5%;
     --popover-foreground: 0 0% 98%;
 
-    --primary: 0 0% 95%;
+    --primary: 0 0% 98%;
     --primary-foreground: 0 0% 9%;
 
-    --secondary: 0 0% 15%;
+    --secondary: 0 0% 12%;
     --secondary-foreground: 0 0% 98%;
 
-    --muted: 0 0% 15%;
+    --muted: 0 0% 12%;
     --muted-foreground: 0 0% 65%;
 
-    --accent: 0 0% 15%;
+    --accent: 0 0% 12%;
     --accent-foreground: 0 0% 98%;
 
     --destructive: 0 70% 45%;
     --destructive-foreground: 0 0% 98%;
 
-    --border: 0 0% 18%;
-    --input: 0 0% 18%;
+    --border: 0 0% 15%;
+    --input: 0 0% 15%;
     --ring: 0 0% 80%;
   }
 
@@ -85,7 +102,8 @@
   }
 
   body {
-    @apply font-sans antialiased bg-background text-foreground;
+    @apply font-sans antialiased bg-background text-foreground text-sm leading-relaxed;
+    letter-spacing: -0.01em; /* Typical of ChatGPT typography */
   }
 }
 
@@ -212,19 +230,19 @@
   @apply text-primary;
 }
 
-/* ChatGPT style components */
-/* Message bubbles */
+/* OpenAI ChatGPT/Scale AI style components */
+/* Message bubbles - based on ChatGPT interface */
 .ai-message {
-  @apply bg-muted rounded-lg px-4 py-3 text-foreground;
+  @apply bg-card px-4 py-3 text-foreground border-b border-border/10;
 }
 
 .user-message {
-  @apply bg-transparent rounded-lg px-4 py-3 text-foreground;
+  @apply bg-background px-4 py-3 text-foreground border-b border-border/10;
 }
 
-/* ChatGPT style input box */
+/* OpenAI ChatGPT style input box - almost exact replica */
 .chat-input {
-  @apply bg-background border border-border rounded-lg p-3 focus:ring-1 focus:ring-primary focus:outline-none transition-all duration-200;
+  @apply bg-background border border-border/50 rounded-xl p-3 focus:ring-1 focus:ring-primary/30 focus:border-primary/30 focus:outline-none transition-all duration-200 shadow-sm;
 }
 
 .chat-input-container {
@@ -232,7 +250,12 @@
 }
 
 .chat-submit-button {
-  @apply absolute right-3 bottom-3 p-2 bg-primary text-primary-foreground rounded-lg opacity-90 hover:opacity-100 transition-opacity;
+  @apply absolute right-3 bottom-3 p-2 bg-primary/90 text-primary-foreground rounded-lg opacity-80 hover:opacity-100 transition-opacity;
+}
+
+/* Scale AI blur effects for modern UI feel */
+.blur-background {
+  @apply backdrop-blur-sm bg-background/70;
 }
 
 /* Utility badges */
