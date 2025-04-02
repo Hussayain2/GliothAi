@@ -95,9 +95,11 @@ export default function Sidebar() {
             <div className="text-sm font-medium text-foreground">{currentUser?.displayName}</div>
             <div className="text-xs text-muted-foreground">{currentUser?.email}</div>
           </div>
-          <button className="ml-auto text-muted-foreground hover:text-foreground transition-colors">
-            <Settings className="h-4 w-4" />
-          </button>
+          <Link href="/settings">
+            <button className="ml-auto text-muted-foreground hover:text-foreground transition-colors">
+              <Settings className="h-4 w-4" />
+            </button>
+          </Link>
         </div>
       </div>
     </aside>

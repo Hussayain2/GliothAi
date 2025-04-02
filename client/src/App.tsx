@@ -6,6 +6,7 @@ import AIAssistant from "@/pages/AIAssistant";
 import Conversations from "@/pages/Conversations";
 import Forms from "@/pages/Forms";
 import Tasks from "@/pages/Tasks";
+import Settings from "@/pages/Settings";
 import { MessageSquare, FileText, CalendarDays, Sparkles } from "lucide-react";
 import Sidebar from "@/components/layout/Sidebar";
 
@@ -39,6 +40,7 @@ function Router() {
             <Route path="/conversations" component={Conversations} />
             <Route path="/forms" component={Forms} />
             <Route path="/tasks" component={Tasks} />
+            <Route path="/settings" component={Settings} />
             <Route component={NotFound} />
           </Switch>
         </div>
