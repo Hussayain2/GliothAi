@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, FormEvent, ChangeEvent } from "react";
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { TypeAnimation } from 'react-type-animation';
@@ -32,8 +32,132 @@ import {
   Check
 } from "lucide-react";
 
+// Define types for demo state
+interface DemoMessage {
+  role: 'user' | 'ai';
+  content: string;
+  list?: string[];
+  followup?: string;
+}
+
+interface DemoState {
+  selectedOption: string;
+  userInput: string;
+  messages: DemoMessage[];
+}
+
 export default function Landing() {
   const [activeBenefit, setActiveBenefit] = useState("workflow");
+  
+  // Interactive demo state
+  const [demoState, setDemoState] = useState<DemoState>({
+    selectedOption: '',
+    userInput: '',
+    messages: [
+      {
+        role: 'ai',
+        content: "Hello! I'm Glioth, your clinic's AI interface. Here's what's happening today:",
+        list: [
+          "Two patient messages marked urgent require your attention",
+          "Three insurance forms need verification by 5:00 PM",
+          "Dr. Johnson's schedule has two appointment conflicts"
+        ],
+        followup: "How would you like me to assist?"
+      }
+    ]
+  });
+  
+  // Add a new message to the conversation
+  const addMessage = (role: 'user' | 'ai', content: string, list: string[] = [], followup: string = "") => {
+    setDemoState(prev => ({
+      ...prev,
+      messages: [...prev.messages, { role, content, list, followup }]
+    }));
+  };
+  
+  // Handle demo option selection
+  const handleOptionSelect = (option: string) => {
+    setDemoState(prev => ({
+      ...prev,
+      selectedOption: option
+    }));
+    
+    // Add user selection as message
+    addMessage('user', option);
+    
+    // Simulate AI response based on selection
+    setTimeout(() => {
+      if (option === "Handle urgent messages") {
+        addMessage(
+          'ai',
+          "I've reviewed the urgent messages. Here's a summary:",
+          [
+            "Lucy Smith (patient #1845) is reporting increased pain after yesterday's procedure",
+            "Michael Johnson (patient #2156) is requesting a medication refill urgently"
+          ],
+          "Would you like me to draft responses or schedule follow-up calls?"
+        );
+      } else if (option === "Verify insurance forms") {
+        addMessage(
+          'ai',
+          "I've prepared the insurance verification forms that need review:",
+          [
+            "BlueCross claim #45621 for patient Sarah Williams",
+            "Medicare claim #78932 for patient Robert Davis",
+            "Aetna claim #36541 for patient Jennifer Martinez"
+          ],
+          "Should I highlight any missing information in these forms?"
+        );
+      } else if (option === "Resolve schedule conflicts") {
+        addMessage(
+          'ai',
+          "I've identified the following schedule conflicts for Dr. Johnson:",
+          [
+            "10:30 AM - overlapping appointments with patients #4512 and #6723",
+            "2:15 PM - double-booked consultation with referring physician"
+          ],
+          "Would you like me to suggest alternative time slots?"
+        );
+      }
+    }, 800);
+  };
+  
+  // Handle user input in demo
+  const handleDemoInputChange = (e: ChangeEvent<HTMLInputElement>) => {
+    setDemoState(prev => ({
+      ...prev,
+      userInput: e.target.value
+    }));
+  };
+  
+  // Handle user input submission
+  const handleDemoInputSubmit = (e: FormEvent) => {
+    e.preventDefault();
+    if (!demoState.userInput.trim()) return;
+    
+    const userMessage = demoState.userInput;
+    
+    addMessage('user', userMessage);
+    
+    // Clear input
+    setDemoState(prev => ({
+      ...prev,
+      userInput: ''
+    }));
+    
+    // Simulate AI response
+    setTimeout(() => {
+      addMessage(
+        'ai',
+        "I understand your request. Let me help you with that.",
+        [
+          "I've added this to your task list",
+          "Would you like me to notify the relevant staff members?"
+        ],
+        "Is there anything else you'd like me to do?"
+      );
+    }, 800);
+  };
 
   return (
     <div className="min-h-screen bg-black text-white flex flex-col font-sans antialiased">
@@ -258,56 +382,71 @@ export default function Landing() {
               {/* Main content area */}
               <div className="col-span-10 p-6 bg-gradient-to-b from-zinc-900 to-black">
                 {/* Conversation thread */}
-                <div className="mb-6">
-                  <div className="flex items-start gap-4 mb-4">
-                    <div className="w-8 h-8 rounded-full bg-white/5 flex items-center justify-center text-xs text-white/90 border border-white/10">G</div>
-                    <div className="flex-1">
-                      <div className="max-w-3xl p-4 bg-zinc-900 border border-white/5 rounded-lg rounded-tl-none text-white/90">
-                        <p className="leading-relaxed font-light">Hello! I'm Glioth, your clinic's AI interface. Here's what's happening today:</p>
-                        <ul className="mt-3 space-y-2.5">
-                          <li className="flex items-start">
-                            <div className="mr-2 mt-1 h-1 w-1 rounded-full bg-white/40"></div>
-                            <span className="text-white/80 font-light">Two patient messages marked urgent require your attention</span>
-                          </li>
-                          <li className="flex items-start">
-                            <div className="mr-2 mt-1 h-1 w-1 rounded-full bg-white/40"></div>
-                            <span className="text-white/80 font-light">Three insurance forms need verification by 5:00 PM</span>
-                          </li>
-                          <li className="flex items-start">
-                            <div className="mr-2 mt-1 h-1 w-1 rounded-full bg-white/40"></div>
-                            <span className="text-white/80 font-light">Dr. Johnson's schedule has two appointment conflicts</span>
-                          </li>
-                        </ul>
-                        <p className="mt-3 font-light">How would you like me to assist?</p>
+                <div className="mb-6 h-[300px] overflow-y-auto" style={{ scrollBehavior: 'smooth' }}>
+                  {demoState.messages.map((message, index) => (
+                    <div key={index} className={`flex items-start gap-4 mb-4 ${message.role === 'user' ? 'justify-end' : ''}`}>
+                      {message.role === 'ai' && (
+                        <div className="w-8 h-8 rounded-full bg-white/5 flex items-center justify-center text-xs text-white/90 border border-white/10">G</div>
+                      )}
+                      <div className={`flex-1 ${message.role === 'user' ? 'max-w-md ml-12' : 'max-w-3xl'}`}>
+                        <div className={`p-4 rounded-lg ${
+                          message.role === 'ai' 
+                            ? 'bg-zinc-900 border border-white/5 rounded-tl-none text-white/90' 
+                            : 'bg-white/10 border border-white/5 rounded-tr-none text-white/90'
+                        }`}>
+                          <p className="leading-relaxed font-light">{message.content}</p>
+                          
+                          {message.list && message.list.length > 0 && (
+                            <ul className="mt-3 space-y-2.5">
+                              {message.list.map((item, i) => (
+                                <li key={i} className="flex items-start">
+                                  <div className="mr-2 mt-1 h-1 w-1 rounded-full bg-white/40"></div>
+                                  <span className="text-white/80 font-light">{item}</span>
+                                </li>
+                              ))}
+                            </ul>
+                          )}
+                          
+                          {message.followup && (
+                            <p className="mt-3 font-light">{message.followup}</p>
+                          )}
+                        </div>
                       </div>
                     </div>
-                  </div>
+                  ))}
                   
                   {/* Response options */}
-                  <div className="ml-12 flex flex-wrap gap-2 mb-6">
-                    <div className="px-3 py-1.5 bg-zinc-900 border border-white/10 rounded-full text-xs text-white/70 hover:bg-zinc-800 transition-colors cursor-pointer">
-                      Handle urgent messages
+                  {demoState.messages.length === 1 && (
+                    <div className="ml-12 flex flex-wrap gap-2 mb-6">
+                      {["Handle urgent messages", "Verify insurance forms", "Resolve schedule conflicts"].map((option) => (
+                        <div 
+                          key={option}
+                          onClick={() => handleOptionSelect(option)}
+                          className="px-3 py-1.5 bg-zinc-900 border border-white/10 rounded-full text-xs text-white/70 hover:bg-zinc-800 transition-colors cursor-pointer"
+                        >
+                          {option}
+                        </div>
+                      ))}
                     </div>
-                    <div className="px-3 py-1.5 bg-zinc-900 border border-white/10 rounded-full text-xs text-white/70 hover:bg-zinc-800 transition-colors cursor-pointer">
-                      Verify insurance forms
-                    </div>
-                    <div className="px-3 py-1.5 bg-zinc-900 border border-white/10 rounded-full text-xs text-white/70 hover:bg-zinc-800 transition-colors cursor-pointer">
-                      Resolve schedule conflicts
-                    </div>
-                  </div>
+                  )}
                 </div>
                 
                 {/* Input area */}
-                <div className="relative">
+                <form onSubmit={handleDemoInputSubmit} className="relative">
                   <input 
                     type="text" 
                     placeholder="Message Glioth..."
                     className="w-full bg-zinc-900 border border-white/5 rounded-lg py-3 px-4 text-white focus:outline-none focus:border-white/20 placeholder:text-white/30 font-light"
+                    value={demoState.userInput}
+                    onChange={handleDemoInputChange}
                   />
-                  <div className="absolute right-3 top-1/2 -translate-y-1/2 text-white/40">
+                  <button 
+                    type="submit"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-white/40 hover:text-white/70 transition-colors"
+                  >
                     <PlusCircle className="h-4 w-4" />
-                  </div>
-                </div>
+                  </button>
+                </form>
               </div>
             </div>
           </div>
