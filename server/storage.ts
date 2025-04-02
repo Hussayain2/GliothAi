@@ -1,0 +1,368 @@
+import { 
+  users, type User, type InsertUser,
+  messages, type Message, type InsertMessage,
+  conversations, type Conversation, type InsertConversation,
+  forms, type Form, type InsertForm,
+  tasks, type Task, type InsertTask
+} from "@shared/schema";
+
+// Interface defining storage methods
+export interface IStorage {
+  // User methods
+  getUser(id: number): Promise<User | undefined>;
+  getUserByUsername(username: string): Promise<User | undefined>;
+  createUser(user: InsertUser): Promise<User>;
+  
+  // Conversation methods
+  getConversations(userId: number): Promise<Conversation[]>;
+  getConversation(id: number): Promise<Conversation | undefined>;
+  createConversation(conversation: InsertConversation): Promise<Conversation>;
+  updateConversation(id: number, updates: Partial<Conversation>): Promise<Conversation | undefined>;
+  
+  // Message methods
+  getMessages(conversationId: number): Promise<Message[]>;
+  createMessage(message: InsertMessage): Promise<Message>;
+  
+  // Form methods
+  getForms(userId: number, type?: string): Promise<Form[]>;
+  getForm(id: number): Promise<Form | undefined>;
+  createForm(form: InsertForm): Promise<Form>;
+  updateForm(id: number, updates: Partial<Form>): Promise<Form | undefined>;
+  
+  // Task methods
+  getTasks(userId: number, completed?: boolean): Promise<Task[]>;
+  getTask(id: number): Promise<Task | undefined>;
+  createTask(task: InsertTask): Promise<Task>;
+  updateTask(id: number, updates: Partial<Task>): Promise<Task | undefined>;
+}
+
+// In-memory storage implementation
+export class MemStorage implements IStorage {
+  private users: Map<number, User>;
+  private conversations: Map<number, Conversation>;
+  private messages: Map<number, Message>;
+  private forms: Map<number, Form>;
+  private tasks: Map<number, Task>;
+  
+  private currentUserId: number;
+  private currentConversationId: number;
+  private currentMessageId: number;
+  private currentFormId: number;
+  private currentTaskId: number;
+
+  constructor() {
+    this.users = new Map();
+    this.conversations = new Map();
+    this.messages = new Map();
+    this.forms = new Map();
+    this.tasks = new Map();
+    
+    this.currentUserId = 1;
+    this.currentConversationId = 1;
+    this.currentMessageId = 1;
+    this.currentFormId = 1;
+    this.currentTaskId = 1;
+    
+    // Initialize with a demo user
+    this.createUser({
+      username: "johnsmith",
+      password: "password123",
+      displayName: "John Smith",
+      email: "john@example.com",
+      avatarInitials: "JS",
+      avatarBg: "primary-200"
+    });
+    
+    // Initialize with sample conversations
+    this.createConversation({
+      userId: 1,
+      contactName: "Lucy Smith",
+      contactInitials: "L",
+      contactBgColor: "blue-100",
+      channelType: "email",
+      lastMessage: "Confirming my appointment for today at 4pm...",
+      lastMessageTime: new Date(),
+      isUnread: false
+    });
+    
+    this.createConversation({
+      userId: 1,
+      contactName: "David Johnson",
+      contactInitials: "D",
+      contactBgColor: "green-100",
+      channelType: "whatsapp",
+      lastMessage: "Thanks for sending over the invoice. I've processed the payment...",
+      lastMessageTime: new Date(Date.now() - 24 * 60 * 60 * 1000),
+      isUnread: false
+    });
+    
+    this.createConversation({
+      userId: 1,
+      contactName: "Maria Garcia",
+      contactInitials: "M",
+      contactBgColor: "purple-100",
+      channelType: "sms",
+      lastMessage: "I'd like to reschedule my appointment from next week to...",
+      lastMessageTime: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000),
+      isUnread: false
+    });
+    
+    // Initialize with sample messages for Lucy's conversation
+    this.createMessage({
+      userId: 1,
+      content: "Hi there, I'd like to confirm my appointment for today at 4pm. Is that still available?",
+      sender: "contact",
+      conversationId: 1
+    });
+    
+    this.createMessage({
+      userId: 1,
+      content: "Yes, Lucy! Your appointment for 4:00 PM today is confirmed. Is there anything specific you'd like to discuss during our session?",
+      sender: "user",
+      conversationId: 1
+    });
+    
+    // Initialize with sample forms
+    this.createForm({
+      userId: 1,
+      title: "Invoice #INV-2023-0456",
+      type: "invoice",
+      content: {
+        items: [
+          { description: "Consultation", amount: 99 }
+        ],
+        notes: "Thank you for your business"
+      },
+      status: "paid",
+      recipient: "Lucy Smith",
+      amount: "$99.00",
+      isTemplate: false,
+      createdBy: "ai"
+    });
+    
+    this.createForm({
+      userId: 1,
+      title: "Medical Consent Form",
+      type: "form",
+      content: {
+        fields: 12,
+        sections: ["Personal Information", "Medical History", "Consent"]
+      },
+      status: "template",
+      isTemplate: true,
+      createdBy: "user"
+    });
+    
+    this.createForm({
+      userId: 1,
+      title: "Standard Invoice",
+      type: "invoice",
+      content: {
+        fields: "Variable",
+        sections: ["Client Information", "Services", "Payment Terms"]
+      },
+      status: "template",
+      isTemplate: true,
+      createdBy: "user"
+    });
+    
+    // Initialize with sample tasks
+    this.createTask({
+      userId: 1,
+      title: "Prepare for Lucy's 4:00 PM appointment",
+      description: "Review past appointments and prepare necessary materials",
+      dueDate: new Date(new Date().setHours(16, 0, 0, 0)),
+      isCompleted: false,
+      priority: "normal",
+      relatedTo: { type: "conversation", id: 1 }
+    });
+    
+    this.createTask({
+      userId: 1,
+      title: "Review quarterly reports",
+      description: "Go through Q2 financial reports and prepare summary",
+      dueDate: new Date(),
+      isCompleted: false,
+      priority: "high"
+    });
+    
+    this.createTask({
+      userId: 1,
+      title: "Send welcome package to Maria",
+      description: "Email onboarding materials to new client",
+      dueDate: new Date(),
+      isCompleted: true,
+      priority: "normal",
+      relatedTo: { type: "conversation", id: 3 }
+    });
+  }
+
+  // USER METHODS
+  async getUser(id: number): Promise<User | undefined> {
+    return this.users.get(id);
+  }
+
+  async getUserByUsername(username: string): Promise<User | undefined> {
+    return Array.from(this.users.values()).find(
+      (user) => user.username === username,
+    );
+  }
+
+  async createUser(insertUser: InsertUser): Promise<User> {
+    const id = this.currentUserId++;
+    const user: User = { ...insertUser, id };
+    this.users.set(id, user);
+    return user;
+  }
+  
+  // CONVERSATION METHODS
+  async getConversations(userId: number): Promise<Conversation[]> {
+    return Array.from(this.conversations.values())
+      .filter(conv => conv.userId === userId)
+      .sort((a, b) => {
+        const dateA = a.lastMessageTime ? new Date(a.lastMessageTime).getTime() : 0;
+        const dateB = b.lastMessageTime ? new Date(b.lastMessageTime).getTime() : 0;
+        return dateB - dateA;
+      });
+  }
+  
+  async getConversation(id: number): Promise<Conversation | undefined> {
+    return this.conversations.get(id);
+  }
+  
+  async createConversation(insertConversation: InsertConversation): Promise<Conversation> {
+    const id = this.currentConversationId++;
+    const conversation: Conversation = { ...insertConversation, id };
+    this.conversations.set(id, conversation);
+    return conversation;
+  }
+  
+  async updateConversation(id: number, updates: Partial<Conversation>): Promise<Conversation | undefined> {
+    const conversation = this.conversations.get(id);
+    if (!conversation) return undefined;
+    
+    const updatedConversation = { ...conversation, ...updates };
+    this.conversations.set(id, updatedConversation);
+    return updatedConversation;
+  }
+  
+  // MESSAGE METHODS
+  async getMessages(conversationId: number): Promise<Message[]> {
+    return Array.from(this.messages.values())
+      .filter(msg => msg.conversationId === conversationId)
+      .sort((a, b) => {
+        const dateA = new Date(a.timestamp).getTime();
+        const dateB = new Date(b.timestamp).getTime();
+        return dateA - dateB;
+      });
+  }
+  
+  async createMessage(insertMessage: InsertMessage): Promise<Message> {
+    const id = this.currentMessageId++;
+    const message: Message = { 
+      ...insertMessage, 
+      id, 
+      timestamp: insertMessage.timestamp || new Date() 
+    };
+    this.messages.set(id, message);
+    
+    // Update the corresponding conversation's last message
+    const conversation = this.conversations.get(message.conversationId);
+    if (conversation) {
+      this.updateConversation(conversation.id, {
+        lastMessage: message.content,
+        lastMessageTime: message.timestamp
+      });
+    }
+    
+    return message;
+  }
+  
+  // FORM METHODS
+  async getForms(userId: number, type?: string): Promise<Form[]> {
+    return Array.from(this.forms.values())
+      .filter(form => form.userId === userId && (!type || form.type === type))
+      .sort((a, b) => {
+        const dateA = new Date(a.updatedAt).getTime();
+        const dateB = new Date(b.updatedAt).getTime();
+        return dateB - dateA;
+      });
+  }
+  
+  async getForm(id: number): Promise<Form | undefined> {
+    return this.forms.get(id);
+  }
+  
+  async createForm(insertForm: InsertForm): Promise<Form> {
+    const id = this.currentFormId++;
+    const now = new Date();
+    const form: Form = {
+      ...insertForm,
+      id,
+      createdAt: insertForm.createdAt || now,
+      updatedAt: insertForm.updatedAt || now
+    };
+    this.forms.set(id, form);
+    return form;
+  }
+  
+  async updateForm(id: number, updates: Partial<Form>): Promise<Form | undefined> {
+    const form = this.forms.get(id);
+    if (!form) return undefined;
+    
+    const updatedForm = {
+      ...form,
+      ...updates,
+      updatedAt: new Date()
+    };
+    this.forms.set(id, updatedForm);
+    return updatedForm;
+  }
+  
+  // TASK METHODS
+  async getTasks(userId: number, completed?: boolean): Promise<Task[]> {
+    return Array.from(this.tasks.values())
+      .filter(task => {
+        const completionMatch = completed === undefined || task.isCompleted === completed;
+        return task.userId === userId && completionMatch;
+      })
+      .sort((a, b) => {
+        // Sort by completion status, then by due date
+        if (a.isCompleted !== b.isCompleted) {
+          return a.isCompleted ? 1 : -1;
+        }
+        
+        if (!a.dueDate && !b.dueDate) return 0;
+        if (!a.dueDate) return 1;
+        if (!b.dueDate) return -1;
+        
+        return new Date(a.dueDate).getTime() - new Date(b.dueDate).getTime();
+      });
+  }
+  
+  async getTask(id: number): Promise<Task | undefined> {
+    return this.tasks.get(id);
+  }
+  
+  async createTask(insertTask: InsertTask): Promise<Task> {
+    const id = this.currentTaskId++;
+    const task: Task = {
+      ...insertTask,
+      id,
+      createdAt: new Date()
+    };
+    this.tasks.set(id, task);
+    return task;
+  }
+  
+  async updateTask(id: number, updates: Partial<Task>): Promise<Task | undefined> {
+    const task = this.tasks.get(id);
+    if (!task) return undefined;
+    
+    const updatedTask = { ...task, ...updates };
+    this.tasks.set(id, updatedTask);
+    return updatedTask;
+  }
+}
+
+export const storage = new MemStorage();

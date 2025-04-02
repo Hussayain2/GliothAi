@@ -1,0 +1,145 @@
+import { pgTable, text, serial, integer, boolean, timestamp, jsonb } from "drizzle-orm/pg-core";
+import { createInsertSchema } from "drizzle-zod";
+import { z } from "zod";
+
+// USER MODEL
+export const users = pgTable("users", {
+  id: serial("id").primaryKey(),
+  username: text("username").notNull().unique(),
+  password: text("password").notNull(),
+  displayName: text("display_name").notNull(),
+  email: text("email").notNull(),
+  avatarInitials: text("avatar_initials").notNull(),
+  avatarBg: text("avatar_bg").notNull(),
+});
+
+export const insertUserSchema = createInsertSchema(users).pick({
+  username: true,
+  password: true,
+  displayName: true,
+  email: true,
+  avatarInitials: true,
+  avatarBg: true,
+});
+
+// MESSAGE MODEL
+export const messages = pgTable("messages", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").notNull().references(() => users.id),
+  content: text("content").notNull(),
+  sender: text("sender").notNull(), // 'user', 'ai', 'contact'
+  timestamp: timestamp("timestamp").notNull().defaultNow(),
+  conversationId: integer("conversation_id").notNull().references(() => conversations.id),
+});
+
+export const insertMessageSchema = createInsertSchema(messages).pick({
+  userId: true,
+  content: true,
+  sender: true,
+  conversationId: true,
+});
+
+// CONVERSATION MODEL
+export const conversations = pgTable("conversations", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").notNull().references(() => users.id),
+  contactName: text("contact_name").notNull(),
+  contactInitials: text("contact_initials").notNull(),
+  contactBgColor: text("contact_bg_color").notNull(),
+  channelType: text("channel_type").notNull(), // 'email', 'sms', 'whatsapp', 'internal'
+  lastMessage: text("last_message"),
+  lastMessageTime: timestamp("last_message_time"),
+  isUnread: boolean("is_unread").default(false),
+});
+
+export const insertConversationSchema = createInsertSchema(conversations).pick({
+  userId: true,
+  contactName: true,
+  contactInitials: true,
+  contactBgColor: true,
+  channelType: true,
+  lastMessage: true,
+  lastMessageTime: true,
+  isUnread: true,
+});
+
+// FORM/INVOICE MODEL
+export const forms = pgTable("forms", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").notNull().references(() => users.id),
+  title: text("title").notNull(),
+  type: text("type").notNull(), // 'invoice', 'form', 'template'
+  content: jsonb("content").notNull(),
+  status: text("status"), // 'draft', 'sent', 'paid', 'completed', etc.
+  recipient: text("recipient"),
+  amount: text("amount"),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+  isTemplate: boolean("is_template").default(false),
+  createdBy: text("created_by").default("user"), // 'user' or 'ai'
+});
+
+export const insertFormSchema = createInsertSchema(forms).pick({
+  userId: true,
+  title: true,
+  type: true,
+  content: true,
+  status: true,
+  recipient: true,
+  amount: true,
+  isTemplate: true,
+  createdBy: true,
+});
+
+// TASK MODEL
+export const tasks = pgTable("tasks", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").notNull().references(() => users.id),
+  title: text("title").notNull(),
+  description: text("description"),
+  dueDate: timestamp("due_date"),
+  isCompleted: boolean("is_completed").default(false),
+  priority: text("priority").default("normal"), // 'low', 'normal', 'high'
+  relatedTo: jsonb("related_to"), // Can link to a conversation, form, etc.
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+export const insertTaskSchema = createInsertSchema(tasks).pick({
+  userId: true,
+  title: true,
+  description: true,
+  dueDate: true,
+  isCompleted: true,
+  priority: true,
+  relatedTo: true,
+});
+
+// Types
+export type User = typeof users.$inferSelect;
+export type InsertUser = z.infer<typeof insertUserSchema>;
+
+export type Message = typeof messages.$inferSelect;
+export type InsertMessage = z.infer<typeof insertMessageSchema>;
+
+export type Conversation = typeof conversations.$inferSelect;
+export type InsertConversation = z.infer<typeof insertConversationSchema>;
+
+export type Form = typeof forms.$inferSelect;
+export type InsertForm = z.infer<typeof insertFormSchema>;
+
+export type Task = typeof tasks.$inferSelect;
+export type InsertTask = z.infer<typeof insertTaskSchema>;
+
+// Request and Response types for AI
+export interface AssistantRequest {
+  message: string;
+  userId: number;
+}
+
+export interface AssistantResponse {
+  reply: string;
+  actions?: {
+    type: string;
+    data: any;
+  }[];
+}
