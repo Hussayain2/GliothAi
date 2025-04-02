@@ -347,7 +347,7 @@
   @apply bg-slate-800/60 text-slate-200;
 }
 
-/* Animation for message bubble - ChatGPT style */
+/* Animation for message bubble and elements - ChatGPT style */
 @keyframes fadeIn {
   from {
     opacity: 0;
@@ -361,6 +361,22 @@
 
 .message-bubble {
   animation: fadeIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.animate-fadeIn {
+  animation: fadeIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.delay-100 {
+  animation-delay: 0.1s;
+}
+
+.delay-200 {
+  animation-delay: 0.2s;
+}
+
+.delay-300 {
+  animation-delay: 0.3s;
 }
 
 /* Typing indicator animation */
