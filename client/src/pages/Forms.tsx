@@ -46,7 +46,38 @@ export default function Forms() {
           {isLoading ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
               {[1, 2, 3].map(i => (
-                <Skeleton key={i} className="h-64 w-full rounded-lg" />
+                <div key={i} className="border border-white/5 rounded-lg overflow-hidden bg-black">
+                  <div className="p-4">
+                    <div className="flex items-center justify-between mb-3">
+                      <div className="flex items-center">
+                        <Skeleton className="h-5 w-5 rounded-md bg-zinc-900 mr-1.5" />
+                        <Skeleton className="h-5 w-28 rounded-md bg-zinc-900" />
+                      </div>
+                      <Skeleton className="h-5 w-14 rounded-md bg-zinc-900" />
+                    </div>
+                    <div className="space-y-3 pt-2">
+                      <div className="flex justify-between">
+                        <Skeleton className="h-4 w-16 rounded-md bg-zinc-900" />
+                        <Skeleton className="h-4 w-24 rounded-md bg-zinc-900" />
+                      </div>
+                      <div className="flex justify-between">
+                        <Skeleton className="h-4 w-16 rounded-md bg-zinc-900" />
+                        <Skeleton className="h-4 w-24 rounded-md bg-zinc-900" />
+                      </div>
+                      <div className="flex justify-between">
+                        <Skeleton className="h-4 w-16 rounded-md bg-zinc-900" />
+                        <Skeleton className="h-4 w-24 rounded-md bg-zinc-900" />
+                      </div>
+                    </div>
+                  </div>
+                  <div className="border-t border-white/5 bg-zinc-950 px-4 py-3 flex justify-between items-center">
+                    <Skeleton className="h-4 w-32 rounded-md bg-zinc-900" />
+                    <div className="flex space-x-2">
+                      <Skeleton className="h-6 w-6 rounded-md bg-zinc-900" />
+                      <Skeleton className="h-6 w-6 rounded-md bg-zinc-900" />
+                    </div>
+                  </div>
+                </div>
               ))}
             </div>
           ) : forms && forms.length > 0 ? (
