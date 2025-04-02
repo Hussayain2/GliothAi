@@ -1,4 +1,4 @@
-/* Use system font stack similar to ChatGPT and DeepSeek */
+/* Use Söhne font stack like OpenAI ChatGPT */
 
 @tailwind base;
 @tailwind components;
@@ -33,6 +33,14 @@
 }
 
 /* Söhne font family - same as used by OpenAI in ChatGPT */
+@font-face {
+  font-family: 'Söhne';
+  src: url('https://cdn.replit.com/_next/static/media/sohne-leicht.2ef6808a.woff2') format('woff2');
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+}
+
 @font-face {
   font-family: 'Söhne';
   src: url('https://cdn.replit.com/_next/static/media/sohne-buch.5be4741a.woff2') format('woff2');

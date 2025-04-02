@@ -35,9 +35,8 @@ export default function Landing() {
       <header className="bg-black/80 backdrop-blur-xl fixed top-0 left-0 right-0 z-50 border-b border-white/5 px-4 py-3">
         <div className="max-w-7xl mx-auto flex justify-between items-center">
           <div className="flex items-center">
-            <div className="font-medium tracking-tight text-lg flex items-center gap-2">
-              <BrainCircuit className="h-5 w-5 text-white" />
-              <span className="font-semibold tracking-tighter">GLIOTH</span>
+            <div className="font-medium tracking-tight text-lg">
+              <span className="font-light tracking-wide">Glioth</span>
             </div>
           </div>
           <div className="hidden md:flex items-center gap-8">
@@ -81,7 +80,7 @@ export default function Landing() {
             <div className="inline-flex items-center px-3 py-1.5 mb-8 border border-white/10 rounded-full text-xs font-medium bg-white/5 text-white/90 backdrop-blur-sm shadow-sm">
               <span className="flex items-center">
                 <Sparkles className="h-3.5 w-3.5 mr-2 text-white" />
-                <span className="font-medium tracking-wide">INTRODUCING GLIOTH AI</span>
+                <span className="font-light tracking-wide">INTRODUCING GLIOTH</span>
               </span>
             </div>
           </div>
@@ -585,9 +584,8 @@ export default function Landing() {
         <div className="max-w-7xl mx-auto px-6">
           <div className="flex flex-col md:flex-row justify-between items-start mb-16">
             <div className="mb-10 md:mb-0">
-              <div className="flex items-center gap-2 mb-6">
-                <BrainCircuit className="h-6 w-6 text-white" />
-                <div className="text-xl font-semibold tracking-tight">GLIOTH</div>
+              <div className="mb-6">
+                <div className="text-2xl font-light tracking-tight">Glioth</div>
               </div>
               <p className="text-white/50 max-w-xs text-sm">
                 The intelligent interface that simplifies clinical operations and enhances patient care.
@@ -635,7 +633,7 @@ export default function Landing() {
           
           <div className="flex flex-col md:flex-row justify-between items-center pt-8 border-t border-white/5">
             <div className="text-sm text-white/40 mb-4 md:mb-0">
-              © 2025 Glioth Health, Inc. All rights reserved.
+              © 2025 Glioth. All rights reserved.
             </div>
             <div className="flex gap-6">
               <a href="#" className="text-white/40 hover:text-white transition-colors">
