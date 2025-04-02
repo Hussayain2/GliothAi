@@ -60,198 +60,103 @@ export default function Landing() {
         </div>
       </header>
 
-      {/* Hero section - ChatGPT/Scale AI inspired */}
-      <section className="relative overflow-hidden border-b border-white/5 pt-20 bg-black">
-        {/* Holographic clinical care visualization - Scale AI inspired */}
+      {/* Hero section - ChatGPT/Scale AI inspired with ultra-minimal aesthetic */}
+      <section className="relative overflow-hidden border-b border-white/5 pt-24 pb-16 bg-black">
+        {/* Extremely subtle background patterns - Scale AI style */}
         <div className="absolute inset-0 overflow-hidden">
-          {/* Holographic timeline grid */}
-          <div className="absolute inset-0 opacity-3">
+          {/* Ultra-sparse dot grid - Scale AI style */}
+          <div className="absolute inset-0 opacity-[0.02]">
             <div className="absolute inset-0" style={{
-              backgroundImage: 'linear-gradient(0deg, rgba(255,255,255,0.02) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px)',
-              backgroundSize: '30px 30px'
+              backgroundImage: 'radial-gradient(circle, white 0.3px, transparent 0.3px)',
+              backgroundSize: '60px 60px'
             }}></div>
           </div>
           
-          {/* Light star vectors */}
-          <div className="absolute top-40 left-1/4 opacity-5">
-            <svg width="240" height="240" viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg">
+          {/* Subtle neural network visualization - inspired by ChatGPT background */}
+          <div className="absolute left-[30%] top-1/3 opacity-[0.06] float-animation" style={{animationDuration: '40s'}}>
+            <svg width="400" height="400" viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">
               <g className="shimmer-effect">
-                {/* Star rays */}
-                <line x1="120" y1="20" x2="120" y2="220" stroke="rgba(255,255,255,0.3)" strokeWidth="0.5" />
-                <line x1="20" y1="120" x2="220" y2="120" stroke="rgba(255,255,255,0.3)" strokeWidth="0.5" />
-                <line x1="45" y1="45" x2="195" y2="195" stroke="rgba(255,255,255,0.2)" strokeWidth="0.5" />
-                <line x1="195" y1="45" x2="45" y2="195" stroke="rgba(255,255,255,0.2)" strokeWidth="0.5" />
+                {/* Neural network nodes */}
+                <circle cx="200" cy="200" r="3" fill="white" className="pulse-animation" />
+                <circle cx="150" cy="150" r="2" fill="white" className="pulse-animation" style={{animationDelay: '0.5s'}} />
+                <circle cx="250" cy="150" r="2" fill="white" className="pulse-animation" style={{animationDelay: '1s'}} />
+                <circle cx="150" cy="250" r="2" fill="white" className="pulse-animation" style={{animationDelay: '1.5s'}} />
+                <circle cx="250" cy="250" r="2" fill="white" className="pulse-animation" style={{animationDelay: '2s'}} />
+                <circle cx="200" cy="100" r="2" fill="white" className="pulse-animation" style={{animationDelay: '2.5s'}} />
+                <circle cx="200" cy="300" r="2" fill="white" className="pulse-animation" style={{animationDelay: '3s'}} />
+                <circle cx="100" cy="200" r="2" fill="white" className="pulse-animation" style={{animationDelay: '3.5s'}} />
+                <circle cx="300" cy="200" r="2" fill="white" className="pulse-animation" style={{animationDelay: '4s'}} />
                 
-                {/* Flare circles */}
-                <circle cx="120" cy="120" r="8" fill="rgba(255,255,255,0.5)" className="pulse-animation" />
-                <circle cx="120" cy="120" r="30" fill="none" stroke="rgba(255,255,255,0.1)" strokeWidth="0.5" className="pulse-animation" style={{animationDelay: '1s'}} />
-                <circle cx="120" cy="120" r="50" fill="none" stroke="rgba(255,255,255,0.05)" strokeWidth="0.3" className="pulse-animation" style={{animationDelay: '2s'}} />
+                {/* Neural connections */}
+                <line x1="200" y1="200" x2="150" y2="150" stroke="rgba(255,255,255,0.2)" strokeWidth="0.3" />
+                <line x1="200" y1="200" x2="250" y2="150" stroke="rgba(255,255,255,0.2)" strokeWidth="0.3" />
+                <line x1="200" y1="200" x2="150" y2="250" stroke="rgba(255,255,255,0.2)" strokeWidth="0.3" />
+                <line x1="200" y1="200" x2="250" y2="250" stroke="rgba(255,255,255,0.2)" strokeWidth="0.3" />
+                <line x1="200" y1="200" x2="200" y2="100" stroke="rgba(255,255,255,0.2)" strokeWidth="0.3" />
+                <line x1="200" y1="200" x2="200" y2="300" stroke="rgba(255,255,255,0.2)" strokeWidth="0.3" />
+                <line x1="200" y1="200" x2="100" y2="200" stroke="rgba(255,255,255,0.2)" strokeWidth="0.3" />
+                <line x1="200" y1="200" x2="300" y2="200" stroke="rgba(255,255,255,0.2)" strokeWidth="0.3" />
+                
+                {/* Orbital circle - extremely subtle */}
+                <circle cx="200" cy="200" r="80" fill="none" stroke="rgba(255,255,255,0.03)" strokeWidth="0.5" className="spin-animation" style={{animationDuration: '60s'}} />
               </g>
             </svg>
           </div>
           
-          <div className="absolute bottom-60 right-1/4 opacity-5">
-            <svg width="160" height="160" viewBox="0 0 160 160" xmlns="http://www.w3.org/2000/svg">
+          {/* Scale AI style light star */}
+          <div className="absolute top-1/4 right-[15%] opacity-[0.04]">
+            <svg width="200" height="200" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
               <g className="shimmer-effect">
-                {/* Star rays */}
-                <line x1="80" y1="20" x2="80" y2="140" stroke="rgba(255,255,255,0.2)" strokeWidth="0.5" />
-                <line x1="20" y1="80" x2="140" y2="80" stroke="rgba(255,255,255,0.2)" strokeWidth="0.5" />
-                <line x1="35" y1="35" x2="125" y2="125" stroke="rgba(255,255,255,0.15)" strokeWidth="0.5" />
-                <line x1="125" y1="35" x2="35" y2="125" stroke="rgba(255,255,255,0.15)" strokeWidth="0.5" />
+                {/* Light rays */}
+                <line x1="100" y1="20" x2="100" y2="180" stroke="rgba(255,255,255,0.5)" strokeWidth="0.3" />
+                <line x1="20" y1="100" x2="180" y2="100" stroke="rgba(255,255,255,0.5)" strokeWidth="0.3" />
+                <line x1="40" y1="40" x2="160" y2="160" stroke="rgba(255,255,255,0.3)" strokeWidth="0.3" />
+                <line x1="160" y1="40" x2="40" y2="160" stroke="rgba(255,255,255,0.3)" strokeWidth="0.3" />
                 
-                {/* Flare circle */}
-                <circle cx="80" cy="80" r="5" fill="rgba(255,255,255,0.4)" className="pulse-animation" />
-                <circle cx="80" cy="80" r="20" fill="none" stroke="rgba(255,255,255,0.1)" strokeWidth="0.3" className="pulse-animation" style={{animationDelay: '0.5s'}} />
-              </g>
-            </svg>
-          </div>
-
-          {/* Vertical timeline markers */}
-          <div className="absolute left-1/3 h-full w-px bg-gradient-to-b from-transparent via-white/10 to-transparent"></div>
-          <div className="absolute right-1/3 h-full w-px bg-gradient-to-b from-transparent via-white/10 to-transparent"></div>
-          
-          {/* Circular patient indicators */}
-          <div className="absolute left-[20%] top-52 float-animation" style={{animationDuration: '20s'}}>
-            <svg width="160" height="160" viewBox="0 0 160 160" xmlns="http://www.w3.org/2000/svg">
-              <g opacity="0.15">
-                {/* Patient data node */}
-                <circle cx="80" cy="80" r="3" fill="white" className="pulse-animation" />
-                
-                {/* Data points */}
-                <circle cx="50" cy="50" r="1.5" fill="white" className="pulse-animation" style={{animationDelay: '1s'}} />
-                <circle cx="110" cy="50" r="1.5" fill="white" className="pulse-animation" style={{animationDelay: '2s'}} />
-                <circle cx="50" cy="110" r="1.5" fill="white" className="pulse-animation" style={{animationDelay: '3s'}} />
-                <circle cx="110" cy="110" r="1.5" fill="white" className="pulse-animation" style={{animationDelay: '4s'}} />
-                
-                {/* Vital sign wavy line visualization */}
-                <path
-                  d="M30,80 Q40,70 50,80 T70,80 T80,60 T90,80 T110,80 T130,80"
-                  fill="none"
-                  stroke="rgba(255,255,255,0.5)"
-                  strokeWidth="0.5"
-                  className="dash-line"
-                />
-                
-                {/* Connection lines to health indicators */}
-                <line x1="80" y1="80" x2="50" y2="50" stroke="rgba(255,255,255,0.3)" strokeWidth="0.5" />
-                <line x1="80" y1="80" x2="110" y2="50" stroke="rgba(255,255,255,0.3)" strokeWidth="0.5" />
-                <line x1="80" y1="80" x2="50" y2="110" stroke="rgba(255,255,255,0.3)" strokeWidth="0.5" />
-                <line x1="80" y1="80" x2="110" y2="110" stroke="rgba(255,255,255,0.3)" strokeWidth="0.5" />
-                
-                {/* Care timeline circular indicator */}
-                <circle cx="80" cy="80" r="35" fill="none" stroke="rgba(255,255,255,0.1)" strokeWidth="0.5" strokeDasharray="2,4" className="spin-animation" style={{animationDuration: '30s'}} />
-              </g>
-            </svg>
-          </div>
-          
-          {/* Holographic care calendar */}
-          <div className="absolute right-1/4 top-40 wave-animation" style={{animationDuration: '25s'}}>
-            <svg width="180" height="180" viewBox="0 0 180 180" xmlns="http://www.w3.org/2000/svg">
-              <g opacity="0.2">
-                {/* Calendar frame */}
-                <rect x="40" y="40" width="100" height="100" rx="3" fill="none" stroke="rgba(255,255,255,0.3)" strokeWidth="0.5" />
-                
-                {/* Calendar grid */}
-                <line x1="40" y1="60" x2="140" y2="60" stroke="rgba(255,255,255,0.3)" strokeWidth="0.5" />
-                <line x1="73" y1="40" x2="73" y2="140" stroke="rgba(255,255,255,0.2)" strokeWidth="0.5" />
-                <line x1="106" y1="40" x2="106" y2="140" stroke="rgba(255,255,255,0.2)" strokeWidth="0.5" />
-                <line x1="40" y1="80" x2="140" y2="80" stroke="rgba(255,255,255,0.2)" strokeWidth="0.5" />
-                <line x1="40" y1="100" x2="140" y2="100" stroke="rgba(255,255,255,0.2)" strokeWidth="0.5" />
-                <line x1="40" y1="120" x2="140" y2="120" stroke="rgba(255,255,255,0.2)" strokeWidth="0.5" />
-                
-                {/* Appointment indicators */}
-                <rect x="50" y="70" width="15" height="5" rx="1" fill="rgba(255,255,255,0.5)" className="pulse-animation" />
-                <rect x="83" y="90" width="15" height="5" rx="1" fill="rgba(255,255,255,0.5)" className="pulse-animation" style={{animationDelay: '1s'}} />
-                <rect x="116" y="110" width="15" height="5" rx="1" fill="rgba(255,255,255,0.5)" className="pulse-animation" style={{animationDelay: '2s'}} />
-              </g>
-            </svg>
-          </div>
-          
-          {/* Patient care flow visualization */}
-          <div className="absolute left-1/2 bottom-40 float-animation" style={{animationDuration: '18s'}}>
-            <svg width="220" height="140" viewBox="0 0 220 140" xmlns="http://www.w3.org/2000/svg">
-              <g opacity="0.15">
-                {/* Patient icons */}
-                <circle cx="30" cy="70" r="5" fill="none" stroke="rgba(255,255,255,0.4)" strokeWidth="0.5" />
-                <circle cx="190" cy="70" r="5" fill="none" stroke="rgba(255,255,255,0.4)" strokeWidth="0.5" />
-                
-                {/* Care pathway flow */}
-                <path 
-                  d="M40,70 C60,20 80,120 100,70 C120,20 140,120 160,70 C180,20 200,120 180,70" 
-                  fill="none" 
-                  stroke="rgba(255,255,255,0.3)" 
-                  strokeWidth="0.5"
-                  className="dash-line"
-                  style={{animationDuration: '35s'}}
-                />
-                
-                {/* Treatment nodes */}
-                <circle cx="70" cy="45" r="2" fill="white" className="pulse-animation" />
-                <circle cx="100" cy="70" r="2" fill="white" className="pulse-animation" style={{animationDelay: '1s'}} />
-                <circle cx="130" cy="45" r="2" fill="white" className="pulse-animation" style={{animationDelay: '2s'}} />
-                <circle cx="160" cy="70" r="2" fill="white" className="pulse-animation" style={{animationDelay: '3s'}} />
-              </g>
-            </svg>
-          </div>
-          
-          {/* Vital monitoring dashboard element */}
-          <div className="absolute right-[16%] bottom-1/4 wave-animation">
-            <svg width="160" height="80" viewBox="0 0 160 80" xmlns="http://www.w3.org/2000/svg">
-              <g opacity="0.2">
-                {/* Heart rate line */}
-                <path 
-                  d="M10,40 L30,40 L35,20 L40,60 L45,30 L50,50 L55,40 L150,40" 
-                  fill="none" 
-                  stroke="rgba(255,255,255,0.5)" 
-                  strokeWidth="0.7"
-                />
-                
-                {/* Time markers */}
-                <line x1="40" y1="65" x2="40" y2="70" stroke="rgba(255,255,255,0.2)" strokeWidth="0.5" />
-                <line x1="80" y1="65" x2="80" y2="70" stroke="rgba(255,255,255,0.2)" strokeWidth="0.5" />
-                <line x1="120" y1="65" x2="120" y2="70" stroke="rgba(255,255,255,0.2)" strokeWidth="0.5" />
-                
-                {/* Baseline */}
-                <line x1="10" y1="65" x2="150" y2="65" stroke="rgba(255,255,255,0.2)" strokeWidth="0.5" strokeDasharray="2,2" />
+                {/* Center point */}
+                <circle cx="100" cy="100" r="3" fill="rgba(255,255,255,0.8)" className="pulse-animation" />
+                <circle cx="100" cy="100" r="30" fill="none" stroke="rgba(255,255,255,0.08)" strokeWidth="0.2" className="pulse-animation" style={{animationDelay: '1s'}} />
               </g>
             </svg>
           </div>
         </div>
         
-        {/* Subtle holographic glow effects */}
-        <div className="absolute top-40 left-1/4 w-[350px] h-[350px] bg-white/5 rounded-full blur-3xl opacity-15 pulse-animation" style={{animationDuration: '15s'}}></div>
-        <div className="absolute bottom-20 right-1/4 w-[300px] h-[300px] bg-white/5 rounded-full blur-3xl opacity-15 pulse-animation" style={{animationDuration: '18s', animationDelay: '3s'}}></div>
+        {/* Extremely subtle glow */}
+        <div className="absolute top-1/4 left-1/3 w-[400px] h-[400px] bg-white/5 rounded-full blur-[100px] opacity-[0.05] pulse-animation" style={{animationDuration: '25s'}}></div>
         
-        <div className="max-w-6xl mx-auto pt-32 pb-20 px-6 relative z-10">
-          <div className="text-center mb-8">
-            <div className="inline-flex items-center px-3 py-1 mb-8 border border-white/10 rounded-full text-xs bg-white/5 text-white/70 backdrop-blur-sm">
-              <span className="font-light tracking-tight">INTELLIGENT INTERFACE</span>
+        {/* Main content container */}
+        <div className="max-w-4xl mx-auto px-6 relative z-10">
+          {/* Logo indicator - inspired by ChatGPT and Scale AI's minimalism */}
+          <div className="flex justify-center mb-10">
+            <div className="h-10 w-10 rounded-full bg-white/5 border border-white/10 flex items-center justify-center">
+              <span className="text-white/90 font-light text-lg tracking-wide">G</span>
             </div>
           </div>
-          
-          <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold tracking-tight text-center leading-[1.1] mb-8 text-white">
-            <span className="font-medium letter-spacing-wide">Glioth</span> — AI for clinical operations
+
+          {/* Ultra-minimalist heading - Scale AI style */}
+          <h1 className="text-4xl sm:text-5xl md:text-6xl font-light tracking-tight text-center leading-[1.15] mb-8 text-white">
+            Glioth <span className="text-white/70">—</span> <span className="text-white/80">a clinical AI interface</span>
           </h1>
           
-          <p className="text-lg md:text-xl text-center text-white/70 max-w-3xl mx-auto mb-12 leading-relaxed font-light">
-            Not a tool powered by AI, but an AI interface itself. Glioth learns from your 
-            clinic to streamline workflows, communications, and patient care.
+          {/* Clean, crisp description - ChatGPT/Scale AI style */}
+          <p className="text-base md:text-lg text-center text-white/60 max-w-2xl mx-auto mb-12 leading-relaxed font-light">
+            Not a tool powered by AI, but the AI interface itself. Glioth learns from your clinic's data to streamline workflows, unify communications, and enhance patient care.
           </p>
           
-          <div className="flex flex-col sm:flex-row gap-4 justify-center mb-20">
+          {/* ChatGPT-inspired action buttons */}
+          <div className="flex flex-col sm:flex-row gap-3 justify-center mb-16">
             <Link href="/assistant">
               <Button 
-                className="group w-full sm:w-auto py-6 px-8 bg-white text-black hover:bg-white/90 border-0 rounded-md"
+                className="w-full sm:w-auto py-3 px-6 bg-white text-black hover:bg-white/95 border-0 rounded-lg transition-colors"
               >
-                <span className="font-medium">Try Glioth</span>
-                <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
+                <span className="font-normal">Try Glioth</span>
               </Button>
             </Link>
             <a 
               href="#features" 
-              className="flex items-center justify-center w-full sm:w-auto py-6 px-8 bg-white/5 hover:bg-white/10 rounded-md text-white border border-white/10 transition-colors backdrop-blur-sm"
+              className="flex items-center justify-center w-full sm:w-auto py-3 px-6 bg-transparent hover:bg-white/5 rounded-lg text-white border border-white/10 transition-colors"
             >
-              <span className="font-light">See it in action</span>
+              <span className="font-light text-white/80">Learn more</span>
             </a>
           </div>
         </div>
