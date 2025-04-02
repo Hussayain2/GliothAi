@@ -6,7 +6,8 @@ import {
   Plus, 
   ChevronLeft, 
   ChevronRight,
-  Calendar as CalendarIcon
+  Calendar as CalendarIcon,
+  Clock
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
@@ -16,7 +17,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Calendar as CalendarComponent } from "@/components/ui/calendar";
-import { format } from "date-fns";
+import { format, addHours, parse } from "date-fns";
 import { cn } from "@/lib/utils";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -24,6 +25,39 @@ import { useForm } from "react-hook-form";
 import { Switch } from "@/components/ui/switch";
 import { useState, useContext } from "react";
 import { AppContext } from "@/context/AppContext";
+import * as chrono from 'chrono-node';
+
+// Parse natural language date/time strings like "12mar 2-4pm" or "tomorrow 9am"
+function parseDateTimeString(input: string): { dueDate?: Date, startTime?: Date, endTime?: Date } | null {
+  try {
+    // Use chrono to parse the natural language date/time
+    const results = chrono.parse(input);
+    
+    if (!results || results.length === 0) {
+      return null;
+    }
+    
+    let dueDate: Date | undefined = undefined;
+    let startTime: Date | undefined = undefined;
+    let endTime: Date | undefined = undefined;
+    
+    // Get the date from the first result
+    if (results[0].start) {
+      startTime = results[0].start.date();
+      dueDate = new Date(startTime);
+    }
+    
+    // If there's an end date/time (like in a range "2-4pm")
+    if (results[0].end) {
+      endTime = results[0].end.date();
+    }
+    
+    return { dueDate, startTime, endTime };
+  } catch (error) {
+    console.error("Error parsing date string:", error);
+    return null;
+  }
+}
 
 export default function Tasks() {
   const [isAddTaskOpen, setIsAddTaskOpen] = useState(false);
@@ -50,9 +84,7 @@ export default function Tasks() {
     description: z.string().optional(),
     taskType: z.enum(["todo", "event"]),
     priority: z.enum(["low", "normal", "high"]).default("normal"),
-    dueDate: z.date().optional(),
-    startTimeStr: z.string().optional(),
-    endTimeStr: z.string().optional(),
+    dateTimeString: z.string().optional(),
     meetingPlatform: z.enum(["zoom", "google_meet", "teams", "other"]).optional(),
     meetingLink: z.string().url().optional().or(z.literal("")),
   });
@@ -76,20 +108,18 @@ export default function Tasks() {
     }
     
     // Prepare task data
+    let dueDate: Date | undefined = undefined;
     let startTime: Date | undefined = undefined;
     let endTime: Date | undefined = undefined;
     
-    // Set time for both task types, not just events
-    if (data.startTimeStr && data.dueDate) {
-      const [startHours, startMinutes] = data.startTimeStr.split(':').map(Number);
-      startTime = new Date(data.dueDate);
-      startTime.setHours(startHours, startMinutes);
-    }
-    
-    if (data.endTimeStr && data.dueDate) {
-      const [endHours, endMinutes] = data.endTimeStr.split(':').map(Number);
-      endTime = new Date(data.dueDate);
-      endTime.setHours(endHours, endMinutes);
+    // Parse natural language date/time string if provided
+    if (data.dateTimeString) {
+      const parsedDates = parseDateTimeString(data.dateTimeString);
+      if (parsedDates) {
+        dueDate = parsedDates.dueDate;
+        startTime = parsedDates.startTime;
+        endTime = parsedDates.endTime;
+      }
     }
     
     const taskData = {
@@ -97,7 +127,7 @@ export default function Tasks() {
       description: data.description,
       taskType: data.taskType,
       priority: data.priority,
-      dueDate: data.dueDate,
+      dueDate: dueDate,
       meetingPlatform: data.meetingPlatform,
       meetingLink: data.meetingLink,
       userId: currentUser.id,
@@ -229,63 +259,27 @@ export default function Tasks() {
                     
                     <FormField
                       control={form.control}
-                      name="dueDate"
+                      name="dateTimeString"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel className="text-white/70">Due Date</FormLabel>
-                          <FormControl>
-                            <Input 
-                              type="date" 
-                              className="bg-zinc-900 border-white/5 text-white/80"
-                              {...field}
-                              value={field.value ? format(field.value, "yyyy-MM-dd") : ""}
-                              onChange={(e) => {
-                                field.onChange(e.target.value ? new Date(e.target.value) : undefined);
-                              }}
-                            />
-                          </FormControl>
+                          <FormLabel className="text-white/70">Date & Time</FormLabel>
+                          <div className="flex items-center">
+                            <FormControl>
+                              <Input 
+                                placeholder="e.g., 'tomorrow 2-4pm' or '12mar 9am'" 
+                                className="bg-zinc-900 border-white/5 text-white/80"
+                                {...field}
+                              />
+                            </FormControl>
+                            <Clock className="ml-2 h-4 w-4 text-white/40" />
+                          </div>
+                          <div className="text-xs text-white/40 mt-1">
+                            Enter date and time using natural language. Examples: 'tomorrow 3pm', '12mar 2-4pm', 'next monday 9am'
+                          </div>
                           <FormMessage className="text-red-400" />
                         </FormItem>
                       )}
                     />
-                    
-                    <div className="flex gap-4">
-                      <FormField
-                        control={form.control}
-                        name="startTimeStr"
-                        render={({ field }) => (
-                          <FormItem className="flex-1">
-                            <FormLabel className="text-white/70">Start Time</FormLabel>
-                            <FormControl>
-                              <Input 
-                                type="time" 
-                                className="bg-zinc-900 border-white/5 text-white/80"
-                                {...field}
-                              />
-                            </FormControl>
-                            <FormMessage className="text-red-400" />
-                          </FormItem>
-                        )}
-                      />
-                      
-                      <FormField
-                        control={form.control}
-                        name="endTimeStr"
-                        render={({ field }) => (
-                          <FormItem className="flex-1">
-                            <FormLabel className="text-white/70">End Time</FormLabel>
-                            <FormControl>
-                              <Input 
-                                type="time" 
-                                className="bg-zinc-900 border-white/5 text-white/80"
-                                {...field}
-                              />
-                            </FormControl>
-                            <FormMessage className="text-red-400" />
-                          </FormItem>
-                        )}
-                      />
-                    </div>
                     
                     {taskType === "event" && (
                       <>

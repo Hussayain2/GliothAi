@@ -41,12 +41,23 @@ export default function Calendar({ currentDate, view, getTasksForDate, isLoading
   };
   
   // Render a single calendar event
-  const renderEvent = (task: Task, colorClass: string = "bg-zinc-900 border-white/20") => {
+  const renderEvent = (task: Task, colorClass: string = "bg-zinc-900 border-white/10") => {
+    let timeDisplay = "";
+    
+    if (task.startTime && task.endTime) {
+      // Display start-end time range
+      timeDisplay = `${formatEventTime(task.startTime)}-${formatEventTime(task.endTime)}`;
+    } else if (task.startTime) {
+      // Display just start time
+      timeDisplay = formatEventTime(task.startTime);
+    }
+    
     return (
-      <div key={task.id} className={`px-1.5 py-0.5 mb-1 text-xs rounded border-l border-opacity-60 truncate ${colorClass}`}>
-        {task.dueDate && (
-          <span className="font-light text-white/80">{formatEventTime(task.dueDate)}</span>
-        )} <span className="text-white/70">{task.title}</span>
+      <div key={task.id} className={`px-1.5 py-0.5 mb-1 text-xs rounded border-l-2 truncate ${colorClass}`}>
+        {timeDisplay && (
+          <span className="font-light text-white/80">{timeDisplay} </span>
+        )}
+        <span className="text-white/90">{task.title}</span>
       </div>
     );
   };
@@ -77,7 +88,7 @@ export default function Calendar({ currentDate, view, getTasksForDate, isLoading
       </div>
       
       {/* Calendar days grid */}
-      <div className="grid grid-cols-7 gap-px rounded-lg overflow-hidden border border-white/5">
+      <div className="grid grid-cols-7 gap-px rounded-lg overflow-hidden border border-white/5 bg-black">
         {calendarDays.map(day => {
           const dayTasks = getTasksForDate(day);
           const isCurrentMonth = isSameMonth(day, currentDate);
@@ -87,8 +98,8 @@ export default function Calendar({ currentDate, view, getTasksForDate, isLoading
             <div 
               key={day.toString()} 
               className={`h-24 border border-white/5 p-1.5 overflow-hidden ${
-                !isCurrentMonth ? 'bg-zinc-950' : 'bg-zinc-900/30'
-              } ${isTodayDate ? 'bg-zinc-800/70 border-white/10' : ''}`}
+                !isCurrentMonth ? 'bg-black' : 'bg-zinc-950'
+              } ${isTodayDate ? 'bg-zinc-900 border-white/10' : ''}`}
             >
               {/* Day number */}
               <div className={`text-right text-xs mb-1.5 ${
@@ -104,11 +115,11 @@ export default function Calendar({ currentDate, view, getTasksForDate, isLoading
               {/* Events for this day */}
               {dayTasks.map(task => {
                 // Determine color based on priority
-                let colorClass = "bg-zinc-900 border-white/20 text-white/80";
+                let colorClass = "bg-zinc-900 border-white/10 text-white/80";
                 if (task.priority === "high") {
-                  colorClass = "bg-zinc-800/90 border-yellow-500/50 text-white/80";
+                  colorClass = "bg-zinc-900 border-yellow-500/30 text-white/90";
                 } else if (task.priority === "low") {
-                  colorClass = "bg-zinc-900 border-blue-500/30 text-white/70";
+                  colorClass = "bg-zinc-900 border-blue-500/20 text-white/70";
                 }
                 
                 return renderEvent(task, colorClass);

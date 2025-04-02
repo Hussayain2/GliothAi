@@ -68,8 +68,17 @@ export function useTasks() {
     
     const dateStr = date.toDateString();
     return tasks.filter(task => {
-      if (!task.dueDate) return false;
-      return new Date(task.dueDate).toDateString() === dateStr;
+      // Check due date first
+      if (task.dueDate && new Date(task.dueDate).toDateString() === dateStr) {
+        return true;
+      }
+      
+      // If no due date but has start time on this date
+      if (task.startTime && new Date(task.startTime).toDateString() === dateStr) {
+        return true;
+      }
+      
+      return false;
     });
   };
   

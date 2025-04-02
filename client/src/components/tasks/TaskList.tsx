@@ -32,17 +32,26 @@ export default function TaskList({ tasks, isLoading, onToggleTask }: TaskListPro
   
   // Get badge for task based on priority or due time
   const getTaskBadge = (task: Task) => {
-    if (task.dueDate) {
+    // If task has start and end times
+    if (task.startTime && task.endTime) {
       return (
-        <span className="ml-auto inline-flex items-center px-2 py-0.5 rounded-md text-xs font-light bg-zinc-900 text-white/70 border border-white/5">
-          {format(new Date(task.dueDate), "h:mm a")}
+        <span className="ml-auto inline-flex items-center px-2 py-0.5 rounded-md text-xs font-light bg-black text-white/60 border border-white/5">
+          {format(new Date(task.startTime), "h:mm a")} - {format(new Date(task.endTime), "h:mm a")}
+        </span>
+      );
+    }
+    // If task has only start time
+    else if (task.startTime) {
+      return (
+        <span className="ml-auto inline-flex items-center px-2 py-0.5 rounded-md text-xs font-light bg-black text-white/60 border border-white/5">
+          {format(new Date(task.startTime), "h:mm a")}
         </span>
       );
     }
     
     if (task.priority === "high") {
       return (
-        <span className="ml-auto inline-flex items-center px-2 py-0.5 rounded-md text-xs font-light bg-zinc-900 text-white/70 border border-white/5">
+        <span className="ml-auto inline-flex items-center px-2 py-0.5 rounded-md text-xs font-light bg-black text-yellow-500/70 border border-yellow-500/20">
           High Priority
         </span>
       );
@@ -50,7 +59,7 @@ export default function TaskList({ tasks, isLoading, onToggleTask }: TaskListPro
     
     if (task.isCompleted) {
       return (
-        <span className="ml-auto inline-flex items-center px-2 py-0.5 rounded-md text-xs font-light bg-zinc-950 text-white/50 border border-white/5">
+        <span className="ml-auto inline-flex items-center px-2 py-0.5 rounded-md text-xs font-light bg-black text-white/40 border border-white/5">
           Completed
         </span>
       );
@@ -71,13 +80,13 @@ export default function TaskList({ tasks, isLoading, onToggleTask }: TaskListPro
           <>
             {/* Incomplete tasks */}
             {incompleteTask.map(task => (
-              <div key={task.id} className="flex items-center group">
+              <div key={task.id} className="flex items-center group py-1.5 px-2 rounded hover:bg-zinc-950 transition-colors">
                 <Checkbox 
                   checked={task.isCompleted === true}
                   onCheckedChange={() => onToggleTask(task.id, Boolean(task.isCompleted))}
                   className="h-4 w-4 border-white/20 text-white/80 transition-colors"
                 />
-                <span className="ml-2 text-sm text-white/80 group-hover:text-white transition-colors duration-200">{task.title}</span>
+                <span className="ml-2 text-sm text-white/90 group-hover:text-white transition-colors duration-200">{task.title}</span>
                 {getTaskBadge(task)}
               </div>
             ))}
@@ -86,7 +95,7 @@ export default function TaskList({ tasks, isLoading, onToggleTask }: TaskListPro
             {completedTasks.length > 0 && (
               <div className="mt-4 pt-2 border-t border-white/5">
                 {completedTasks.map(task => (
-                  <div key={task.id} className="flex items-center group">
+                  <div key={task.id} className="flex items-center group py-1.5 px-2 rounded opacity-70 hover:opacity-100 transition-all">
                     <Checkbox 
                       checked={task.isCompleted === true}
                       onCheckedChange={() => onToggleTask(task.id, Boolean(task.isCompleted))}
@@ -101,8 +110,8 @@ export default function TaskList({ tasks, isLoading, onToggleTask }: TaskListPro
           </>
         )}
         
-        <button className="text-sm text-white/70 hover:text-white/90 font-light flex items-center transition-colors mt-4">
-          <Plus className="h-4 w-4 mr-1" />
+        <button className="text-sm text-white/60 hover:text-white/90 font-light flex items-center transition-colors mt-4 bg-black py-1.5 px-3 rounded-md border border-white/5 hover:border-white/10">
+          <Plus className="h-3.5 w-3.5 mr-1.5 opacity-70" />
           Add new task
         </button>
       </div>
