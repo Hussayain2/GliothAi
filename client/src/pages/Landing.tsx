@@ -850,9 +850,9 @@ export default function Landing() {
             </div>
           </div>
           
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-12 items-start">
+          <div className="mx-auto max-w-3xl">
             {/* Benefit demonstration - Scale AI style */}
-            <div className="bg-zinc-950 p-6 md:p-8 rounded-lg border border-white/5 h-[400px] relative overflow-hidden">
+            <div className="bg-zinc-950 p-6 md:p-8 rounded-lg border border-white/5 h-[450px] relative overflow-hidden">
               {/* Animated subtle gradient outlines */}
               <div className="absolute inset-0 bg-gradient-to-br from-white/3 via-transparent to-white/3 opacity-10 pulse-animation" style={{animationDuration: '15s'}}></div>
               
@@ -1106,48 +1106,6 @@ export default function Landing() {
                   </div>
                 </div>
               )}
-            </div>
-            
-            {/* CTA Form - Scale AI style */}
-            <div className="bg-zinc-950 p-8 rounded-lg border border-white/5">
-              <div className="mb-6">
-                <h3 className="text-xl font-light text-white mb-2">Get early access</h3>
-                <p className="text-white/60 text-sm font-light">
-                  Limited spots available for our early access program
-                </p>
-              </div>
-              
-              <div className="space-y-4">
-                <div className="relative">
-                  <input
-                    type="email"
-                    placeholder="Your email address"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    className="w-full bg-zinc-900 border border-white/5 rounded-md py-3 px-4 text-white focus:outline-none focus:border-white/20 placeholder:text-white/30 font-light"
-                  />
-                </div>
-                <Button className="w-full py-3 bg-white hover:bg-white/90 text-black border-0 rounded-md transition-colors">
-                  <span className="font-medium">Request access</span>
-                  <ArrowRight className="ml-2 h-4 w-4" />
-                </Button>
-                <p className="text-xs text-white/40 mt-2 font-light">
-                  By requesting access, you agree to our <a href="#" className="text-white/60 hover:text-white transition-colors">Terms</a> and <a href="#" className="text-white/60 hover:text-white transition-colors">Privacy Policy</a>
-                </p>
-              </div>
-              
-              <div className="mt-8 pt-6 border-t border-white/5">
-                <div className="flex items-center">
-                  <div className="flex -space-x-2">
-                    <div className="w-8 h-8 rounded-full bg-zinc-900 border border-white/10 flex items-center justify-center text-sm">M</div>
-                    <div className="w-8 h-8 rounded-full bg-zinc-900 border border-white/10 flex items-center justify-center text-sm">D</div>
-                    <div className="w-8 h-8 rounded-full bg-zinc-900 border border-white/10 flex items-center justify-center text-sm">S</div>
-                  </div>
-                  <div className="ml-3">
-                    <div className="text-white/60 text-xs font-light">Trusted by 50+ clinical organizations</div>
-                  </div>
-                </div>
-              </div>
             </div>
           </div>
         </div>
