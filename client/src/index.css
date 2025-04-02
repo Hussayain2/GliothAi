@@ -1,12 +1,29 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@100;200;300;400;500;600;700;800;900&display=swap');
+/* Use system font stack similar to ChatGPT and DeepSeek */
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
+/* Monochrome overrides for Landing page */
+.feature-bullet {
+  @apply bg-white/10 border-white/20 text-white;
+}
+
+.feature-card-hover {
+  @apply hover:bg-white/5 hover:shadow-white/5;
+}
+
+.feature-icon {
+  @apply bg-gradient-to-br from-white/20 to-white/5 border-white/20 text-white;
+}
+
+.group:hover .feature-title {
+  @apply text-white;
+}
+
 @layer base {
   :root {
-    --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+    --font-sans: 'Söhne', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
   }
   
   body {

@@ -47,7 +47,7 @@ export default function Landing() {
           </div>
           <div className="flex items-center gap-3">
             <Link href="/assistant">
-              <Button variant="ghost" className="text-sm font-normal hidden sm:flex">Sign in</Button>
+              <Button variant="ghost" className="text-sm font-normal hidden sm:flex text-white/70 hover:text-white">Sign in</Button>
             </Link>
             <Link href="/assistant">
               <Button 
@@ -68,9 +68,9 @@ export default function Landing() {
         
         {/* Animated gradient orbs - similar to OpenAI */}
         <div className="absolute inset-0 overflow-hidden">
-          <div className="absolute -left-40 top-40 w-[600px] h-[600px] bg-blue-500/5 rounded-full blur-3xl opacity-30 animate-pulse"></div>
-          <div className="absolute right-0 top-1/4 w-[500px] h-[500px] bg-purple-500/5 rounded-full blur-3xl opacity-20 animate-pulse" style={{animationDelay: '1s', animationDuration: '7s'}}></div>
-          <div className="absolute left-1/4 bottom-0 w-[700px] h-[700px] bg-primary/5 rounded-full blur-3xl opacity-20 animate-pulse" style={{animationDelay: '2s', animationDuration: '8s'}}></div>
+          <div className="absolute -left-40 top-40 w-[600px] h-[600px] bg-white/5 rounded-full blur-3xl opacity-30 animate-pulse"></div>
+          <div className="absolute right-0 top-1/4 w-[500px] h-[500px] bg-white/5 rounded-full blur-3xl opacity-20 animate-pulse" style={{animationDelay: '1s', animationDuration: '7s'}}></div>
+          <div className="absolute left-1/4 bottom-0 w-[700px] h-[700px] bg-white/5 rounded-full blur-3xl opacity-20 animate-pulse" style={{animationDelay: '2s', animationDuration: '8s'}}></div>
         </div>
         
         {/* Grid pattern overlay - subtle DeepSeek style */}
@@ -80,14 +80,14 @@ export default function Landing() {
           <div className="text-center mb-8">
             <div className="inline-flex items-center px-3 py-1.5 mb-8 border border-white/10 rounded-full text-xs font-medium bg-white/5 text-white/90 backdrop-blur-sm shadow-sm">
               <span className="flex items-center">
-                <Sparkles className="h-3.5 w-3.5 mr-2 text-blue-400" />
+                <Sparkles className="h-3.5 w-3.5 mr-2 text-white" />
                 <span className="font-medium tracking-wide">INTRODUCING GLIOTH AI</span>
               </span>
             </div>
           </div>
           
           <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold tracking-tight text-center leading-[1.1] mb-8 bg-clip-text text-transparent bg-gradient-to-b from-white via-white to-white/80">
-            The <span className="text-blue-400">intelligent interface</span><br className="hidden md:block" /> for your entire clinic
+            The <span className="text-white">intelligent interface</span><br className="hidden md:block" /> for your entire clinic
           </h1>
           
           <p className="text-lg md:text-xl text-center text-white/70 max-w-3xl mx-auto mb-12 leading-relaxed font-light">
@@ -176,13 +176,13 @@ export default function Landing() {
       <section id="features" className="py-24 border-b border-white/5 relative overflow-hidden">
         {/* Background gradient effect */}
         <div className="absolute inset-0 opacity-50">
-          <div className="absolute top-0 left-0 w-full h-[500px] bg-gradient-to-b from-blue-900/10 via-purple-900/5 to-transparent opacity-20"></div>
+          <div className="absolute top-0 left-0 w-full h-[500px] bg-gradient-to-b from-white/5 via-white/3 to-transparent opacity-20"></div>
         </div>
         
         <div className="max-w-7xl mx-auto px-6 relative z-10">
           <div className="mb-20 text-center">
             <div className="inline-flex items-center px-3 py-1 mb-6 border border-white/10 rounded-full text-xs font-medium bg-white/5 text-white/80 backdrop-blur-sm">
-              <BrainCircuit className="h-3.5 w-3.5 mr-2 text-blue-400" />
+              <BrainCircuit className="h-3.5 w-3.5 mr-2 text-white" />
               <span>INTELLIGENT FEATURES</span>
             </div>
             <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold mb-6 bg-clip-text text-transparent bg-gradient-to-r from-white via-white to-white/90">
@@ -199,8 +199,8 @@ export default function Landing() {
               <div className="absolute inset-0 bg-gradient-to-br from-blue-600/5 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
               
               <div className="relative z-10">
-                <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-blue-500/20 to-blue-600/10 flex items-center justify-center mb-6 border border-blue-500/20">
-                  <BrainCircuit className="h-7 w-7 text-blue-400" />
+                <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-white/20 to-white/5 flex items-center justify-center mb-6 border border-white/20">
+                  <BrainCircuit className="h-7 w-7 text-white" />
                 </div>
                 
                 <h3 className="text-2xl font-bold mb-3 flex items-center gap-2 group-hover:text-blue-50 transition-colors">
@@ -213,20 +213,20 @@ export default function Landing() {
                 
                 <ul className="space-y-4">
                   <li className="flex gap-3">
-                    <div className="mt-0.5 h-5 w-5 rounded-full bg-blue-500/10 flex items-center justify-center flex-shrink-0 border border-blue-500/20">
-                      <Zap className="h-3 w-3 text-blue-400" />
+                    <div className="mt-0.5 h-5 w-5 rounded-full bg-white/10 flex items-center justify-center flex-shrink-0 border border-white/20">
+                      <Zap className="h-3 w-3 text-white" />
                     </div>
                     <span className="text-white/80">Contextual understanding of patient history</span>
                   </li>
                   <li className="flex gap-3">
-                    <div className="mt-0.5 h-5 w-5 rounded-full bg-blue-500/10 flex items-center justify-center flex-shrink-0 border border-blue-500/20">
-                      <Zap className="h-3 w-3 text-blue-400" />
+                    <div className="mt-0.5 h-5 w-5 rounded-full feature-bullet flex items-center justify-center flex-shrink-0">
+                      <Zap className="h-3 w-3" />
                     </div>
                     <span className="text-white/80">Adaptive learning from clinic patterns</span>
                   </li>
                   <li className="flex gap-3">
-                    <div className="mt-0.5 h-5 w-5 rounded-full bg-blue-500/10 flex items-center justify-center flex-shrink-0 border border-blue-500/20">
-                      <Zap className="h-3 w-3 text-blue-400" />
+                    <div className="mt-0.5 h-5 w-5 rounded-full feature-bullet flex items-center justify-center flex-shrink-0">
+                      <Zap className="h-3 w-3 text-white" />
                     </div>
                     <span className="text-white/80">HIPAA-compliant data processing</span>
                   </li>
@@ -239,8 +239,8 @@ export default function Landing() {
               <div className="absolute inset-0 bg-gradient-to-br from-blue-600/5 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
               
               <div className="relative z-10">
-                <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-blue-500/20 to-blue-600/10 flex items-center justify-center mb-6 border border-blue-500/20">
-                  <MessageSquare className="h-7 w-7 text-blue-400" />
+                <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-white/20 to-white/5 flex items-center justify-center mb-6 border border-white/20">
+                  <MessageSquare className="h-7 w-7 text-white" />
                 </div>
                 
                 <h3 className="text-2xl font-bold mb-3 flex items-center gap-2 group-hover:text-blue-50 transition-colors">
@@ -253,20 +253,20 @@ export default function Landing() {
                 
                 <ul className="space-y-4">
                   <li className="flex gap-3">
-                    <div className="mt-0.5 h-5 w-5 rounded-full bg-blue-500/10 flex items-center justify-center flex-shrink-0 border border-blue-500/20">
-                      <Zap className="h-3 w-3 text-blue-400" />
+                    <div className="mt-0.5 h-5 w-5 rounded-full feature-bullet flex items-center justify-center flex-shrink-0">
+                      <Zap className="h-3 w-3 text-white" />
                     </div>
                     <span className="text-white/80">Smart triage based on message urgency</span>
                   </li>
                   <li className="flex gap-3">
-                    <div className="mt-0.5 h-5 w-5 rounded-full bg-blue-500/10 flex items-center justify-center flex-shrink-0 border border-blue-500/20">
-                      <Zap className="h-3 w-3 text-blue-400" />
+                    <div className="mt-0.5 h-5 w-5 rounded-full feature-bullet flex items-center justify-center flex-shrink-0">
+                      <Zap className="h-3 w-3 text-white" />
                     </div>
                     <span className="text-white/80">Automated appointment management</span>
                   </li>
                   <li className="flex gap-3">
-                    <div className="mt-0.5 h-5 w-5 rounded-full bg-blue-500/10 flex items-center justify-center flex-shrink-0 border border-blue-500/20">
-                      <Zap className="h-3 w-3 text-blue-400" />
+                    <div className="mt-0.5 h-5 w-5 rounded-full feature-bullet flex items-center justify-center flex-shrink-0">
+                      <Zap className="h-3 w-3 text-white" />
                     </div>
                     <span className="text-white/80">Contextual reply suggestions</span>
                   </li>
@@ -279,8 +279,8 @@ export default function Landing() {
               <div className="absolute inset-0 bg-gradient-to-br from-blue-600/5 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
               
               <div className="relative z-10">
-                <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-blue-500/20 to-blue-600/10 flex items-center justify-center mb-6 border border-blue-500/20">
-                  <FileCheck className="h-7 w-7 text-blue-400" />
+                <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-white/20 to-white/5 flex items-center justify-center mb-6 border border-white/20">
+                  <FileCheck className="h-7 w-7 text-white" />
                 </div>
                 
                 <h3 className="text-2xl font-bold mb-3 flex items-center gap-2 group-hover:text-blue-50 transition-colors">
@@ -293,20 +293,20 @@ export default function Landing() {
                 
                 <ul className="space-y-4">
                   <li className="flex gap-3">
-                    <div className="mt-0.5 h-5 w-5 rounded-full bg-blue-500/10 flex items-center justify-center flex-shrink-0 border border-blue-500/20">
-                      <Zap className="h-3 w-3 text-blue-400" />
+                    <div className="mt-0.5 h-5 w-5 rounded-full feature-bullet flex items-center justify-center flex-shrink-0">
+                      <Zap className="h-3 w-3 text-white" />
                     </div>
                     <span className="text-white/80">Intelligent invoice generation</span>
                   </li>
                   <li className="flex gap-3">
-                    <div className="mt-0.5 h-5 w-5 rounded-full bg-blue-500/10 flex items-center justify-center flex-shrink-0 border border-blue-500/20">
-                      <Zap className="h-3 w-3 text-blue-400" />
+                    <div className="mt-0.5 h-5 w-5 rounded-full feature-bullet flex items-center justify-center flex-shrink-0">
+                      <Zap className="h-3 w-3 text-white" />
                     </div>
                     <span className="text-white/80">Dynamic patient intake forms</span>
                   </li>
                   <li className="flex gap-3">
-                    <div className="mt-0.5 h-5 w-5 rounded-full bg-blue-500/10 flex items-center justify-center flex-shrink-0 border border-blue-500/20">
-                      <Zap className="h-3 w-3 text-blue-400" />
+                    <div className="mt-0.5 h-5 w-5 rounded-full feature-bullet flex items-center justify-center flex-shrink-0">
+                      <Zap className="h-3 w-3 text-white" />
                     </div>
                     <span className="text-white/80">Insurance verification assistance</span>
                   </li>
@@ -319,8 +319,8 @@ export default function Landing() {
               <div className="absolute inset-0 bg-gradient-to-br from-blue-600/5 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
               
               <div className="relative z-10">
-                <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-blue-500/20 to-blue-600/10 flex items-center justify-center mb-6 border border-blue-500/20">
-                  <Calendar className="h-7 w-7 text-blue-400" />
+                <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-white/20 to-white/5 flex items-center justify-center mb-6 border border-white/20">
+                  <Calendar className="h-7 w-7 text-white" />
                 </div>
                 
                 <h3 className="text-2xl font-bold mb-3 flex items-center gap-2 group-hover:text-blue-50 transition-colors">
@@ -333,20 +333,20 @@ export default function Landing() {
                 
                 <ul className="space-y-4">
                   <li className="flex gap-3">
-                    <div className="mt-0.5 h-5 w-5 rounded-full bg-blue-500/10 flex items-center justify-center flex-shrink-0 border border-blue-500/20">
-                      <Zap className="h-3 w-3 text-blue-400" />
+                    <div className="mt-0.5 h-5 w-5 rounded-full feature-bullet flex items-center justify-center flex-shrink-0">
+                      <Zap className="h-3 w-3 text-white" />
                     </div>
                     <span className="text-white/80">Resource-optimized scheduling</span>
                   </li>
                   <li className="flex gap-3">
-                    <div className="mt-0.5 h-5 w-5 rounded-full bg-blue-500/10 flex items-center justify-center flex-shrink-0 border border-blue-500/20">
-                      <Zap className="h-3 w-3 text-blue-400" />
+                    <div className="mt-0.5 h-5 w-5 rounded-full feature-bullet flex items-center justify-center flex-shrink-0">
+                      <Zap className="h-3 w-3 text-white" />
                     </div>
                     <span className="text-white/80">Automated follow-up workflows</span>
                   </li>
                   <li className="flex gap-3">
-                    <div className="mt-0.5 h-5 w-5 rounded-full bg-blue-500/10 flex items-center justify-center flex-shrink-0 border border-blue-500/20">
-                      <Zap className="h-3 w-3 text-blue-400" />
+                    <div className="mt-0.5 h-5 w-5 rounded-full feature-bullet flex items-center justify-center flex-shrink-0">
+                      <Zap className="h-3 w-3 text-white" />
                     </div>
                     <span className="text-white/80">Treatment preparation checklists</span>
                   </li>
@@ -361,13 +361,13 @@ export default function Landing() {
       <section id="how-it-works" className="py-24 border-b border-white/5 relative overflow-hidden">
         {/* Background gradient effect */}
         <div className="absolute inset-0 opacity-40">
-          <div className="absolute bottom-0 right-0 w-full h-[500px] bg-gradient-to-t from-blue-900/10 via-purple-900/5 to-transparent opacity-20"></div>
+          <div className="absolute bottom-0 right-0 w-full h-[500px] bg-gradient-to-t from-white/5 via-white/3 to-transparent opacity-20"></div>
         </div>
         
         <div className="max-w-7xl mx-auto px-6 relative z-10">
           <div className="mb-20 text-center">
             <div className="inline-flex items-center px-3 py-1 mb-6 border border-white/10 rounded-full text-xs font-medium bg-white/5 text-white/80 backdrop-blur-sm">
-              <Gauge className="h-3.5 w-3.5 mr-2 text-blue-400" />
+              <Gauge className="h-3.5 w-3.5 mr-2 text-white" />
               <span>SEAMLESS EXPERIENCE</span>
             </div>
             <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold mb-6 bg-clip-text text-transparent bg-gradient-to-r from-white via-white to-white/90">
@@ -385,8 +385,8 @@ export default function Landing() {
               <div className="hidden md:block absolute top-28 left-full w-full h-0.5 bg-gradient-to-r from-blue-500/30 to-transparent -translate-x-8 z-0"></div>
               
               <div className="relative z-10 flex flex-col items-center">
-                <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-blue-500/20 to-blue-600/5 border border-blue-500/20 flex items-center justify-center mb-6 group-hover:border-blue-500/40 transition-colors">
-                  <ExternalLink className="h-8 w-8 text-blue-400" />
+                <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-white/20 to-white/5 border border-white/20 flex items-center justify-center mb-6 group-hover:border-white/40 transition-colors">
+                  <ExternalLink className="h-8 w-8 text-white" />
                 </div>
                 <div className="absolute -top-4 -right-4 w-8 h-8 rounded-full bg-blue-500/10 border border-blue-500/20 flex items-center justify-center text-blue-400 font-bold">
                   1
@@ -404,8 +404,8 @@ export default function Landing() {
               <div className="hidden md:block absolute top-28 left-full w-full h-0.5 bg-gradient-to-r from-blue-500/30 to-transparent -translate-x-8 z-0"></div>
               
               <div className="relative z-10 flex flex-col items-center">
-                <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-blue-500/20 to-blue-600/5 border border-blue-500/20 flex items-center justify-center mb-6 group-hover:border-blue-500/40 transition-colors">
-                  <BrainCircuit className="h-8 w-8 text-blue-400" />
+                <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-white/20 to-white/5 border border-white/20 flex items-center justify-center mb-6 group-hover:border-white/40 transition-colors">
+                  <BrainCircuit className="h-8 w-8 text-white" />
                 </div>
                 <div className="absolute -top-4 -right-4 w-8 h-8 rounded-full bg-blue-500/10 border border-blue-500/20 flex items-center justify-center text-blue-400 font-bold">
                   2
@@ -420,10 +420,10 @@ export default function Landing() {
             {/* Step 3 */}
             <div className="relative group">
               <div className="relative z-10 flex flex-col items-center">
-                <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-blue-500/20 to-blue-600/5 border border-blue-500/20 flex items-center justify-center mb-6 group-hover:border-blue-500/40 transition-colors">
-                  <MessageSquare className="h-8 w-8 text-blue-400" />
+                <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-white/20 to-white/5 border border-white/20 flex items-center justify-center mb-6 group-hover:border-white/40 transition-colors">
+                  <MessageSquare className="h-8 w-8 text-white" />
                 </div>
-                <div className="absolute -top-4 -right-4 w-8 h-8 rounded-full bg-blue-500/10 border border-blue-500/20 flex items-center justify-center text-blue-400 font-bold">
+                <div className="absolute -top-4 -right-4 w-8 h-8 rounded-full bg-white/10 border border-white/20 flex items-center justify-center text-white font-bold">
                   3
                 </div>
                 <h3 className="text-xl font-bold mb-3 text-center">One interface for everything</h3>
@@ -444,13 +444,13 @@ export default function Landing() {
               
               <div className="relative z-10 flex items-center justify-between flex-col md:flex-row gap-8">
                 <div className="flex items-center gap-6">
-                  <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-blue-500/20 to-purple-500/10 flex items-center justify-center border border-blue-500/20">
-                    <Shield className="h-8 w-8 text-blue-400" />
+                  <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-white/20 to-white/5 flex items-center justify-center border border-white/20">
+                    <Shield className="h-8 w-8 text-white" />
                   </div>
                   <div>
                     <div className="flex items-center mb-1">
                       <h4 className="text-2xl font-bold">Enterprise-Grade Security</h4>
-                      <div className="ml-3 px-2 py-0.5 rounded-full border border-green-500/30 bg-green-500/10 text-xs font-medium text-green-400">HIPAA Compliant</div>
+                      <div className="ml-3 px-2 py-0.5 rounded-full border border-white/30 bg-white/10 text-xs font-medium text-white">HIPAA Compliant</div>
                     </div>
                     <p className="text-white/70 max-w-lg">
                       Glioth is built from the ground up with security in mind. Your patient data is protected with end-to-end encryption and access controls that meet and exceed industry standards.
@@ -465,8 +465,8 @@ export default function Landing() {
               
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-10">
                 <div className="flex items-start gap-4">
-                  <div className="w-10 h-10 rounded-lg bg-blue-500/10 border border-blue-500/20 flex items-center justify-center">
-                    <Fingerprint className="h-5 w-5 text-blue-400" />
+                  <div className="w-10 h-10 rounded-lg bg-white/10 border border-white/20 flex items-center justify-center">
+                    <Fingerprint className="h-5 w-5 text-white" />
                   </div>
                   <div>
                     <h5 className="font-semibold mb-1">Secure Authentication</h5>
@@ -475,8 +475,8 @@ export default function Landing() {
                 </div>
                 
                 <div className="flex items-start gap-4">
-                  <div className="w-10 h-10 rounded-lg bg-blue-500/10 border border-blue-500/20 flex items-center justify-center">
-                    <Lock className="h-5 w-5 text-blue-400" />
+                  <div className="w-10 h-10 rounded-lg bg-white/10 border border-white/20 flex items-center justify-center">
+                    <Lock className="h-5 w-5 text-white" />
                   </div>
                   <div>
                     <h5 className="font-semibold mb-1">End-to-End Encryption</h5>
@@ -485,8 +485,8 @@ export default function Landing() {
                 </div>
                 
                 <div className="flex items-start gap-4">
-                  <div className="w-10 h-10 rounded-lg bg-blue-500/10 border border-blue-500/20 flex items-center justify-center">
-                    <BarChart className="h-5 w-5 text-blue-400" />
+                  <div className="w-10 h-10 rounded-lg bg-white/10 border border-white/20 flex items-center justify-center">
+                    <BarChart className="h-5 w-5 text-white" />
                   </div>
                   <div>
                     <h5 className="font-semibold mb-1">Continuous Monitoring</h5>
@@ -503,8 +503,8 @@ export default function Landing() {
       <section className="py-28 relative overflow-hidden">
         {/* Background shapes and gradients */}
         <div className="absolute inset-0">
-          <div className="absolute left-1/3 bottom-0 w-[800px] h-[800px] bg-blue-600/5 rounded-full blur-3xl opacity-30"></div>
-          <div className="absolute right-1/3 bottom-0 w-[600px] h-[600px] bg-purple-600/5 rounded-full blur-3xl opacity-20"></div>
+          <div className="absolute left-1/3 bottom-0 w-[800px] h-[800px] bg-white/5 rounded-full blur-3xl opacity-30"></div>
+          <div className="absolute right-1/3 bottom-0 w-[600px] h-[600px] bg-white/5 rounded-full blur-3xl opacity-20"></div>
         </div>
         
         <div className="max-w-5xl mx-auto px-6 relative z-10">
@@ -517,14 +517,14 @@ export default function Landing() {
             </p>
           </div>
           
-          <div className="bg-gradient-to-b from-blue-500/10 via-blue-500/5 to-transparent p-10 rounded-3xl border border-blue-500/20 backdrop-blur-sm shadow-lg shadow-blue-500/5">
+          <div className="bg-gradient-to-b from-white/10 via-white/5 to-transparent p-10 rounded-3xl border border-white/20 backdrop-blur-sm shadow-lg shadow-white/5">
             <div className="flex flex-col items-center">
               <div className="w-full max-w-md mb-8">
                 <div className="flex items-center justify-center mb-8">
                   <div className="flex -space-x-4">
-                    <div className="w-12 h-12 rounded-full bg-gradient-to-r from-blue-500/20 to-purple-500/20 border border-white/10 flex items-center justify-center text-xl font-bold">M</div>
-                    <div className="w-12 h-12 rounded-full bg-gradient-to-r from-blue-500/20 to-purple-500/20 border border-white/10 flex items-center justify-center text-xl font-bold">D</div>
-                    <div className="w-12 h-12 rounded-full bg-gradient-to-r from-blue-500/20 to-purple-500/20 border border-white/10 flex items-center justify-center text-xl font-bold">S</div>
+                    <div className="w-12 h-12 rounded-full bg-gradient-to-r from-white/20 to-white/5 border border-white/10 flex items-center justify-center text-xl font-bold">M</div>
+                    <div className="w-12 h-12 rounded-full bg-gradient-to-r from-white/20 to-white/5 border border-white/10 flex items-center justify-center text-xl font-bold">D</div>
+                    <div className="w-12 h-12 rounded-full bg-gradient-to-r from-white/20 to-white/5 border border-white/10 flex items-center justify-center text-xl font-bold">S</div>
                   </div>
                   <div className="ml-4 text-sm text-white/80 font-medium">
                     <div>50+ clinics already using Glioth</div>
@@ -539,15 +539,15 @@ export default function Landing() {
                     placeholder="Enter your email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    className="w-full bg-white/10 border border-white/20 rounded-xl py-4 pl-12 pr-4 text-white focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-transparent placeholder:text-white/40 transition-all"
+                    className="w-full bg-white/10 border border-white/20 rounded-xl py-4 pl-12 pr-4 text-white focus:outline-none focus:ring-2 focus:ring-white/50 focus:border-transparent placeholder:text-white/40 transition-all"
                   />
                 </div>
-                <Button className="w-full py-6 bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-400 hover:to-blue-500 text-white border-0 rounded-xl shadow-lg shadow-blue-500/20 transition-all duration-300">
+                <Button className="w-full py-6 bg-white hover:bg-white/90 text-black border-0 rounded-xl shadow-lg shadow-white/5 transition-all duration-300">
                   <span className="font-medium">Get Early Access</span>
                   <ArrowRight className="ml-2 h-4 w-4" />
                 </Button>
                 <p className="text-xs text-white/50 text-center mt-4">
-                  By signing up, you agree to our <a href="#" className="text-blue-400 hover:text-blue-300">Terms of Service</a> and <a href="#" className="text-blue-400 hover:text-blue-300">Privacy Policy</a>.
+                  By signing up, you agree to our <a href="#" className="text-white hover:text-white/80">Terms of Service</a> and <a href="#" className="text-white hover:text-white/80">Privacy Policy</a>.
                 </p>
               </div>
               
@@ -555,7 +555,7 @@ export default function Landing() {
               <div className="max-w-2xl mx-auto bg-gradient-to-b from-white/5 to-transparent p-6 rounded-2xl border border-white/10">
                 <div className="flex items-start gap-4">
                   <div className="flex-shrink-0">
-                    <div className="w-12 h-12 rounded-full bg-gradient-to-r from-blue-500/20 to-purple-500/20 border border-white/10 flex items-center justify-center text-xl font-bold">J</div>
+                    <div className="w-12 h-12 rounded-full bg-gradient-to-r from-white/20 to-white/5 border border-white/10 flex items-center justify-center text-xl font-bold">J</div>
                   </div>
                   <div>
                     <p className="text-white/80 italic mb-3">
@@ -568,7 +568,7 @@ export default function Landing() {
                       </div>
                       <div className="ml-auto flex">
                         {[1, 2, 3, 4, 5].map((star) => (
-                          <Star key={star} className="h-4 w-4 fill-blue-400 text-blue-400" />
+                          <Star key={star} className="h-4 w-4 fill-white text-white" />
                         ))}
                       </div>
                     </div>
@@ -586,7 +586,7 @@ export default function Landing() {
           <div className="flex flex-col md:flex-row justify-between items-start mb-16">
             <div className="mb-10 md:mb-0">
               <div className="flex items-center gap-2 mb-6">
-                <BrainCircuit className="h-6 w-6 text-blue-400" />
+                <BrainCircuit className="h-6 w-6 text-white" />
                 <div className="text-xl font-semibold tracking-tight">GLIOTH</div>
               </div>
               <p className="text-white/50 max-w-xs text-sm">
