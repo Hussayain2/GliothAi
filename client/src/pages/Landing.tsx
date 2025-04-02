@@ -178,7 +178,7 @@ export default function Landing() {
         <div className="max-w-3xl mx-auto px-5 relative z-10">
           {/* Ultra-minimalist heading with benefits as revolving text - Scale AI style */}
           <h1 className="text-4xl sm:text-5xl font-light tracking-tight text-center leading-[1.1] mb-8 text-white">
-            Glioth: <span className="text-white/80">
+            Glioth <span className="text-white/80">
               <TypeAnimation
                 sequence={[
                   'save time with intelligent workflow',
