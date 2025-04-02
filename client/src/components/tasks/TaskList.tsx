@@ -67,19 +67,18 @@ export default function TaskList({ tasks, isLoading, onToggleTask }: TaskListPro
       
       return (
         <div className="ml-auto flex items-center gap-2">
-          <div className="text-white/70 text-xs flex items-center">
-            {meetingStatus.isLive ? 'Ready' : 'Offline'}
-          </div>
           <a 
             href={task.meetingLink} 
             target="_blank" 
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs bg-zinc-900 hover:bg-zinc-800 text-white/60 hover:text-white transition-colors border border-white/5 focus:outline-none focus:ring-1 focus:ring-white/20"
+            className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-xs bg-zinc-900 hover:bg-zinc-800 text-white/60 hover:text-white transition-colors border border-white/5 focus:outline-none focus:ring-1 focus:ring-white/20"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className={`w-1.5 h-1.5 rounded-full ${statusColor} ${shouldPulse ? 'animate-pulse' : ''} mr-1`}></div>
-            <Video className="w-3 h-3" />
-            {platformLabel}
+            <div className={`w-1.5 h-1.5 rounded-full ${statusColor} ${shouldPulse ? 'animate-pulse' : ''}`}></div>
+            <span className="text-xs font-light">{platformLabel}</span>
+            <span className="text-white/50 font-light text-xs">
+              ({meetingStatus.isLive ? 'Ready' : 'Offline'})
+            </span>
           </a>
         </div>
       );

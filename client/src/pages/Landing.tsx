@@ -64,19 +64,74 @@ export default function Landing() {
       </header>
 
       {/* Hero section - ChatGPT style clean minimal design */}
-      <section className="relative pt-32 pb-20 border-b border-white/5 bg-zinc-950">
-        {/* Subtle gradient background with dots pattern */}
-        <div className="absolute inset-0 overflow-hidden opacity-20">
-          <div className="absolute w-full h-full opacity-[0.03] bg-[radial-gradient(circle,_rgba(255,255,255,0.1)_1px,_transparent_1px)] bg-[length:24px_24px]"></div>
-          <div className="absolute inset-0 bg-gradient-to-b from-zinc-900/50 to-zinc-950"></div>
+      <section className="relative pt-32 pb-20 border-b border-white/5 bg-black">
+        {/* Extremely subtle background patterns - ChatGPT style */}
+        <div className="absolute inset-0 overflow-hidden opacity-30">
+          {/* Neural network nodes - ChatGPT style */}
+          <div className="absolute w-full h-full opacity-[0.01]">
+            <svg className="w-full h-full" viewBox="0 0 100 100" preserveAspectRatio="none">
+              <rect width="100%" height="100%" fill="url(#grid)" />
+              <defs>
+                <pattern id="grid" width="3" height="3" patternUnits="userSpaceOnUse">
+                  <circle cx="1.5" cy="1.5" r="0.15" fill="white" />
+                </pattern>
+              </defs>
+            </svg>
+          </div>
+          
+          {/* Subtle gradient background with dots pattern - Scale AI style */}
+          <div className="absolute inset-0 opacity-20 bg-[radial-gradient(circle,_rgba(255,255,255,0.1)_1px,_transparent_1px)] bg-[length:30px_30px]"></div>
+          <div className="absolute inset-0 bg-gradient-to-br from-zinc-900/20 via-black to-zinc-900/10"></div>
+        </div>
+        
+        {/* First 3D Cube - upper left */}
+        <div className="absolute left-[10%] top-[20%] opacity-[0.3] float-animation" style={{animationDuration: '25s'}}>
+          <svg width="200" height="200" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <filter id="cubeShadow">
+                <feDropShadow dx="3" dy="5" stdDeviation="4" floodOpacity="0.3" />
+              </filter>
+              <pattern id="gridPattern" width="10" height="10" patternUnits="userSpaceOnUse">
+                <rect width="10" height="10" fill="none" />
+                <path d="M 2,5 L 8,5 M 5,2 L 5,8" stroke="rgba(255,255,255,0.12)" strokeWidth="0.5" />
+              </pattern>
+            </defs>
+            
+            <g className="spin-animation" style={{transformOrigin: 'center', animationDuration: '30s'}}>
+              {/* Front face of cube */}
+              <polygon points="50,50 150,50 150,150 50,150" fill="url(#gridPattern)" stroke="rgba(255,255,255,0.25)" strokeWidth="1" filter="url(#cubeShadow)" />
+              
+              {/* Top face of cube */}
+              <polygon points="30,30 130,30 150,50 50,50" fill="rgba(255,255,255,0.05)" stroke="rgba(255,255,255,0.25)" strokeWidth="1" filter="url(#cubeShadow)" />
+              
+              {/* Right side face of cube */}
+              <polygon points="150,50 170,30 170,130 150,150" fill="rgba(255,255,255,0.03)" stroke="rgba(255,255,255,0.25)" strokeWidth="1" filter="url(#cubeShadow)" />
+            </g>
+          </svg>
+        </div>
+        
+        {/* Second 3D Cube - bottom right */}
+        <div className="absolute right-[15%] bottom-[15%] opacity-[0.3] float-animation" style={{animationDuration: '35s', animationDelay: '2s'}}>
+          <svg width="200" height="200" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+            <g className="spin-animation" style={{transformOrigin: 'center', animationDuration: '40s', animationDirection: 'reverse'}}>
+              {/* Front face of cube */}
+              <polygon points="50,50 150,50 150,150 50,150" fill="url(#gridPattern)" stroke="rgba(255,255,255,0.25)" strokeWidth="1" filter="url(#cubeShadow)" />
+              
+              {/* Top face of cube */}
+              <polygon points="30,30 130,30 150,50 50,50" fill="rgba(255,255,255,0.05)" stroke="rgba(255,255,255,0.25)" strokeWidth="1" filter="url(#cubeShadow)" />
+              
+              {/* Right side face of cube */}
+              <polygon points="150,50 170,30 170,130 150,150" fill="rgba(255,255,255,0.03)" stroke="rgba(255,255,255,0.25)" strokeWidth="1" filter="url(#cubeShadow)" />
+            </g>
+          </svg>
         </div>
         
         {/* Extremely minimal main content container like Scale AI */}
         <div className="max-w-4xl mx-auto px-6 relative z-10">
           {/* Scale AI style minimal heading with elegant typography */}
-          <div className="flex flex-col items-center text-center mb-16">
+          <div className="flex flex-col items-center text-center mb-16 animate-fadeIn">
             <h1 className="text-4xl md:text-6xl font-light tracking-tight leading-[1.1] mb-6 text-white max-w-3xl">
-              <span className="font-medium">Glioth:</span>
+              <span className="font-medium">Glioth</span>
               <span className="block mt-2 text-white/80">
                 <TypeAnimation
                   sequence={[
