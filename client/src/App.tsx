@@ -7,6 +7,7 @@ import Conversations from "@/pages/Conversations";
 import Forms from "@/pages/Forms";
 import Tasks from "@/pages/Tasks";
 import Settings from "@/pages/Settings";
+import Landing from "@/pages/Landing";
 import { MessageSquare, FileText, CalendarDays, Sparkles } from "lucide-react";
 import Sidebar from "@/components/layout/Sidebar";
 
@@ -20,32 +21,39 @@ type AgentTab = {
 function Router() {
   const [location, setLocation] = useLocation();
   
-  // Redirect to main page if at root
-  useEffect(() => {
-    if (location === "/") {
-      setLocation("/assistant");
-    }
-  }, [location, setLocation]);
+  // Check if we're on a landing/marketing page or an app page
+  const isAppPage = !["/", "/landing"].includes(location);
 
   return (
-    <div className="h-screen overflow-hidden bg-background text-foreground flex">
-      {/* Sidebar component */}
-      <Sidebar />
+    <>
+      {isAppPage ? (
+        // App layout with sidebar for authenticated pages
+        <div className="h-screen overflow-hidden bg-background text-foreground flex">
+          {/* Sidebar component */}
+          <Sidebar />
 
-      {/* Main content - ChatGPT style content area */}
-      <main className="flex-1 overflow-hidden flex flex-col">
-        <div className="flex-1 overflow-hidden">
-          <Switch>
-            <Route path="/assistant" component={AIAssistant} />
-            <Route path="/conversations" component={Conversations} />
-            <Route path="/forms" component={Forms} />
-            <Route path="/tasks" component={Tasks} />
-            <Route path="/settings" component={Settings} />
-            <Route component={NotFound} />
-          </Switch>
+          {/* Main content - ChatGPT style content area */}
+          <main className="flex-1 overflow-hidden flex flex-col">
+            <div className="flex-1 overflow-hidden">
+              <Switch>
+                <Route path="/assistant" component={AIAssistant} />
+                <Route path="/conversations" component={Conversations} />
+                <Route path="/forms" component={Forms} />
+                <Route path="/tasks" component={Tasks} />
+                <Route path="/settings" component={Settings} />
+                <Route component={NotFound} />
+              </Switch>
+            </div>
+          </main>
         </div>
-      </main>
-    </div>
+      ) : (
+        // Landing page layout (no sidebar)
+        <Switch>
+          <Route path="/" component={Landing} />
+          <Route path="/landing" component={Landing} />
+        </Switch>
+      )}
+    </>
   );
 }
 
