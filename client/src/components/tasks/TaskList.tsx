@@ -30,50 +30,21 @@ export default function TaskList({ tasks, isLoading, onToggleTask }: TaskListPro
   const incompleteTask = tasks.filter(task => !task.isCompleted);
   const completedTasks = tasks.filter(task => task.isCompleted);
   
-  // Get meeting status
-  const getMeetingStatus = (task: Task) => {
-    if (task.taskType !== 'event' || !task.startTime || !task.meetingPlatform) return null;
+  // Get meeting status (returns status object instead of UI element)
+  const getMeetingStatus = (task: Task): { isLive: boolean; color: string } => {
+    if (task.taskType !== 'event' || !task.startTime) {
+      return { isLive: false, color: 'bg-gray-500' };
+    }
     
-    const now = new Date();
     const startTime = new Date(task.startTime);
     const endTime = task.endTime ? new Date(task.endTime) : null;
     
     // If the meeting is happening now (started but not ended)
     if (isPast(startTime) && (!endTime || isFuture(endTime))) {
-      return (
-        <div className="flex items-center gap-1 bg-green-500/20 text-green-400 px-2 py-0.5 rounded-sm text-xs">
-          <div className="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse"></div>
-          <span>Live</span>
-        </div>
-      );
+      return { isLive: true, color: 'bg-green-500' };
     }
     
-    // If the meeting is today but not started yet
-    if (isToday(startTime) && isFuture(startTime)) {
-      return (
-        <div className="flex items-center gap-1 bg-blue-500/10 text-blue-400 px-2 py-0.5 rounded-sm text-xs">
-          <Calendar className="w-3 h-3" />
-          <span>Today</span>
-        </div>
-      );
-    }
-    
-    // If the meeting is in the future
-    if (isFuture(startTime)) {
-      return (
-        <div className="flex items-center gap-1 bg-zinc-800 text-white/60 px-2 py-0.5 rounded-sm text-xs">
-          <Calendar className="w-3 h-3" />
-          <span>Upcoming</span>
-        </div>
-      );
-    }
-    
-    // If the meeting is past
-    return (
-      <div className="flex items-center gap-1 bg-zinc-800 text-white/40 px-2 py-0.5 rounded-sm text-xs">
-        <span>Ended</span>
-      </div>
-    );
+    return { isLive: false, color: 'bg-red-500' };
   };
   
   // Get badge for task based on priority or due time
@@ -89,9 +60,16 @@ export default function TaskList({ tasks, isLoading, onToggleTask }: TaskListPro
       
       const platformLabel = platformLabels[task.meetingPlatform as keyof typeof platformLabels] || 'Meeting';
       
+      // Determine meeting status
+      const meetingStatus = getMeetingStatus(task);
+      const statusColor = meetingStatus.isLive ? 'bg-green-500' : 'bg-red-500';
+      const shouldPulse = meetingStatus.isLive;
+      
       return (
         <div className="ml-auto flex items-center gap-2">
-          {getMeetingStatus(task)}
+          <div className="text-white/70 text-xs flex items-center">
+            {meetingStatus.isLive ? 'Ready' : 'Offline'}
+          </div>
           <a 
             href={task.meetingLink} 
             target="_blank" 
@@ -99,6 +77,7 @@ export default function TaskList({ tasks, isLoading, onToggleTask }: TaskListPro
             className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs bg-zinc-900 hover:bg-zinc-800 text-white/60 hover:text-white transition-colors border border-white/5 focus:outline-none focus:ring-1 focus:ring-white/20"
             onClick={(e) => e.stopPropagation()}
           >
+            <div className={`w-1.5 h-1.5 rounded-full ${statusColor} ${shouldPulse ? 'animate-pulse' : ''} mr-1`}></div>
             <Video className="w-3 h-3" />
             {platformLabel}
           </a>

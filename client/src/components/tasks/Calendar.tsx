@@ -41,24 +41,21 @@ export default function Calendar({ currentDate, view, getTasksForDate, isLoading
     return format(date, "h:mm a");
   };
   
-  // Get meeting status indicator
-  const getMeetingStatusIndicator = (task: Task) => {
-    if (task.taskType !== 'event' || !task.startTime || !task.meetingPlatform) return null;
+  // Get meeting status indicator (now only returns the status but doesn't render UI)
+  const getMeetingStatus = (task: Task): { isLive: boolean; color: string } => {
+    if (task.taskType !== 'event' || !task.startTime) {
+      return { isLive: false, color: 'bg-gray-500' };
+    }
     
     const startTime = new Date(task.startTime);
     const endTime = task.endTime ? new Date(task.endTime) : null;
     
     // If the meeting is happening now (started but not ended)
     if (isPast(startTime) && (!endTime || isFuture(endTime))) {
-      return (
-        <span className="ml-1 inline-flex items-center">
-          <div className="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse mr-1"></div>
-          <span className="text-green-400">Live</span>
-        </span>
-      );
+      return { isLive: true, color: 'bg-green-500' };
     }
     
-    return null;
+    return { isLive: false, color: 'bg-red-500' };
   };
   
   // Render a single calendar event
@@ -73,6 +70,17 @@ export default function Calendar({ currentDate, view, getTasksForDate, isLoading
       timeDisplay = formatEventTime(task.startTime);
     }
     
+    // Get meeting status if applicable
+    const meetingStatus = task.taskType === 'event' ? getMeetingStatus(task) : null;
+    
+    // Platform labels for meetings
+    const platformLabels: Record<string, string> = {
+      'zoom': 'Zoom',
+      'google_meet': 'Meet',
+      'teams': 'Teams',
+      'other': 'Meeting'
+    };
+    
     return (
       <div key={task.id} className={`px-1.5 py-0.5 mb-1 text-xs rounded border-l-2 ${colorClass}`}>
         <div className="flex items-center justify-between truncate">
@@ -81,7 +89,6 @@ export default function Calendar({ currentDate, view, getTasksForDate, isLoading
               <span className="font-light text-white/80">{timeDisplay} </span>
             )}
             <span className="text-white/90">{task.title}</span>
-            {getMeetingStatusIndicator(task)}
           </div>
           
           {task.taskType === 'event' && task.meetingPlatform && task.meetingLink && (
@@ -89,10 +96,14 @@ export default function Calendar({ currentDate, view, getTasksForDate, isLoading
               href={task.meetingLink}
               target="_blank"
               rel="noopener noreferrer"
-              className="ml-1 flex-shrink-0 text-white/50 hover:text-white/90 transition-colors"
+              className="ml-1 flex-shrink-0 flex items-center gap-1 text-white/50 hover:text-white/90 transition-colors"
               onClick={(e) => e.stopPropagation()}
             >
+              {meetingStatus && (
+                <div className={`w-1.5 h-1.5 rounded-full ${meetingStatus.color} ${meetingStatus.isLive ? 'animate-pulse' : ''}`}></div>
+              )}
               <Video className="h-3 w-3" />
+              <span className="text-xs">{platformLabels[task.meetingPlatform as keyof typeof platformLabels] || 'Join'}</span>
             </a>
           )}
         </div>
