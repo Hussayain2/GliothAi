@@ -1,4 +1,5 @@
 import type { Express, Request, Response } from "express";
+import type { Session } from "express-session";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { z } from "zod";
@@ -11,8 +12,138 @@ import {
 } from "@shared/schema";
 import { processAssistantMessage, generateConversationReply } from "./ai/openai";
 
+// Extend the Request interface to include session
+declare module "express" {
+  interface Request {
+    session: Session & {
+      userId?: number;
+    }
+  }
+}
+
 export async function registerRoutes(app: Express): Promise<Server> {
   // All API routes should be prefixed with /api
+  
+  // AUTH ENDPOINTS
+  app.post('/api/auth/login', async (req: Request, res: Response) => {
+    try {
+      const { username, password } = req.body;
+      
+      if (!username || !password) {
+        return res.status(400).json({ message: 'Username and password are required' });
+      }
+      
+      const user = await storage.getUserByUsername(username);
+      
+      if (!user || user.password !== password) {
+        return res.status(401).json({ message: 'Invalid credentials' });
+      }
+      
+      // Set user in session
+      req.session.userId = user.id;
+      
+      // Don't return password
+      const { password: _, ...userWithoutPassword } = user;
+      res.json({ user: userWithoutPassword });
+    } catch (error) {
+      console.error('Login error:', error);
+      res.status(500).json({ message: 'Server error' });
+    }
+  });
+  
+  app.post('/api/auth/logout', (req: Request, res: Response) => {
+    req.session.destroy((err) => {
+      if (err) {
+        return res.status(500).json({ message: 'Failed to logout' });
+      }
+      
+      res.json({ message: 'Logged out successfully' });
+    });
+  });
+  
+  // Get current logged in user's info
+  app.get('/api/auth/me', async (req: Request, res: Response) => {
+    console.log('GET /api/auth/me - Session:', req.session);
+    
+    if (!req.session.userId) {
+      return res.status(401).json({ message: 'Not authenticated' });
+    }
+    
+    const user = await storage.getUser(req.session.userId);
+    if (!user) {
+      // Session has user ID but user doesn't exist
+      req.session.destroy(() => {});
+      return res.status(401).json({ message: 'User not found' });
+    }
+    
+    // Don't return password
+    const { password, ...userWithoutPassword } = user;
+    res.json(userWithoutPassword);
+  });
+  
+  // Debug endpoint to test session
+  app.get('/api/debug/session', (req: Request, res: Response) => {
+    console.log('Session debug info:', {
+      sessionId: req.sessionID,
+      session: req.session,
+      userId: req.session.userId
+    });
+    
+    res.json({ 
+      hasSession: !!req.sessionID,
+      sessionId: req.sessionID,
+      userId: req.session.userId || null
+    });
+  });
+  
+  // Create a new user account
+  app.post('/api/auth/register', async (req: Request, res: Response) => {
+    try {
+      const { username, password, displayName, email } = req.body;
+      
+      if (!username || !password || !displayName || !email) {
+        return res.status(400).json({ message: 'All fields are required' });
+      }
+      
+      // Check if username already exists
+      const existingUser = await storage.getUserByUsername(username);
+      if (existingUser) {
+        return res.status(409).json({ message: 'Username already exists' });
+      }
+      
+      // Generate avatar initials from the display name
+      const initials = displayName
+        .split(' ')
+        .map(part => part.charAt(0))
+        .slice(0, 2)
+        .join('')
+        .toUpperCase();
+        
+      // Generate a random color for the avatar background
+      const colors = ["primary-200", "blue-200", "green-200", "yellow-200", "red-200", "purple-200"];
+      const randomColor = colors[Math.floor(Math.random() * colors.length)];
+      
+      // Create the new user
+      const newUser = await storage.createUser({
+        username,
+        password, // In a real app, we would hash the password here
+        displayName,
+        email,
+        avatarInitials: initials,
+        avatarBg: randomColor
+      });
+      
+      // Log the user in
+      req.session.userId = newUser.id;
+      
+      // Don't return password
+      const { password: _, ...userWithoutPassword } = newUser;
+      res.status(201).json(userWithoutPassword);
+    } catch (error) {
+      console.error('Registration error:', error);
+      res.status(500).json({ message: 'Server error' });
+    }
+  });
   
   // USER ENDPOINTS
   app.get('/api/users/:id', async (req: Request, res: Response) => {
@@ -128,8 +259,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   
   // CONVERSATION ENDPOINTS
   app.get('/api/conversations', async (req: Request, res: Response) => {
-    // In a real app, we'd get userId from session. Using 1 for demo.
-    const userId = 1; 
+    // Get the current user ID from the session or default to 1 for demonstration
+    const userId = (req.session && req.session.userId) ? req.session.userId : 1; 
     const conversations = await storage.getConversations(userId);
     res.json(conversations);
   });
@@ -188,8 +319,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   
   // FORM ENDPOINTS
   app.get('/api/forms', async (req: Request, res: Response) => {
-    // In a real app, we'd get userId from session. Using 1 for demo.
-    const userId = 1;
+    // Get the current user ID from the session or default to 1 for demonstration
+    const userId = (req.session && req.session.userId) ? req.session.userId : 1;
     const type = req.query.type as string | undefined;
     
     const forms = await storage.getForms(userId, type);
@@ -240,8 +371,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   
   // TASK ENDPOINTS
   app.get('/api/tasks', async (req: Request, res: Response) => {
-    // In a real app, we'd get userId from session. Using 1 for demo.
-    const userId = 1;
+    // Get the current user ID from the session or default to 1 for demonstration
+    const userId = (req.session && req.session.userId) ? req.session.userId : 1;
     let completed: boolean | undefined = undefined;
     
     if (req.query.completed !== undefined) {
@@ -268,29 +399,77 @@ export async function registerRoutes(app: Express): Promise<Server> {
   
   app.post('/api/tasks', async (req: Request, res: Response) => {
     try {
-      const validatedData = insertTaskSchema.parse(req.body);
-      const task = await storage.createTask(validatedData);
-      res.status(201).json(task);
+      // Get the current user ID from the session
+      const userId = (req.session && req.session.userId) ? req.session.userId : undefined;
+      
+      console.log('Session info:', req.session);
+      console.log('Current userId from session:', userId);
+      console.log('Request body type:', typeof req.body, 'Content:', req.body);
+      
+      if (!userId) {
+        return res.status(401).json({ message: 'Authentication required' });
+      }
+
+      try {
+        // Create a basic task manually with required fields to bypass schema validation
+        const task = await storage.createTask({
+          userId,
+          title: req.body.title || "New Task",
+          description: req.body.description || "",
+          dueDate: req.body.dueDate ? new Date(req.body.dueDate) : null,
+          priority: req.body.priority || "normal",
+          status: req.body.status || "todo",
+          isCompleted: false
+        });
+        console.log('Task created successfully:', task);
+        res.status(201).json(task);
+      } catch (storageError) {
+        console.error('Storage error details:', storageError);
+        return res.status(500).json({
+          message: 'Database error while creating task',
+          error: storageError instanceof Error ? storageError.message : String(storageError),
+          stack: storageError instanceof Error ? storageError.stack : null
+        });
+      }
     } catch (error) {
-      res.status(400).json({ message: 'Invalid task data' });
+      console.error('Task creation error:', error);
+      res.status(400).json({
+        message: 'General error creating task',
+        error: error instanceof Error ? error.message : String(error),
+        stack: error instanceof Error ? error.stack : null
+      });
     }
   });
   
   app.patch('/api/tasks/:id', async (req: Request, res: Response) => {
+    // Get the current user ID from the session
+    const userId = (req.session && req.session.userId) ? req.session.userId : undefined;
+    
+    if (!userId) {
+      return res.status(401).json({ message: 'Authentication required' });
+    }
+    
     const id = parseInt(req.params.id);
     if (isNaN(id)) {
       return res.status(400).json({ message: 'Invalid task ID' });
     }
     
     try {
-      const task = await storage.updateTask(id, req.body);
-      if (!task) {
+      // First, check if the task belongs to the current user
+      const existingTask = await storage.getTask(id);
+      if (!existingTask) {
         return res.status(404).json({ message: 'Task not found' });
       }
       
+      if (existingTask.userId !== userId) {
+        return res.status(403).json({ message: 'You do not have permission to update this task' });
+      }
+      
+      const task = await storage.updateTask(id, req.body);
       res.json(task);
     } catch (error) {
-      res.status(400).json({ message: 'Invalid task data' });
+      console.error('Task update error:', error);
+      res.status(400).json({ message: 'Invalid task data', error: String(error) });
     }
   });
 

@@ -197,14 +197,45 @@ export class PgStorage implements IStorage {
   }
   
   async createTask(task: InsertTask): Promise<Task> {
-    const result = await db.insert(tasks)
-      .values({
-        ...task,
+    try {
+      console.log('PgStorage.createTask - Received task data:', task);
+      
+      // Ensure we have a valid userId
+      if (!task.userId || typeof task.userId !== 'number') {
+        throw new Error(`Invalid userId in task data: ${task.userId}`);
+      }
+      
+      // Build task with normalized values
+      const normalizedTask = {
+        userId: task.userId,
+        title: task.title,
+        description: task.description || null,
+        dueDate: task.dueDate ? new Date(task.dueDate) : null,
+        isCompleted: task.isCompleted === true,
+        priority: task.priority || 'normal',
+        relatedTo: task.relatedTo || null,
         createdAt: new Date()
-      })
-      .returning()
-      .execute();
-    return result[0];
+      };
+      
+      console.log('PgStorage.createTask - Normalized task:', normalizedTask);
+      
+      // Attempt to insert the task
+      const result = await db.insert(tasks)
+        .values(normalizedTask)
+        .returning()
+        .execute();
+        
+      console.log('PgStorage.createTask - Insert result:', result);
+      
+      if (!result || result.length === 0) {
+        throw new Error('Database insert succeeded but returned no results');
+      }
+      
+      return result[0];
+    } catch (error) {
+      console.error('PgStorage.createTask - Database error:', error);
+      throw error;
+    }
   }
   
   async updateTask(id: number, updates: Partial<Task>): Promise<Task | undefined> {

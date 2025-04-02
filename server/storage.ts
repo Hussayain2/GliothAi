@@ -381,5 +381,8 @@ export class MemStorage implements IStorage {
   }
 }
 
-// Use in-memory storage for now
-export const storage = new MemStorage();
+// Import PgStorage
+import { PgStorage } from "./pgStorage";
+
+// Use PostgreSQL storage for persistent data
+export const storage = new PgStorage();
