@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
+import { TypeAnimation } from 'react-type-animation';
 import { 
   ArrowRight, 
   MessageSquare, 
@@ -175,15 +176,32 @@ export default function Landing() {
         
         {/* Extremely minimal main content container - Scale AI style */}
         <div className="max-w-3xl mx-auto px-5 relative z-10">
-          {/* Ultra-minimalist heading - Scale AI style */}
-          <h1 className="text-4xl sm:text-5xl font-light tracking-tight text-center leading-[1.1] mb-8 text-white">
+          {/* Ultra-minimalist heading with revolving text - Scale AI style */}
+          <h1 className="text-4xl sm:text-5xl font-light tracking-tight text-center leading-[1.1] mb-4 text-white">
             Glioth
           </h1>
           
-          {/* ChatGPT-style subtitle */}
-          <p className="text-base text-center text-white/60 max-w-xl mx-auto mb-4 font-light">
-            AI clinical interface
-          </p>
+          {/* Revolving text with type animation */}
+          <div className="h-8 mb-8 text-center">
+            <TypeAnimation
+              sequence={[
+                'AI clinical interface',
+                2000,
+                'Streamline patient communications',
+                2000,
+                'Process forms intelligently',
+                2000,
+                'Manage clinical tasks effortlessly',
+                2000,
+                'HIPAA-compliant workflow assistant',
+                2000,
+              ]}
+              wrapper="span"
+              speed={50}
+              className="text-base text-center text-white/70 font-light"
+              repeat={Infinity}
+            />
+          </div>
           
           {/* Clean, crisp description - ChatGPT style */}
           <p className="text-sm md:text-base text-center text-white/60 max-w-xl mx-auto mb-10 leading-relaxed font-light">
