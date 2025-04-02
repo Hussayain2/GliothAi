@@ -99,11 +99,11 @@ export default function Calendar({ currentDate, view, getTasksForDate, isLoading
               className="ml-1 flex-shrink-0 flex items-center gap-1 text-white/50 hover:text-white/90 transition-colors"
               onClick={(e) => e.stopPropagation()}
             >
-              <div className="flex items-center gap-1">
-                <div className={`w-1.5 h-1.5 rounded-full ${meetingStatus?.color} ${meetingStatus?.isLive ? 'animate-pulse' : ''}`}></div>
-                <span className="text-xs font-light">{platformLabels[task.meetingPlatform as keyof typeof platformLabels] || 'Join'}</span>
-                <Video className="h-3 w-3" />
-              </div>
+              {meetingStatus && (
+                <div className={`w-1.5 h-1.5 rounded-full ${meetingStatus.color} ${meetingStatus.isLive ? 'animate-pulse' : ''}`}></div>
+              )}
+              <Video className="h-3 w-3" />
+              <span className="text-xs">{platformLabels[task.meetingPlatform as keyof typeof platformLabels] || 'Join'}</span>
             </a>
           )}
         </div>

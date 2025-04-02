@@ -36,25 +36,28 @@ export default function Landing() {
   const [activeBenefit, setActiveBenefit] = useState("workflow");
 
   return (
-    <div className="min-h-screen bg-zinc-950 text-white flex flex-col font-sans antialiased">
-      {/* Modern minimal navbar like Scale AI / ChatGPT */}
-      <header className="bg-zinc-950/80 backdrop-blur-xl fixed top-0 left-0 right-0 z-50 border-b border-white/5 h-16 flex items-center">
-        <div className="max-w-7xl w-full mx-auto flex justify-between items-center px-6">
+    <div className="min-h-screen bg-black text-white flex flex-col font-sans antialiased">
+      {/* Modern navbar inspired by DeepSeek/OpenAI */}
+      <header className="bg-black/80 backdrop-blur-xl fixed top-0 left-0 right-0 z-50 border-b border-white/5 px-4 py-3">
+        <div className="max-w-7xl mx-auto flex justify-between items-center">
           <div className="flex items-center">
-            <span className="text-xl tracking-tight font-medium">Glioth</span>
+            <div>
+              <span className="text-2xl glioth-logo">Glioth</span>
+            </div>
           </div>
-          <div className="hidden md:flex items-center space-x-10">
-            <a href="#features" className="text-sm text-white/60 hover:text-white/90 transition-colors">Features</a>
-            <a href="#how-it-works" className="text-sm text-white/60 hover:text-white/90 transition-colors">How It Works</a>
-            <a href="#security" className="text-sm text-white/60 hover:text-white/90 transition-colors">Security</a>
+          <div className="hidden md:flex items-center gap-8">
+            <a href="#features" className="text-sm text-white/70 hover:text-white transition-colors">Features</a>
+            <a href="#how-it-works" className="text-sm text-white/70 hover:text-white transition-colors">How It Works</a>
+            <a href="#security" className="text-sm text-white/70 hover:text-white transition-colors">Security</a>
           </div>
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-3">
             <Link href="/assistant">
-              <Button variant="ghost" className="text-sm font-normal hidden sm:flex text-white/60 hover:text-white/90">Sign in</Button>
+              <Button variant="ghost" className="text-sm font-normal hidden sm:flex text-white/70 hover:text-white">Sign in</Button>
             </Link>
             <Link href="/assistant">
               <Button 
-                className="text-sm bg-white hover:bg-white/90 text-zinc-950 border-0 font-medium rounded-md px-4 py-2"
+                className="text-sm bg-white hover:bg-white/90 text-black border-0 font-medium transition-all"
+                size="sm"
               >
                 Get started
               </Button>
@@ -63,8 +66,8 @@ export default function Landing() {
         </div>
       </header>
 
-      {/* Hero section - ChatGPT style clean minimal design */}
-      <section className="relative pt-32 pb-20 border-b border-white/5 bg-black">
+      {/* Hero section - Pure ChatGPT/Scale AI inspired with ultra-minimal aesthetic */}
+      <section className="relative overflow-hidden border-b border-white/5 pt-28 pb-0 bg-black">
         {/* Extremely subtle background patterns - ChatGPT style */}
         <div className="absolute inset-0 overflow-hidden opacity-30">
           {/* Neural network nodes - ChatGPT style */}
@@ -78,10 +81,6 @@ export default function Landing() {
               </defs>
             </svg>
           </div>
-          
-          {/* Subtle gradient background with dots pattern - Scale AI style */}
-          <div className="absolute inset-0 opacity-20 bg-[radial-gradient(circle,_rgba(255,255,255,0.1)_1px,_transparent_1px)] bg-[length:30px_30px]"></div>
-          <div className="absolute inset-0 bg-gradient-to-br from-zinc-900/20 via-black to-zinc-900/10"></div>
         </div>
         
         {/* First 3D Cube - upper left */}
@@ -126,143 +125,187 @@ export default function Landing() {
           </svg>
         </div>
         
-        {/* Extremely minimal main content container like Scale AI */}
-        <div className="max-w-4xl mx-auto px-6 relative z-10">
-          {/* Scale AI style minimal heading with elegant typography */}
-          <div className="flex flex-col items-center text-center mb-16 animate-fadeIn">
-            <h1 className="text-4xl md:text-6xl font-light tracking-tight leading-[1.1] mb-6 text-white max-w-3xl">
-              <span className="font-medium">Glioth</span>
-              <span className="block mt-2 text-white/80">
-                <TypeAnimation
-                  sequence={[
-                    'AI for clinical workflow',
-                    2000,
-                    'Communication simplified',
-                    2000,
-                    'Streamlined documentation',
-                    2000,
-                    'Intelligent task management',
-                    2000,
-                    'HIPAA-compliant assistance',
-                    2000,
-                  ]}
-                  wrapper="span"
-                  speed={50}
-                  repeat={Infinity}
-                />
-              </span>
-            </h1>
-            
-            {/* Clean, crisp description in Scale AI style */}
-            <p className="text-base md:text-lg text-white/60 max-w-2xl mx-auto mb-10 leading-relaxed font-light">
-              Not a tool powered by AI, but the AI interface itself. Glioth streamlines clinical workflows through natural conversation.
-            </p>
-            
-            {/* Clean action buttons like Scale AI */}
-            <div className="flex flex-col sm:flex-row gap-3 justify-center">
-              <Link href="/assistant">
-                <Button 
-                  className="w-full sm:w-auto h-12 px-6 bg-white text-zinc-950 hover:bg-white/90 border-0 rounded-md transition-colors"
-                >
-                  <span className="font-medium text-sm">Try Glioth</span>
-                </Button>
-              </Link>
-              <a 
-                href="#features" 
-                className="flex items-center justify-center w-full sm:w-auto h-12 px-6 bg-white/5 hover:bg-white/10 rounded-md text-white border border-white/10 transition-colors"
+        {/* Extremely minimal main content container - Scale AI style */}
+        <div className="max-w-3xl mx-auto px-5 relative z-10">
+          {/* Ultra-minimalist heading with benefits as revolving text - Scale AI style */}
+          <h1 className="text-4xl sm:text-5xl font-light tracking-tight text-center leading-[1.1] mb-8 text-white">
+            <span className="glioth-logo">Glioth</span> <span className="text-white/80">
+              <TypeAnimation
+                sequence={[
+                  'save time with intelligent workflow',
+                  2000,
+                  'reduce errors with AI assistance',
+                  2000,
+                  'streamline clinical communications',
+                  2000,
+                  'optimize resource allocation',
+                  2000,
+                  'HIPAA-compliant documentation',
+                  2000,
+                ]}
+                wrapper="span"
+                speed={50}
+                repeat={Infinity}
+              />
+            </span>
+          </h1>
+          
+          {/* Clean, crisp description - ChatGPT style */}
+          <p className="text-sm md:text-base text-center text-white/60 max-w-xl mx-auto mb-10 leading-relaxed font-light">
+            Not a tool powered by AI, but the AI interface itself. Glioth streamlines clinical workflows through natural conversation.
+          </p>
+          
+          {/* ChatGPT-inspired action buttons - exact style match */}
+          <div className="flex flex-col sm:flex-row gap-2 justify-center mb-20">
+            <Link href="/assistant">
+              <Button 
+                className="w-full sm:w-auto h-10 px-4 bg-white text-black hover:bg-white/95 border-0 rounded-md transition-colors"
               >
-                <span className="font-normal text-sm text-white/90">Learn more</span>
-              </a>
-            </div>
+                <span className="font-normal text-sm">Try Glioth</span>
+              </Button>
+            </Link>
+            <a 
+              href="#features" 
+              className="flex items-center justify-center w-full sm:w-auto h-10 px-4 bg-transparent hover:bg-white/[0.03] rounded-md text-white border border-white/10 transition-colors"
+            >
+              <span className="font-light text-sm text-white/80">Learn more</span>
+            </a>
           </div>
         </div>
         
-        {/* ChatGPT/Scale AI-inspired UI */}
-        <div className="mt-16 max-w-5xl mx-auto px-6">
-          {/* Clean, modern interface */}
-          <div className="rounded-xl overflow-hidden border border-white/10 bg-zinc-950 shadow-lg">
-            {/* Header with tabs */}
-            <div className="border-b border-white/5 px-5 py-3 flex items-center justify-between">
-              <div className="flex space-x-1 items-center">
-                <span className="font-medium text-white/90 mr-4">Glioth</span>
-                <div className="py-1.5 px-3 rounded-md bg-white/5 text-sm text-white/90">Assistant</div>
-                <div className="py-1.5 px-3 text-sm text-white/40 hover:text-white/60 transition-colors">Conversations</div>
-                <div className="py-1.5 px-3 text-sm text-white/40 hover:text-white/60 transition-colors">Tasks</div>
-                <div className="py-1.5 px-3 text-sm text-white/40 hover:text-white/60 transition-colors">Forms</div>
+        {/* Console UI preview - Scale AI inspired */}
+        <div className="relative max-w-6xl mx-auto px-6 pb-16">
+          {/* Animated vector elements around the UI */}
+          <div className="absolute right-10 top-10 wave-animation" style={{animationDuration: '20s'}}>
+            <svg width="120" height="120" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+              <path 
+                d="M60,20 A40,40 0 1,1 60,100 A40,40 0 1,1 60,20" 
+                fill="none" 
+                stroke="rgba(255,255,255,0.05)" 
+                strokeWidth="0.5"
+                className="spin-animation"
+                style={{animationDuration: '30s'}}
+              />
+              <circle cx="60" cy="20" r="2" fill="rgba(255,255,255,0.2)" className="pulse-animation" />
+              <circle cx="60" cy="100" r="2" fill="rgba(255,255,255,0.2)" className="pulse-animation" style={{animationDelay: '1s'}} />
+            </svg>
+          </div>
+          
+          {/* Flowing data line */}
+          <div className="absolute -left-10 bottom-20">
+            <svg width="200" height="100" viewBox="0 0 200 100" xmlns="http://www.w3.org/2000/svg">
+              <path 
+                d="M0,50 C30,20 70,80 100,50 C130,20 170,80 200,50" 
+                stroke="rgba(255,255,255,0.07)" 
+                strokeWidth="0.5" 
+                fill="none"
+                className="dash-line" 
+              />
+            </svg>
+          </div>
+          
+          {/* Futuristic console UI with less square paneling */}
+          <div className="rounded-xl overflow-hidden border border-white/10 shadow-2xl shadow-black/40 bg-black/60 backdrop-blur-xl relative">
+            {/* Animated subtle gradient outlines */}
+            <div className="absolute inset-0 bg-gradient-to-br from-white/3 via-transparent to-white/3 opacity-10 pulse-animation" style={{animationDuration: '15s'}}></div>
+            
+            {/* Subtle flowing lines */}
+            <svg className="absolute inset-0 w-full pointer-events-none" xmlns="http://www.w3.org/2000/svg">
+              <line 
+                x1="0" 
+                y1="0" 
+                x2="100%" 
+                y2="0" 
+                stroke="rgba(255,255,255,0.1)" 
+                strokeWidth="0.5"
+                strokeDasharray="1,15"
+                className="dash-line"
+              />
+            </svg>
+            
+            {/* Console header */}
+            <div className="h-10 bg-zinc-950 border-b border-white/5 flex items-center justify-between px-4">
+              <div className="flex space-x-2">
+                <div className="w-3 h-3 rounded-full bg-white/10"></div>
+                <div className="w-3 h-3 rounded-full bg-white/10"></div>
+                <div className="w-3 h-3 rounded-full bg-white/10"></div>
               </div>
-              <div className="flex items-center space-x-2 text-white/40">
-                <div className="w-7 h-7 rounded-full flex items-center justify-center border border-white/10 hover:bg-white/5 transition-colors">
-                  <User className="h-4 w-4" />
-                </div>
-              </div>
+              <div className="text-xs text-white/40 font-extralight">glioth.ai/assistant</div>
+              <div className="w-4"></div>
             </div>
             
-            {/* Main content area with clean layout */}
-            <div className="grid grid-cols-1 lg:grid-cols-4">
-              {/* Sidebar - exactly like ChatGPT */}
-              <div className="hidden lg:block lg:col-span-1 p-4 border-r border-white/5">
-                <button className="w-full flex items-center justify-between rounded-md py-2.5 px-3 border border-white/10 transition-colors hover:bg-white/5 mb-4">
-                  <span className="text-sm text-white">New conversation</span>
-                  <PlusCircle className="h-4 w-4 text-white/60" />
-                </button>
+            {/* Console grid */}
+            <div className="grid grid-cols-12">
+              {/* Sidebar - more minimal like Scale AI */}
+              <div className="col-span-2 border-r border-white/5 py-4 px-2 bg-zinc-950">
+                <div className="space-y-1">
+                  <div className="py-2 px-3 rounded-md bg-white/5 text-sm font-light text-white">Assistant</div>
+                  <div className="py-2 px-3 text-sm text-white/50 hover:bg-white/5 rounded-md transition-colors font-light">Conversations</div>
+                  <div className="py-2 px-3 text-sm text-white/50 hover:bg-white/5 rounded-md transition-colors font-light">Forms</div>
+                  <div className="py-2 px-3 text-sm text-white/50 hover:bg-white/5 rounded-md transition-colors font-light">Tasks</div>
+                </div>
                 
-                <div className="space-y-2 mt-5">
-                  <div className="text-xs font-medium text-white/40 px-3 pb-1">Today</div>
-                  <div className="rounded-md py-2 px-3 bg-white/5 cursor-pointer text-sm text-white">Clinical workflow assistant</div>
-                  <div className="rounded-md py-2 px-3 hover:bg-white/5 cursor-pointer text-sm text-white/70 transition-colors">Insurance verification</div>
-                  <div className="rounded-md py-2 px-3 hover:bg-white/5 cursor-pointer text-sm text-white/70 transition-colors">Appointment scheduler</div>
+                {/* Subtle dot pattern in sidebar */}
+                <div className="mt-8 opacity-10">
+                  <div className="grid grid-cols-3 gap-2">
+                    {[...Array(9)].map((_, i) => (
+                      <div key={i} className="h-1 w-1 rounded-full bg-white"></div>
+                    ))}
+                  </div>
                 </div>
               </div>
               
-              {/* Main chat area - Scale AI clean aesthetic */}
-              <div className="col-span-1 lg:col-span-3 min-h-[500px] flex flex-col">
-                <div className="flex-1 overflow-y-auto p-6 bg-zinc-950">
-                  {/* Bot message with modern styling */}
-                  <div className="flex gap-4 mb-8 animate-fadeIn">
-                    <div className="w-8 h-8 rounded-sm bg-zinc-800 flex items-center justify-center text-white/80 flex-shrink-0">G</div>
-                    <div className="flex-1 text-white/90 max-w-3xl">
-                      <p className="leading-relaxed">Hello! I'm Glioth, your clinical workflow AI. Here's what's happening today:</p>
-                      <ul className="mt-4 space-y-3 list-disc pl-5">
-                        <li className="text-white/80">
-                          <span className="font-medium text-white/90">Patient messages:</span> 2 marked urgent require your review
-                        </li>
-                        <li className="text-white/80">
-                          <span className="font-medium text-white/90">Forms:</span> 3 insurance forms await verification (due by 5:00 PM)
-                        </li>
-                        <li className="text-white/80">
-                          <span className="font-medium text-white/90">Schedule:</span> Dr. Johnson has 2 appointment conflicts to resolve
-                        </li>
-                      </ul>
-                      <p className="mt-4">How would you like me to assist you today?</p>
+              {/* Main content area */}
+              <div className="col-span-10 p-6 bg-gradient-to-b from-zinc-900 to-black">
+                {/* Conversation thread */}
+                <div className="mb-6">
+                  <div className="flex items-start gap-4 mb-4">
+                    <div className="w-8 h-8 rounded-full bg-white/5 flex items-center justify-center text-xs text-white/90 border border-white/10">G</div>
+                    <div className="flex-1">
+                      <div className="max-w-3xl p-4 bg-zinc-900 border border-white/5 rounded-lg rounded-tl-none text-white/90">
+                        <p className="leading-relaxed font-light">Hello! I'm Glioth, your clinic's AI interface. Here's what's happening today:</p>
+                        <ul className="mt-3 space-y-2.5">
+                          <li className="flex items-start">
+                            <div className="mr-2 mt-1 h-1 w-1 rounded-full bg-white/40"></div>
+                            <span className="text-white/80 font-light">Two patient messages marked urgent require your attention</span>
+                          </li>
+                          <li className="flex items-start">
+                            <div className="mr-2 mt-1 h-1 w-1 rounded-full bg-white/40"></div>
+                            <span className="text-white/80 font-light">Three insurance forms need verification by 5:00 PM</span>
+                          </li>
+                          <li className="flex items-start">
+                            <div className="mr-2 mt-1 h-1 w-1 rounded-full bg-white/40"></div>
+                            <span className="text-white/80 font-light">Dr. Johnson's schedule has two appointment conflicts</span>
+                          </li>
+                        </ul>
+                        <p className="mt-3 font-light">How would you like me to assist?</p>
+                      </div>
                     </div>
                   </div>
                   
-                  {/* Suggested responses in ChatGPT style */}
-                  <div className="flex flex-wrap gap-2 mb-8 pl-12 animate-fadeIn delay-100">
-                    <button className="px-3 py-1.5 rounded-md bg-white/5 border border-white/10 text-sm text-white/80 hover:bg-white/10 transition-colors">
-                      Help with urgent messages
-                    </button>
-                    <button className="px-3 py-1.5 rounded-md bg-white/5 border border-white/10 text-sm text-white/80 hover:bg-white/10 transition-colors">
+                  {/* Response options */}
+                  <div className="ml-12 flex flex-wrap gap-2 mb-6">
+                    <div className="px-3 py-1.5 bg-zinc-900 border border-white/10 rounded-full text-xs text-white/70 hover:bg-zinc-800 transition-colors cursor-pointer">
+                      Handle urgent messages
+                    </div>
+                    <div className="px-3 py-1.5 bg-zinc-900 border border-white/10 rounded-full text-xs text-white/70 hover:bg-zinc-800 transition-colors cursor-pointer">
                       Verify insurance forms
-                    </button>
-                    <button className="px-3 py-1.5 rounded-md bg-white/5 border border-white/10 text-sm text-white/80 hover:bg-white/10 transition-colors">
-                      Resolve scheduling conflicts
-                    </button>
+                    </div>
+                    <div className="px-3 py-1.5 bg-zinc-900 border border-white/10 rounded-full text-xs text-white/70 hover:bg-zinc-800 transition-colors cursor-pointer">
+                      Resolve schedule conflicts
+                    </div>
                   </div>
                 </div>
                 
-                {/* Input area styled like ChatGPT */}
-                <div className="border-t border-white/5 p-4">
-                  <div className="relative max-w-4xl mx-auto">
-                    <div className="min-h-[60px] w-full bg-zinc-900 hover:bg-zinc-800/70 transition-colors rounded-lg border border-white/10 px-4 py-3 pr-12 shadow-sm focus-within:border-white/20">
-                      <textarea 
-                        placeholder="Message Glioth..."
-                        className="w-full h-10 bg-transparent resize-none outline-none text-white/90 placeholder:text-white/40"
-                      ></textarea>
-                    </div>
-                    <button className="absolute right-3 bottom-3 p-1 rounded-md bg-white/5 hover:bg-white/10 transition-colors text-white/60 hover:text-white/90">
-                      <ArrowRight className="h-4 w-4" />
-                    </button>
+                {/* Input area */}
+                <div className="relative">
+                  <input 
+                    type="text" 
+                    placeholder="Message Glioth..."
+                    className="w-full bg-zinc-900 border border-white/5 rounded-lg py-3 px-4 text-white focus:outline-none focus:border-white/20 placeholder:text-white/30 font-light"
+                  />
+                  <div className="absolute right-3 top-1/2 -translate-y-1/2 text-white/40">
+                    <PlusCircle className="h-4 w-4" />
                   </div>
                 </div>
               </div>
