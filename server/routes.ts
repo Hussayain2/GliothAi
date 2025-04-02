@@ -426,7 +426,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
         
         // Add event-specific properties if this is an event
         if (taskType === 'event') {
-          taskData.location = req.body.location;
           taskData.meetingLink = req.body.meetingLink;
           taskData.meetingPlatform = req.body.meetingPlatform;
           taskData.startTime = req.body.startTime ? new Date(req.body.startTime) : undefined;

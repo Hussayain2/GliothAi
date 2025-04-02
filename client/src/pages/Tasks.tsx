@@ -53,7 +53,6 @@ export default function Tasks() {
     dueDate: z.date().optional(),
     startTimeStr: z.string().optional(),
     endTimeStr: z.string().optional(),
-    location: z.string().optional(),
     meetingPlatform: z.enum(["zoom", "google_meet", "teams", "other"]).optional(),
     meetingLink: z.string().url().optional().or(z.literal("")),
   });
@@ -98,7 +97,6 @@ export default function Tasks() {
       taskType: data.taskType,
       priority: data.priority,
       dueDate: data.dueDate,
-      location: data.location,
       meetingPlatform: data.meetingPlatform,
       meetingLink: data.meetingLink,
       userId: currentUser.id,
@@ -289,24 +287,6 @@ export default function Tasks() {
                             )}
                           />
                         </div>
-                        
-                        <FormField
-                          control={form.control}
-                          name="location"
-                          render={({ field }) => (
-                            <FormItem>
-                              <FormLabel className="text-white/70">Location</FormLabel>
-                              <FormControl>
-                                <Input 
-                                  placeholder="Physical location or 'Remote'" 
-                                  className="bg-zinc-900 border-white/5 text-white/80"
-                                  {...field} 
-                                />
-                              </FormControl>
-                              <FormMessage className="text-red-400" />
-                            </FormItem>
-                          )}
-                        />
                         
                         <FormField
                           control={form.control}

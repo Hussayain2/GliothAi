@@ -102,7 +102,6 @@ export const tasks = pgTable("tasks", {
   priority: text("priority").default("normal"), // 'low', 'normal', 'high'
   taskType: text("task_type").default("todo"), // 'todo', 'event'
   status: text("status").default("pending"), // 'pending', 'in_progress', 'completed', 'cancelled'
-  location: text("location"), // Physical location or 'remote'
   meetingLink: text("meeting_link"), // URL for Zoom, Google Meet, etc.
   meetingPlatform: text("meeting_platform"), // 'zoom', 'google_meet', 'teams', etc.
   startTime: timestamp("start_time"), // For events with specific start times
@@ -121,7 +120,6 @@ export const insertTaskSchema = createInsertSchema(tasks).pick({
   priority: true,
   taskType: true,
   status: true,
-  location: true,
   meetingLink: true,
   meetingPlatform: true,
   startTime: true,
