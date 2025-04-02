@@ -1,0 +1,218 @@
+import { 
+  users, type User, type InsertUser,
+  messages, type Message, type InsertMessage,
+  conversations, type Conversation, type InsertConversation,
+  forms, type Form, type InsertForm,
+  tasks, type Task, type InsertTask
+} from "@shared/schema";
+import { IStorage } from "./storage";
+import { db } from "./db";
+import { and, eq, desc, asc, isNotNull, isNull } from "drizzle-orm";
+
+// PostgreSQL storage implementation
+export class PgStorage implements IStorage {
+  // USER METHODS
+  async getUser(id: number): Promise<User | undefined> {
+    const result = await db.select().from(users).where(eq(users.id, id));
+    return result[0];
+  }
+
+  async getUserByUsername(username: string): Promise<User | undefined> {
+    const result = await db.select().from(users).where(eq(users.username, username));
+    return result[0];
+  }
+
+  async createUser(user: InsertUser): Promise<User> {
+    const result = await db.insert(users).values(user).returning();
+    return result[0];
+  }
+  
+  // CONVERSATION METHODS
+  async getConversations(userId: number): Promise<Conversation[]> {
+    return await db.select()
+      .from(conversations)
+      .where(eq(conversations.userId, userId))
+      .orderBy(desc(conversations.lastMessageTime))
+      .execute();
+  }
+  
+  async getConversation(id: number): Promise<Conversation | undefined> {
+    const result = await db.select()
+      .from(conversations)
+      .where(eq(conversations.id, id))
+      .execute();
+    return result[0];
+  }
+  
+  async createConversation(conversation: InsertConversation): Promise<Conversation> {
+    const result = await db.insert(conversations)
+      .values(conversation)
+      .returning()
+      .execute();
+    return result[0];
+  }
+  
+  async updateConversation(id: number, updates: Partial<Conversation>): Promise<Conversation | undefined> {
+    const result = await db.update(conversations)
+      .set(updates)
+      .where(eq(conversations.id, id))
+      .returning()
+      .execute();
+    return result[0];
+  }
+  
+  // MESSAGE METHODS
+  async getMessages(conversationId: number): Promise<Message[]> {
+    return await db.select()
+      .from(messages)
+      .where(eq(messages.conversationId, conversationId))
+      .orderBy(asc(messages.timestamp))
+      .execute();
+  }
+  
+  async createMessage(message: InsertMessage): Promise<Message> {
+    const result = await db.insert(messages)
+      .values(message)
+      .returning()
+      .execute();
+    
+    // Update the corresponding conversation's last message
+    if (result[0]) {
+      await db.update(conversations)
+        .set({
+          lastMessage: message.content,
+          lastMessageTime: new Date()
+        })
+        .where(eq(conversations.id, message.conversationId))
+        .execute();
+    }
+    
+    return result[0];
+  }
+  
+  // FORM METHODS
+  async getForms(userId: number, type?: string): Promise<Form[]> {
+    if (type) {
+      return await db.select()
+        .from(forms)
+        .where(and(
+          eq(forms.userId, userId), 
+          eq(forms.type, type)
+        ))
+        .orderBy(desc(forms.updatedAt))
+        .execute();
+    } else {
+      return await db.select()
+        .from(forms)
+        .where(eq(forms.userId, userId))
+        .orderBy(desc(forms.updatedAt))
+        .execute();
+    }
+  }
+  
+  async getForm(id: number): Promise<Form | undefined> {
+    const result = await db.select()
+      .from(forms)
+      .where(eq(forms.id, id))
+      .execute();
+    return result[0];
+  }
+  
+  async createForm(form: InsertForm): Promise<Form> {
+    const now = new Date();
+    const formWithDates = {
+      ...form,
+      createdAt: now,
+      updatedAt: now
+    };
+    
+    const result = await db.insert(forms)
+      .values(formWithDates)
+      .returning()
+      .execute();
+    return result[0];
+  }
+  
+  async updateForm(id: number, updates: Partial<Form>): Promise<Form | undefined> {
+    const updatesWithTimestamp = {
+      ...updates,
+      updatedAt: new Date()
+    };
+    
+    const result = await db.update(forms)
+      .set(updatesWithTimestamp)
+      .where(eq(forms.id, id))
+      .returning()
+      .execute();
+    return result[0];
+  }
+  
+  // TASK METHODS
+  async getTasks(userId: number, completed?: boolean): Promise<Task[]> {
+    if (completed !== undefined) {
+      const results = await db.select()
+        .from(tasks)
+        .where(and(
+          eq(tasks.userId, userId),
+          eq(tasks.isCompleted, completed)
+        ))
+        .execute();
+        
+      // Sort by due date
+      return this.sortTasksByDueDate(results);
+    } else {
+      const results = await db.select()
+        .from(tasks)
+        .where(eq(tasks.userId, userId))
+        .execute();
+        
+      // Sort by completion status then due date
+      return this.sortTasksByDueDate(results);
+    }
+  }
+  
+  // Helper method to sort tasks
+  private sortTasksByDueDate(taskList: Task[]): Task[] {
+    return taskList.sort((a, b) => {
+      // First, sort by completion status
+      if (a.isCompleted !== b.isCompleted) {
+        return a.isCompleted ? 1 : -1;
+      }
+      
+      // Then by due date (null dates come last)
+      if (!a.dueDate && !b.dueDate) return 0;
+      if (!a.dueDate) return 1;
+      if (!b.dueDate) return -1;
+      
+      return new Date(a.dueDate).getTime() - new Date(b.dueDate).getTime();
+    });
+  }
+  
+  async getTask(id: number): Promise<Task | undefined> {
+    const result = await db.select()
+      .from(tasks)
+      .where(eq(tasks.id, id))
+      .execute();
+    return result[0];
+  }
+  
+  async createTask(task: InsertTask): Promise<Task> {
+    const result = await db.insert(tasks)
+      .values({
+        ...task,
+        createdAt: new Date()
+      })
+      .returning()
+      .execute();
+    return result[0];
+  }
+  
+  async updateTask(id: number, updates: Partial<Task>): Promise<Task | undefined> {
+    const result = await db.update(tasks)
+      .set(updates)
+      .where(eq(tasks.id, id))
+      .returning()
+      .execute();
+    return result[0];
+  }
+}
