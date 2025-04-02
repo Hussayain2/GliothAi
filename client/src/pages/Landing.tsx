@@ -85,96 +85,123 @@ export default function Landing() {
         
         {/* Scale AI inspired floating 3D holographic circles with glass effect */}
         <div className="absolute left-[15%] top-[20%] opacity-[0.25] float-animation" style={{animationDuration: '50s'}}>
-          {/* Glassy backdrop effect */}
-          <div className="absolute inset-0 backdrop-blur-[80px] rounded-full bg-white/[0.03] border border-white/5"></div>
+          {/* Modern AI vector backdrop effect */}
+          <div className="absolute inset-0 backdrop-blur-[80px] bg-white/[0.03] border border-white/5" style={{clipPath: 'polygon(50% 0%, 100% 38%, 82% 100%, 18% 100%, 0% 38%)'}}></div>
           
-          {/* Glass sphere reflection */}
-          <div className="absolute w-full h-full rounded-full" style={{
-            background: 'radial-gradient(circle at 30% 30%, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0.01) 60%, transparent 70%)'
+          {/* Subtle gradient overlay */}
+          <div className="absolute w-full h-full" style={{
+            background: 'linear-gradient(135deg, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0.01) 60%, transparent 70%)',
+            clipPath: 'polygon(50% 0%, 100% 38%, 82% 100%, 18% 100%, 0% 38%)'
           }}></div>
           
           <svg width="400" height="400" viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">
             <defs>
-              <linearGradient id="circleGlow1" x1="0%" y1="0%" x2="100%" y2="100%">
+              <linearGradient id="aiGlow1" x1="0%" y1="0%" x2="100%" y2="100%">
                 <stop offset="0%" stopColor="rgba(255,255,255,0.15)" />
                 <stop offset="50%" stopColor="rgba(255,255,255,0.08)" />
                 <stop offset="100%" stopColor="rgba(255,255,255,0.03)" />
               </linearGradient>
-              <filter id="glow1">
+              <filter id="aiGlowEffect1">
                 <feGaussianBlur stdDeviation="2.5" result="blur" />
                 <feComposite in="SourceGraphic" in2="blur" operator="over" />
               </filter>
+              <pattern id="neuralGrid" width="40" height="40" patternUnits="userSpaceOnUse">
+                <rect width="40" height="40" fill="none" />
+                <path d="M 0,20 L 40,20 M 20,0 L 20,40" stroke="rgba(255,255,255,0.1)" strokeWidth="0.2" />
+              </pattern>
             </defs>
             
             <g className="shimmer-effect">
-              {/* Glass effect outer circle */}
-              <circle cx="200" cy="200" r="160" fill="none" stroke="url(#circleGlow1)" strokeWidth="0.7" className="spin-animation" style={{animationDuration: '60s'}} />
+              {/* Neural network background grid */}
+              <polygon points="200,50 350,150 300,300 100,300 50,150" fill="url(#neuralGrid)" stroke="rgba(255,255,255,0.15)" strokeWidth="0.7" className="spin-animation" style={{animationDuration: '120s'}} />
               
-              {/* Middle circle */}
-              <circle cx="200" cy="200" r="120" fill="none" stroke="rgba(255,255,255,0.5)" strokeWidth="0.6" className="spin-animation" style={{animationDuration: '45s', animationDirection: 'reverse'}} />
+              {/* Inner geometric pattern */}
+              <polygon points="200,100 300,175 250,275 150,275 100,175" fill="none" stroke="rgba(255,255,255,0.3)" strokeWidth="0.5" strokeDasharray="1,4" className="spin-animation" style={{animationDuration: '60s', animationDirection: 'reverse'}} />
               
-              {/* Inner circle with subtle fill */}
-              <circle cx="200" cy="200" r="80" fill="rgba(255,255,255,0.01)" stroke="white" strokeWidth="0.5" className="spin-animation" style={{animationDuration: '30s'}} />
+              {/* Neural connections */}
+              <line x1="200" y1="50" x2="200" y2="100" stroke="rgba(255,255,255,0.4)" strokeWidth="0.3" />
+              <line x1="350" y1="150" x2="300" y2="175" stroke="rgba(255,255,255,0.4)" strokeWidth="0.3" />
+              <line x1="300" y1="300" x2="250" y2="275" stroke="rgba(255,255,255,0.4)" strokeWidth="0.3" />
+              <line x1="100" y1="300" x2="150" y2="275" stroke="rgba(255,255,255,0.4)" strokeWidth="0.3" />
+              <line x1="50" y1="150" x2="100" y2="175" stroke="rgba(255,255,255,0.4)" strokeWidth="0.3" />
               
-              {/* Cross section lines */}
-              <line x1="40" y1="200" x2="360" y2="200" stroke="rgba(255,255,255,0.7)" strokeWidth="0.4" strokeDasharray="1,8" />
-              <line x1="200" y1="40" x2="200" y2="360" stroke="rgba(255,255,255,0.7)" strokeWidth="0.4" strokeDasharray="1,8" />
+              {/* Data nodes */}
+              <circle cx="200" cy="50" r="3" fill="rgba(255,255,255,0.8)" filter="url(#aiGlowEffect1)" className="pulse-animation" />
+              <circle cx="350" cy="150" r="3" fill="rgba(255,255,255,0.8)" filter="url(#aiGlowEffect1)" className="pulse-animation" style={{animationDelay: '0.5s'}} />
+              <circle cx="300" cy="300" r="3" fill="rgba(255,255,255,0.8)" filter="url(#aiGlowEffect1)" className="pulse-animation" style={{animationDelay: '1s'}} />
+              <circle cx="100" cy="300" r="3" fill="rgba(255,255,255,0.8)" filter="url(#aiGlowEffect1)" className="pulse-animation" style={{animationDelay: '1.5s'}} />
+              <circle cx="50" cy="150" r="3" fill="rgba(255,255,255,0.8)" filter="url(#aiGlowEffect1)" className="pulse-animation" style={{animationDelay: '2s'}} />
               
-              {/* Diagonal cross section lines */}
-              <line x1="70" y1="70" x2="330" y2="330" stroke="rgba(255,255,255,0.6)" strokeWidth="0.4" strokeDasharray="1,12" />
-              <line x1="330" y1="70" x2="70" y2="330" stroke="rgba(255,255,255,0.6)" strokeWidth="0.4" strokeDasharray="1,12" />
-              
-              {/* Glowing center point */}
-              <circle cx="200" cy="200" r="4" fill="rgba(255,255,255,0.8)" filter="url(#glow1)" className="pulse-animation" />
+              {/* Dynamic center node */}
+              <circle cx="200" cy="200" r="4" fill="rgba(255,255,255,0.9)" filter="url(#aiGlowEffect1)" className="pulse-animation" />
               <circle cx="200" cy="200" r="8" fill="rgba(255,255,255,0.1)" className="pulse-animation" style={{animationDelay: '0.5s'}} />
+              
+              {/* Data flow lines */}
+              <path d="M 200,200 Q 250,150 300,175" stroke="rgba(255,255,255,0.3)" strokeWidth="0.4" strokeDasharray="1,3" className="dash-line" />
+              <path d="M 200,200 Q 150,150 100,175" stroke="rgba(255,255,255,0.3)" strokeWidth="0.4" strokeDasharray="1,3" className="dash-line" style={{animationDirection: 'reverse'}} />
             </g>
           </svg>
         </div>
         
         <div className="absolute right-[15%] bottom-[25%] opacity-[0.25] float-animation" style={{animationDuration: '40s', animationDelay: '5s'}}>
-          {/* Glassy backdrop effect */}
-          <div className="absolute inset-0 backdrop-blur-[60px] rounded-full bg-white/[0.02] border border-white/5"></div>
+          {/* Modern AI backdrop with hexagonal structure */}
+          <div className="absolute inset-0 backdrop-blur-[60px] bg-white/[0.02] border border-white/5" style={{clipPath: 'polygon(25% 0%, 75% 0%, 100% 50%, 75% 100%, 25% 100%, 0% 50%)'}}></div>
           
-          {/* Glass sphere reflection */}
-          <div className="absolute w-full h-full rounded-full" style={{
-            background: 'radial-gradient(circle at 70% 30%, rgba(255,255,255,0.06) 0%, rgba(255,255,255,0.01) 50%, transparent 70%)'
+          {/* Subtle gradient overlay */}
+          <div className="absolute w-full h-full" style={{
+            background: 'linear-gradient(45deg, rgba(255,255,255,0.06) 0%, rgba(255,255,255,0.01) 50%, transparent 70%)',
+            clipPath: 'polygon(25% 0%, 75% 0%, 100% 50%, 75% 100%, 25% 100%, 0% 50%)'
           }}></div>
           
           <svg width="300" height="300" viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg">
             <defs>
-              <linearGradient id="circleGlow2" x1="0%" y1="0%" x2="100%" y2="100%">
+              <linearGradient id="aiGlow2" x1="0%" y1="0%" x2="100%" y2="100%">
                 <stop offset="0%" stopColor="rgba(255,255,255,0.12)" />
                 <stop offset="50%" stopColor="rgba(255,255,255,0.06)" />
                 <stop offset="100%" stopColor="rgba(255,255,255,0.02)" />
               </linearGradient>
-              <filter id="glow2">
+              <filter id="aiGlowEffect2">
                 <feGaussianBlur stdDeviation="1.5" result="blur" />
                 <feComposite in="SourceGraphic" in2="blur" operator="over" />
               </filter>
+              <pattern id="microGrid" width="20" height="20" patternUnits="userSpaceOnUse">
+                <rect width="20" height="20" fill="none" />
+                <path d="M 5,10 L 15,10 M 10,5 L 10,15" stroke="rgba(255,255,255,0.1)" strokeWidth="0.2" />
+              </pattern>
             </defs>
             
             <g className="shimmer-effect">
-              {/* Glass effect outer ring */}
-              <circle cx="150" cy="150" r="120" fill="none" stroke="url(#circleGlow2)" strokeWidth="0.6" className="spin-animation" style={{animationDuration: '50s', animationDirection: 'reverse'}} />
+              {/* Hexagonal network structure */}
+              <polygon points="150,50 250,100 250,200 150,250 50,200 50,100" fill="url(#microGrid)" stroke="rgba(255,255,255,0.15)" strokeWidth="0.6" className="spin-animation" style={{animationDuration: '90s'}} />
               
-              {/* Middle ring */}
-              <circle cx="150" cy="150" r="80" fill="none" stroke="rgba(255,255,255,0.5)" strokeWidth="0.5" className="spin-animation" style={{animationDuration: '35s'}} />
+              {/* Inner hexagon */}
+              <polygon points="150,100 200,125 200,175 150,200 100,175 100,125" fill="none" stroke="rgba(255,255,255,0.3)" strokeWidth="0.5" strokeDasharray="1,3" className="spin-animation" style={{animationDuration: '45s', animationDirection: 'reverse'}} />
               
-              {/* Inner ring with subtle fill */}
-              <circle cx="150" cy="150" r="40" fill="rgba(255,255,255,0.01)" stroke="white" strokeWidth="0.5" className="spin-animation" style={{animationDuration: '20s', animationDirection: 'reverse'}} />
+              {/* Neural branching connections */}
+              <line x1="150" y1="50" x2="150" y2="100" stroke="rgba(255,255,255,0.4)" strokeWidth="0.3" />
+              <line x1="250" y1="100" x2="200" y2="125" stroke="rgba(255,255,255,0.4)" strokeWidth="0.3" />
+              <line x1="250" y1="200" x2="200" y2="175" stroke="rgba(255,255,255,0.4)" strokeWidth="0.3" />
+              <line x1="150" y1="250" x2="150" y2="200" stroke="rgba(255,255,255,0.4)" strokeWidth="0.3" />
+              <line x1="50" y1="200" x2="100" y2="175" stroke="rgba(255,255,255,0.4)" strokeWidth="0.3" />
+              <line x1="50" y1="100" x2="100" y2="125" stroke="rgba(255,255,255,0.4)" strokeWidth="0.3" />
               
-              {/* 3D effect orbital path */}
-              <ellipse cx="150" cy="150" rx="120" ry="60" fill="none" stroke="rgba(255,255,255,0.6)" strokeWidth="0.4" strokeDasharray="1,6" transform="rotate(30 150 150)" className="spin-animation" style={{animationDuration: '70s'}} />
+              {/* Edge connection nodes */}
+              <circle cx="150" cy="50" r="3" fill="rgba(255,255,255,0.8)" filter="url(#aiGlowEffect2)" className="pulse-animation" />
+              <circle cx="250" cy="100" r="3" fill="rgba(255,255,255,0.8)" filter="url(#aiGlowEffect2)" className="pulse-animation" style={{animationDelay: '0.5s'}} />
+              <circle cx="250" cy="200" r="3" fill="rgba(255,255,255,0.8)" filter="url(#aiGlowEffect2)" className="pulse-animation" style={{animationDelay: '1s'}} />
+              <circle cx="150" cy="250" r="3" fill="rgba(255,255,255,0.8)" filter="url(#aiGlowEffect2)" className="pulse-animation" style={{animationDelay: '1.5s'}} />
+              <circle cx="50" cy="200" r="3" fill="rgba(255,255,255,0.8)" filter="url(#aiGlowEffect2)" className="pulse-animation" style={{animationDelay: '2s'}} />
+              <circle cx="50" cy="100" r="3" fill="rgba(255,255,255,0.8)" filter="url(#aiGlowEffect2)" className="pulse-animation" style={{animationDelay: '2.5s'}} />
               
-              {/* Glowing center point */}
-              <circle cx="150" cy="150" r="3" fill="rgba(255,255,255,0.8)" filter="url(#glow2)" className="pulse-animation" />
-              <circle cx="150" cy="150" r="6" fill="rgba(255,255,255,0.1)" className="pulse-animation" style={{animationDelay: '0.5s'}} />
+              {/* Central processing node */}
+              <circle cx="150" cy="150" r="4" fill="rgba(255,255,255,0.9)" filter="url(#aiGlowEffect2)" className="pulse-animation" />
+              <circle cx="150" cy="150" r="8" fill="rgba(255,255,255,0.1)" className="pulse-animation" style={{animationDelay: '0.5s'}} />
               
-              {/* Glowing orbital points */}
-              <circle cx="150" cy="30" r="2" fill="rgba(255,255,255,0.6)" filter="url(#glow2)" className="pulse-animation" style={{animationDelay: '1s'}} />
-              <circle cx="150" cy="270" r="2" fill="rgba(255,255,255,0.6)" filter="url(#glow2)" className="pulse-animation" style={{animationDelay: '2s'}} />
-              <circle cx="30" cy="150" r="2" fill="rgba(255,255,255,0.6)" filter="url(#glow2)" className="pulse-animation" style={{animationDelay: '3s'}} />
-              <circle cx="270" cy="150" r="2" fill="rgba(255,255,255,0.6)" filter="url(#glow2)" className="pulse-animation" style={{animationDelay: '4s'}} />
+              {/* AI network data paths */}
+              <path d="M 150,150 Q 180,140 200,125" stroke="rgba(255,255,255,0.3)" strokeWidth="0.4" strokeDasharray="1,3" className="dash-line" />
+              <path d="M 150,150 Q 120,140 100,125" stroke="rgba(255,255,255,0.3)" strokeWidth="0.4" strokeDasharray="1,3" className="dash-line" style={{animationDirection: 'reverse'}} />
+              <path d="M 150,150 Q 180,160 200,175" stroke="rgba(255,255,255,0.3)" strokeWidth="0.4" strokeDasharray="1,3" className="dash-line" style={{animationDelay: '0.5s'}} />
+              <path d="M 150,150 Q 120,160 100,175" stroke="rgba(255,255,255,0.3)" strokeWidth="0.4" strokeDasharray="1,3" className="dash-line" style={{animationDirection: 'reverse', animationDelay: '0.5s'}} />
             </g>
           </svg>
         </div>
