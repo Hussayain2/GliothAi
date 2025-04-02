@@ -42,7 +42,7 @@ export default function Landing() {
         <div className="max-w-7xl mx-auto flex justify-between items-center">
           <div className="flex items-center">
             <div>
-              <span className="text-xl font-medium tracking-tight text-white ai-logo">Glioth</span>
+              <span className="text-xl font-extralight tracking-tight text-white">Glioth</span>
             </div>
           </div>
           <div className="hidden md:flex items-center gap-8">
@@ -230,7 +230,7 @@ export default function Landing() {
                 <div className="w-3 h-3 rounded-full bg-white/10"></div>
                 <div className="w-3 h-3 rounded-full bg-white/10"></div>
               </div>
-              <div className="text-xs text-white/40 font-light">glioth.ai/assistant</div>
+              <div className="text-xs text-white/40 font-extralight">glioth.ai/assistant</div>
               <div className="w-4"></div>
             </div>
             
@@ -1160,7 +1160,7 @@ export default function Landing() {
           <div className="grid grid-cols-1 md:grid-cols-5 gap-12 mb-16">
             <div className="md:col-span-2">
               <div className="mb-4">
-                <div className="text-xl font-medium tracking-tight text-white">Glioth</div>
+                <div className="text-xl font-extralight tracking-tight text-white">Glioth</div>
               </div>
               <p className="text-white/50 max-w-xs text-sm font-light leading-relaxed mb-6">
                 The unified AI interface for clinical operations that streamlines workflows and enhances patient care through intelligent automation.
