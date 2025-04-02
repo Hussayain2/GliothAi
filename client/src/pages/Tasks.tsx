@@ -182,17 +182,32 @@ export default function Tasks() {
                         render={({ field }) => (
                           <FormItem className="flex-1">
                             <FormLabel className="text-white/70">Task Type</FormLabel>
-                            <Select onValueChange={field.onChange} defaultValue={field.value}>
-                              <FormControl>
-                                <SelectTrigger className="bg-zinc-900 border-white/5 text-white/80">
-                                  <SelectValue placeholder="Select type" />
-                                </SelectTrigger>
-                              </FormControl>
-                              <SelectContent className="bg-zinc-900 border-white/5 text-white/80">
-                                <SelectItem value="todo">To-Do Task</SelectItem>
-                                <SelectItem value="event">Calendar Event</SelectItem>
-                              </SelectContent>
-                            </Select>
+                            <FormControl>
+                              <div className="flex space-x-1 bg-zinc-950 p-0.5 rounded-md border border-white/5">
+                                <button
+                                  type="button"
+                                  onClick={() => field.onChange("todo")}
+                                  className={`flex-1 px-3 py-1.5 text-xs rounded-sm transition-colors ${
+                                    field.value === "todo" 
+                                      ? "bg-zinc-900 text-white/80" 
+                                      : "bg-transparent text-white/40 hover:text-white/60"
+                                  }`}
+                                >
+                                  To-Do Task
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => field.onChange("event")}
+                                  className={`flex-1 px-3 py-1.5 text-xs rounded-sm transition-colors ${
+                                    field.value === "event" 
+                                      ? "bg-zinc-900 text-white/80" 
+                                      : "bg-transparent text-white/40 hover:text-white/60"
+                                  }`}
+                                >
+                                  Calendar Event
+                                </button>
+                              </div>
+                            </FormControl>
                             <FormMessage className="text-red-400" />
                           </FormItem>
                         )}
@@ -203,18 +218,43 @@ export default function Tasks() {
                         render={({ field }) => (
                           <FormItem className="flex-1">
                             <FormLabel className="text-white/70">Priority</FormLabel>
-                            <Select onValueChange={field.onChange} defaultValue={field.value}>
-                              <FormControl>
-                                <SelectTrigger className="bg-zinc-900 border-white/5 text-white/80">
-                                  <SelectValue placeholder="Select priority" />
-                                </SelectTrigger>
-                              </FormControl>
-                              <SelectContent className="bg-zinc-900 border-white/5 text-white/80">
-                                <SelectItem value="low">Low</SelectItem>
-                                <SelectItem value="normal">Normal</SelectItem>
-                                <SelectItem value="high">High</SelectItem>
-                              </SelectContent>
-                            </Select>
+                            <FormControl>
+                              <div className="flex space-x-1 bg-zinc-950 p-0.5 rounded-md border border-white/5">
+                                <button
+                                  type="button"
+                                  onClick={() => field.onChange("low")}
+                                  className={`flex-1 px-3 py-1.5 text-xs rounded-sm transition-colors ${
+                                    field.value === "low" 
+                                      ? "bg-zinc-900 text-white/80" 
+                                      : "bg-transparent text-white/40 hover:text-white/60"
+                                  }`}
+                                >
+                                  Low
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => field.onChange("normal")}
+                                  className={`flex-1 px-3 py-1.5 text-xs rounded-sm transition-colors ${
+                                    field.value === "normal" 
+                                      ? "bg-zinc-900 text-white/80" 
+                                      : "bg-transparent text-white/40 hover:text-white/60"
+                                  }`}
+                                >
+                                  Normal
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => field.onChange("high")}
+                                  className={`flex-1 px-3 py-1.5 text-xs rounded-sm transition-colors ${
+                                    field.value === "high" 
+                                      ? "bg-zinc-900 text-white/80" 
+                                      : "bg-transparent text-white/40 hover:text-white/60"
+                                  }`}
+                                >
+                                  High
+                                </button>
+                              </div>
+                            </FormControl>
                             <FormMessage className="text-red-400" />
                           </FormItem>
                         )}
