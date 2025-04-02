@@ -60,43 +60,58 @@ export default function Landing() {
         </div>
       </header>
 
-      {/* Hero section - Scale AI / DeepSeek style */}
-      <section className="relative overflow-hidden border-b border-white/5 pt-20">
-        {/* Gradient backgrounds - multiple layers for depth */}
-        <div className="absolute inset-0 bg-gradient-to-b from-black via-zinc-950 to-black"></div>
-        
-        {/* Animated gradient orbs - similar to OpenAI */}
+      {/* Hero section - ChatGPT/Scale AI inspired */}
+      <section className="relative overflow-hidden border-b border-white/5 pt-20 bg-black">
+        {/* Futuristic vector elements - Scale AI inspired */}
         <div className="absolute inset-0 overflow-hidden">
-          <div className="absolute -left-40 top-40 w-[600px] h-[600px] bg-white/5 rounded-full blur-3xl opacity-30 animate-pulse"></div>
-          <div className="absolute right-0 top-1/4 w-[500px] h-[500px] bg-white/5 rounded-full blur-3xl opacity-20 animate-pulse" style={{animationDelay: '1s', animationDuration: '7s'}}></div>
-          <div className="absolute left-1/4 bottom-0 w-[700px] h-[700px] bg-white/5 rounded-full blur-3xl opacity-20 animate-pulse" style={{animationDelay: '2s', animationDuration: '8s'}}></div>
+          {/* Horizontal lines */}
+          <div className="absolute w-full h-px bg-gradient-to-r from-transparent via-white/20 to-transparent top-48"></div>
+          <div className="absolute w-full h-px bg-gradient-to-r from-transparent via-white/10 to-transparent top-96"></div>
+          
+          {/* Vertical lines */}
+          <div className="absolute h-64 w-px bg-gradient-to-b from-transparent via-white/20 to-transparent left-1/3 top-20"></div>
+          <div className="absolute h-64 w-px bg-gradient-to-b from-transparent via-white/10 to-transparent right-1/4 top-60"></div>
+          
+          {/* Geometric shapes */}
+          <div className="absolute w-60 h-60 border border-white/5 rounded-full left-20 top-40 opacity-30"></div>
+          <div className="absolute w-80 h-80 border border-white/5 rounded-full right-20 bottom-20 opacity-20"></div>
+          <div className="absolute w-40 h-40 border border-white/10 rounded-full left-1/3 bottom-10 opacity-30"></div>
+          
+          {/* Dots grid - like Scale AI */}
+          <div className="absolute inset-0 opacity-5">
+            <div className="absolute inset-0" style={{
+              backgroundImage: 'radial-gradient(circle, white 1px, transparent 1px)',
+              backgroundSize: '24px 24px'
+            }}></div>
+          </div>
         </div>
         
-        {/* Grid pattern overlay - subtle DeepSeek style */}
-        <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZyBmaWxsPSJub25lIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiPjxwYXRoIGZpbGw9IiMxMTExMTEiIGQ9Ik0wIDBoNjB2NjBIMHoiLz48cGF0aCBkPSJNNjAgNjBIMFYwaDYwdjYweiIgc3Ryb2tlPSIjMjIyMjIyIiBzdHJva2Utb3BhY2l0eT0iMC4xIi8+PC9nPjwvc3ZnPg==')] opacity-10"></div>
+        {/* Subtle glow effects */}
+        <div className="absolute top-20 left-1/4 w-[300px] h-[300px] bg-white/5 rounded-full blur-3xl opacity-20"></div>
+        <div className="absolute bottom-10 right-1/4 w-[400px] h-[400px] bg-white/5 rounded-full blur-3xl opacity-30"></div>
         
-        <div className="max-w-6xl mx-auto pt-32 pb-20 px-6 relative">
+        <div className="max-w-6xl mx-auto pt-32 pb-20 px-6 relative z-10">
           <div className="text-center mb-8">
-            <div className="inline-flex items-center px-3 py-1.5 mb-8 border border-white/10 rounded-full text-xs bg-white/5 text-white/80 backdrop-blur-sm">
-              <span className="font-light tracking-tight">INTRODUCING GLIOTH</span>
+            <div className="inline-flex items-center px-3 py-1 mb-8 border border-white/10 rounded-full text-xs bg-white/5 text-white/70 backdrop-blur-sm">
+              <span className="font-light tracking-tight">INTELLIGENT INTERFACE</span>
             </div>
           </div>
           
-          <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold tracking-tight text-center leading-[1.1] mb-8 bg-clip-text text-transparent bg-gradient-to-b from-white via-white to-white/80">
-            The <span className="text-white">intelligent interface</span><br className="hidden md:block" /> for your entire clinic
+          <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold tracking-tight text-center leading-[1.1] mb-8 text-white">
+            <span className="font-light">Glioth</span> — AI for clinical operations
           </h1>
           
           <p className="text-lg md:text-xl text-center text-white/70 max-w-3xl mx-auto mb-12 leading-relaxed font-light">
-            Glioth learns from your clinic's data to create a personalized 
-            AI agent that streamlines operations and enhances patient care.
+            Not a tool powered by AI, but an AI interface itself. Glioth learns from your 
+            clinic to streamline workflows, communications, and patient care.
           </p>
           
           <div className="flex flex-col sm:flex-row gap-4 justify-center mb-20">
             <Link href="/assistant">
               <Button 
-                className="group w-full sm:w-auto py-6 px-8 bg-white text-black hover:bg-white/90 border-0 rounded-md shadow-lg shadow-white/5"
+                className="group w-full sm:w-auto py-6 px-8 bg-white text-black hover:bg-white/90 border-0 rounded-md"
               >
-                <span className="font-medium">Try Glioth now</span>
+                <span className="font-medium">Try Glioth</span>
                 <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
               </Button>
             </Link>
@@ -104,7 +119,7 @@ export default function Landing() {
               href="#features" 
               className="flex items-center justify-center w-full sm:w-auto py-6 px-8 bg-white/5 hover:bg-white/10 rounded-md text-white border border-white/10 transition-colors backdrop-blur-sm"
             >
-              <span>See it in action</span>
+              <span className="font-light">See it in action</span>
             </a>
           </div>
         </div>
