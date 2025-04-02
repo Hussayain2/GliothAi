@@ -21,22 +21,20 @@ export default function Forms() {
 
   return (
     <div className="h-full flex flex-col">
-      <div className="h-full flex flex-col bg-background text-foreground">
-        <div className="p-4 border-b border-border/30 flex justify-between items-center">
-          <h2 className="text-lg font-medium text-foreground">Forms & Invoices</h2>
+      <div className="h-full flex flex-col bg-black text-white">
+        <div className="p-4 border-b border-white/5 flex justify-between items-center">
+          <h2 className="text-lg font-light text-white">Forms & Invoices</h2>
           <div className="flex space-x-2">
-            <Button 
-              variant="outline" 
-              size="sm" 
-              className="flex items-center gap-1.5"
+            <button 
+              className="flex items-center gap-1.5 py-1.5 px-3 bg-zinc-900 border border-white/5 hover:bg-zinc-800 text-white/60 hover:text-white/80 transition-colors duration-200 rounded-md text-xs"
             >
-              <Filter className="h-4 w-4 opacity-70" />
+              <Filter className="h-3.5 w-3.5" />
               Filter
-            </Button>
-            <Button variant="secondary" className="flex items-center gap-1.5">
-              <Plus className="h-4 w-4" />
+            </button>
+            <button className="flex items-center gap-1.5 py-1.5 px-3 bg-zinc-900 border border-white/5 hover:bg-zinc-800 transition-colors duration-200 rounded-md text-white/60 hover:text-white/80 text-xs">
+              <Plus className="h-3.5 w-3.5" />
               Create New
-            </Button>
+            </button>
           </div>
         </div>
         
@@ -60,20 +58,20 @@ export default function Forms() {
           ) : (
             <div className="flex items-center justify-center h-full">
               <div className="text-center p-6">
-                <div className="bg-muted/40 p-4 rounded-full inline-flex items-center justify-center mb-4">
-                  <FileText className="h-8 w-8 text-muted-foreground" />
+                <div className="bg-zinc-900 border border-white/5 p-4 rounded-full inline-flex items-center justify-center mb-4">
+                  <FileText className="h-6 w-6 text-white/40" />
                 </div>
-                <h3 className="text-lg font-medium text-foreground">No documents found</h3>
-                <p className="mt-1 text-sm text-muted-foreground">
+                <h3 className="text-lg font-light text-white mb-1">No documents found</h3>
+                <p className="text-sm text-white/60 font-light mb-4">
                   {activeType === 'all' 
                     ? 'Create new documents by clicking the "Create New" button.'
                     : `No ${activeType}s found. Create a new one or switch categories.`
                   }
                 </p>
-                <Button variant="secondary" className="mt-4">
-                  <Plus className="h-4 w-4 mr-2" />
+                <button className="inline-flex items-center gap-1.5 py-1.5 px-3 bg-zinc-900 border border-white/5 hover:bg-zinc-800 transition-colors duration-200 rounded-md text-white/60 hover:text-white/80 text-xs">
+                  <Plus className="h-3.5 w-3.5 mr-1" />
                   Create Document
-                </Button>
+                </button>
               </div>
             </div>
           )}

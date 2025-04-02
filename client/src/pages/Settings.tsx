@@ -18,19 +18,19 @@ export default function Settings() {
   
   return (
     <div className="h-full flex flex-col">
-      <div className="h-full flex flex-col bg-background text-foreground">
-        <div className="p-4 border-b border-border/30 flex justify-between items-center">
-          <h2 className="text-lg font-medium text-foreground">Settings</h2>
+      <div className="h-full flex flex-col bg-black text-white">
+        <div className="p-4 border-b border-white/5 flex justify-between items-center">
+          <h2 className="text-lg font-light text-white">Settings</h2>
         </div>
         
         {/* Modern tabbed navigation - similar to FormTabs */}
-        <div className="border-b border-border/30">
+        <div className="border-b border-white/5">
           <nav className="flex px-4" aria-label="Tabs">
             <button 
               className={`whitespace-nowrap py-3 px-3 text-sm transition-colors duration-150 ${
                 activeTab === 'account' 
-                  ? 'text-primary border-b border-primary' 
-                  : 'text-muted-foreground hover:text-foreground'
+                  ? 'text-white border-b border-white' 
+                  : 'text-white/60 hover:text-white/80'
               }`}
               onClick={() => setActiveTab('account')}
             >
@@ -40,8 +40,8 @@ export default function Settings() {
             <button 
               className={`whitespace-nowrap py-3 px-3 text-sm transition-colors duration-150 ${
                 activeTab === 'conversations' 
-                  ? 'text-primary border-b border-primary' 
-                  : 'text-muted-foreground hover:text-foreground'
+                  ? 'text-white border-b border-white' 
+                  : 'text-white/60 hover:text-white/80'
               }`}
               onClick={() => setActiveTab('conversations')}
             >
@@ -51,8 +51,8 @@ export default function Settings() {
             <button 
               className={`whitespace-nowrap py-3 px-3 text-sm transition-colors duration-150 ${
                 activeTab === 'forms' 
-                  ? 'text-primary border-b border-primary' 
-                  : 'text-muted-foreground hover:text-foreground'
+                  ? 'text-white border-b border-white' 
+                  : 'text-white/60 hover:text-white/80'
               }`}
               onClick={() => setActiveTab('forms')}
             >
@@ -62,8 +62,8 @@ export default function Settings() {
             <button 
               className={`whitespace-nowrap py-3 px-3 text-sm transition-colors duration-150 ${
                 activeTab === 'tasks' 
-                  ? 'text-primary border-b border-primary' 
-                  : 'text-muted-foreground hover:text-foreground'
+                  ? 'text-white border-b border-white' 
+                  : 'text-white/60 hover:text-white/80'
               }`}
               onClick={() => setActiveTab('tasks')}
             >
@@ -76,59 +76,63 @@ export default function Settings() {
           {/* Account Settings */}
           {activeTab === 'account' && (
             <div className="max-w-2xl mx-auto space-y-8">
-              <div className="space-y-4 border-b border-border/40 pb-8">
-                <h3 className="text-base font-medium text-foreground">Profile</h3>
-                <p className="text-sm text-muted-foreground">
+              <div className="space-y-4 border-b border-white/5 pb-8">
+                <h3 className="text-base font-light text-white">Profile</h3>
+                <p className="text-sm text-white/60 font-light">
                   Manage your account settings
                 </p>
                 
                 <div className="space-y-6 pt-2">
                   <div className="space-y-2">
-                    <label className="text-sm font-medium text-foreground" htmlFor="email">
+                    <label className="text-sm font-light text-white/80" htmlFor="email">
                       Email
                     </label>
-                    <Input
+                    <input
                       id="email"
                       placeholder="email@example.com"
                       defaultValue="johnsmith@example.com"
-                      className="max-w-md"
+                      className="w-full max-w-md px-3 py-2 bg-zinc-900 border border-white/5 rounded-md text-white/80 placeholder-white/40 focus:outline-none focus:border-white/10 transition-all duration-200 text-sm"
                     />
                   </div>
                   <div className="space-y-2">
-                    <label className="text-sm font-medium text-foreground" htmlFor="password">
+                    <label className="text-sm font-light text-white/80" htmlFor="password">
                       Password
                     </label>
-                    <Input
+                    <input
                       id="password"
                       type="password"
                       placeholder="••••••••"
                       defaultValue="password"
-                      className="max-w-md"
+                      className="w-full max-w-md px-3 py-2 bg-zinc-900 border border-white/5 rounded-md text-white/80 placeholder-white/40 focus:outline-none focus:border-white/10 transition-all duration-200 text-sm"
                     />
                   </div>
                   
                   <div className="pt-2 flex gap-2">
-                    <Button variant="secondary">Save Changes</Button>
-                    <Button variant="outline">Cancel</Button>
+                    <button className="py-1.5 px-3 bg-zinc-800 text-white/80 hover:bg-zinc-700 hover:text-white transition-colors duration-200 rounded-md text-xs border border-white/10">
+                      Save Changes
+                    </button>
+                    <button className="py-1.5 px-3 bg-transparent text-white/70 hover:text-white transition-colors duration-200 rounded-md text-xs border border-white/10">
+                      Cancel
+                    </button>
                   </div>
                 </div>
               </div>
               
               <div className="space-y-4">
-                <h3 className="text-base font-medium text-foreground">Session</h3>
-                <p className="text-sm text-muted-foreground">
+                <h3 className="text-base font-light text-white">Session</h3>
+                <p className="text-sm text-white/60 font-light">
                   Manage your active session
                 </p>
                 
                 <div className="flex items-center justify-between py-4 max-w-md">
                   <div className="flex items-center gap-2">
-                    <User className="h-4 w-4 opacity-70" />
-                    <span className="text-sm text-muted-foreground">Last login: April 2, 2025</span>
+                    <User className="h-4 w-4 text-white/40" />
+                    <span className="text-sm text-white/70">Last login: April 2, 2025</span>
                   </div>
-                  <Button variant="secondary" size="sm" className="flex items-center gap-1.5">
-                    <LogOut className="h-4 w-4" />
+                  <button className="flex items-center gap-1.5 py-1.5 px-3 bg-zinc-800 text-white/80 hover:bg-zinc-700 hover:text-white transition-colors duration-200 rounded-md text-xs border border-white/10">
+                    <LogOut className="h-3.5 w-3.5" />
                     Logout
-                  </Button>
+                  </button>
                 </div>
               </div>
             </div>
@@ -138,40 +142,40 @@ export default function Settings() {
           {activeTab === 'conversations' && (
             <div className="max-w-2xl mx-auto space-y-6">
               <div className="space-y-4">
-                <h3 className="text-base font-medium text-foreground">Email Integration</h3>
-                <p className="text-sm text-muted-foreground mb-4">
+                <h3 className="text-base font-light text-white">Email Integration</h3>
+                <p className="text-sm text-white/60 font-light mb-4">
                   Sync your email accounts to manage all communications
                 </p>
                 
                 <div className="space-y-4 max-w-md">
-                  <div className="flex items-center justify-between py-3 border-b border-border/30">
+                  <div className="flex items-center justify-between py-3 border-b border-white/5">
                     <div className="flex items-center gap-2">
-                      <Mail className="h-4 w-4 opacity-70" />
-                      <span className="text-sm">Email Inboxes</span>
+                      <Mail className="h-4 w-4 text-white/40" />
+                      <span className="text-sm text-white/80">Email Inboxes</span>
                     </div>
-                    <Button variant="secondary" size="sm">
+                    <button className="flex items-center gap-1.5 py-1.5 px-3 bg-zinc-900 border border-white/5 hover:bg-zinc-800 transition-colors duration-200 rounded-md text-white/60 hover:text-white/80 text-xs">
                       Connect
-                    </Button>
+                    </button>
                   </div>
                   
-                  <div className="flex items-center justify-between py-3 border-b border-border/30">
+                  <div className="flex items-center justify-between py-3 border-b border-white/5">
                     <div className="flex items-center gap-2">
-                      <MessageSquare className="h-4 w-4 opacity-70" />
-                      <span className="text-sm">WhatsApp</span>
+                      <MessageSquare className="h-4 w-4 text-white/40" />
+                      <span className="text-sm text-white/80">WhatsApp</span>
                     </div>
-                    <Button variant="secondary" size="sm">
+                    <button className="flex items-center gap-1.5 py-1.5 px-3 bg-zinc-800 text-white/80 hover:bg-zinc-700 hover:text-white transition-colors duration-200 rounded-md text-xs border border-white/10">
                       Connect
-                    </Button>
+                    </button>
                   </div>
                   
                   <div className="flex items-center justify-between py-3">
                     <div className="flex items-center gap-2">
-                      <MessageSquare className="h-4 w-4 opacity-70" />
-                      <span className="text-sm">Messenger</span>
+                      <MessageSquare className="h-4 w-4 text-white/40" />
+                      <span className="text-sm text-white/80">Messenger</span>
                     </div>
-                    <Button variant="secondary" size="sm">
+                    <button className="flex items-center gap-1.5 py-1.5 px-3 bg-zinc-800 text-white/80 hover:bg-zinc-700 hover:text-white transition-colors duration-200 rounded-md text-xs border border-white/10">
                       Connect
-                    </Button>
+                    </button>
                   </div>
                 </div>
               </div>

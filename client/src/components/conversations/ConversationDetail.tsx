@@ -84,45 +84,45 @@ export default function ConversationDetail({
   return (
     <>
       {/* Conversation header */}
-      <div className="p-4 border-b border-gray-200 flex items-center justify-between">
+      <div className="p-4 border-b border-white/5 flex items-center justify-between">
         <div className="flex items-center">
-          <div className={`w-10 h-10 rounded-full bg-${conversation.contactBgColor} text-${conversation.contactBgColor.split('-')[0]}-600 flex items-center justify-center font-medium text-lg`}>
+          <div className="w-10 h-10 rounded-full bg-zinc-900 border border-white/5 flex items-center justify-center font-light text-white/80 text-lg">
             {conversation.contactInitials}
           </div>
           <div className="ml-3">
-            <div className="font-medium text-gray-900">{conversation.contactName}</div>
-            <div className="text-xs text-gray-500 flex items-center">
-              <span className="inline-block w-2 h-2 rounded-full bg-green-400 mr-1.5"></span>
+            <div className="font-light text-white">{conversation.contactName}</div>
+            <div className="text-xs text-white/40 flex items-center font-light">
+              <span className="inline-block w-1.5 h-1.5 rounded-full bg-green-400/80 mr-1.5"></span>
               Online • via {conversation.channelType.charAt(0).toUpperCase() + conversation.channelType.slice(1)}
             </div>
           </div>
         </div>
         
         <div className="flex space-x-2">
-          <Button variant="ghost" size="icon" className="text-gray-500 hover:text-gray-700">
-            <Phone className="h-5 w-5" />
-          </Button>
-          <Button variant="ghost" size="icon" className="text-gray-500 hover:text-gray-700">
-            <Video className="h-5 w-5" />
-          </Button>
-          <Button variant="ghost" size="icon" className="text-gray-500 hover:text-gray-700">
-            <MoreVertical className="h-5 w-5" />
-          </Button>
+          <button className="p-1.5 rounded-md text-white/40 hover:text-white/70 hover:bg-zinc-900 transition-colors">
+            <Phone className="h-4 w-4" />
+          </button>
+          <button className="p-1.5 rounded-md text-white/40 hover:text-white/70 hover:bg-zinc-900 transition-colors">
+            <Video className="h-4 w-4" />
+          </button>
+          <button className="p-1.5 rounded-md text-white/40 hover:text-white/70 hover:bg-zinc-900 transition-colors">
+            <MoreVertical className="h-4 w-4" />
+          </button>
         </div>
       </div>
       
       {/* Messages */}
-      <div className="flex-1 p-4 overflow-y-auto bg-gray-50">
-        <div className="mb-4 text-xs text-center text-gray-500">Today</div>
+      <div className="flex-1 p-4 overflow-y-auto bg-black">
+        <div className="mb-4 text-xs text-center text-white/40 font-light">Today</div>
         
         {isLoading ? (
           <div className="space-y-4">
             {[1, 2, 3].map(i => (
               <div key={i} className="flex items-start">
-                <Skeleton className="h-8 w-8 rounded-full mr-2" />
+                <Skeleton className="h-8 w-8 rounded-full mr-2 bg-zinc-800" />
                 <div className="space-y-2">
-                  <Skeleton className="h-20 w-64 rounded-lg" />
-                  <Skeleton className="h-3 w-16" />
+                  <Skeleton className="h-20 w-64 rounded-lg bg-zinc-800" />
+                  <Skeleton className="h-3 w-16 bg-zinc-800" />
                 </div>
               </div>
             ))}
@@ -132,24 +132,24 @@ export default function ConversationDetail({
             {messages.map((message) => (
               <div key={message.id} className={`flex items-start ${message.sender === 'user' ? 'justify-end' : ''}`}>
                 {message.sender !== 'user' && (
-                  <div className={`w-8 h-8 rounded-full bg-${conversation.contactBgColor} text-${conversation.contactBgColor.split('-')[0]}-600 flex items-center justify-center font-medium text-sm mr-2`}>
+                  <div className="w-8 h-8 rounded-full bg-zinc-900 border border-white/5 flex items-center justify-center font-light text-white/80 text-sm mr-2">
                     {conversation.contactInitials}
                   </div>
                 )}
                 
-                <div className={`p-3 rounded-lg shadow-sm max-w-[80%] ${
+                <div className={`p-3 rounded-lg max-w-[80%] ${
                   message.sender === 'user' 
-                    ? 'bg-primary-600 text-white' 
-                    : 'bg-white text-gray-800'
+                    ? 'bg-zinc-900 border border-white/5 text-white/90' 
+                    : 'bg-zinc-800 border border-white/5 text-white/90'
                 }`}>
-                  <p className="text-sm whitespace-pre-wrap">{message.content}</p>
-                  <div className={`mt-1 text-xs ${message.sender === 'user' ? 'text-primary-100' : 'text-gray-500'}`}>
+                  <p className="text-sm whitespace-pre-wrap font-light">{message.content}</p>
+                  <div className="mt-1 text-xs text-white/40 font-light">
                     {formatMessageTime(message.timestamp)}
                   </div>
                 </div>
                 
                 {message.sender === 'user' && (
-                  <div className={`w-8 h-8 rounded-full bg-${currentUser?.avatarBg} text-primary-600 flex items-center justify-center font-medium text-sm ml-2`}>
+                  <div className="w-8 h-8 rounded-full bg-zinc-900 border border-white/5 flex items-center justify-center font-light text-white/80 text-sm ml-2">
                     {currentUser?.avatarInitials}
                   </div>
                 )}
@@ -157,16 +157,14 @@ export default function ConversationDetail({
             ))}
             
             {messages.length > 0 && messages[messages.length - 1].sender === 'contact' && (
-              <div className="bg-gray-100 text-gray-600 rounded-lg p-2 text-xs text-center max-w-md mx-auto">
-                <Button 
-                  variant="ghost" 
-                  size="sm" 
+              <div className="bg-zinc-900 border border-white/5 rounded-lg p-2 text-xs text-center max-w-md mx-auto">
+                <button 
                   onClick={onGetSuggestion}
                   disabled={isSuggesting}
-                  className="text-xs"
+                  className="text-xs text-white/60 hover:text-white/80 px-2 py-1 transition-colors"
                 >
                   {isSuggesting ? "Generating..." : "Let Glioth suggest a response"}
-                </Button>
+                </button>
               </div>
             )}
           </div>
@@ -176,13 +174,13 @@ export default function ConversationDetail({
       </div>
       
       {/* Message input */}
-      <div className="p-4 border-t border-gray-200 bg-white">
+      <div className="p-4 border-t border-white/5 bg-zinc-950">
         <form onSubmit={handleSendMessage}>
           <div className="flex items-end">
             <div className="flex-1 relative">
               <textarea 
                 ref={textareaRef}
-                className="block w-full border border-gray-300 rounded-lg resize-none focus:ring-primary-500 focus:border-primary-500 sm:text-sm min-h-[2.5rem] max-h-[10rem] py-2 px-3"
+                className="block w-full bg-zinc-900 border border-white/5 rounded-md resize-none focus:border-white/10 text-white/80 text-sm min-h-[2.5rem] max-h-[10rem] py-2 px-3 placeholder:text-white/40 focus:outline-none"
                 placeholder="Type your message..."
                 value={messageInput}
                 onChange={(e) => setMessageInput(e.target.value)}
@@ -190,29 +188,28 @@ export default function ConversationDetail({
                 rows={1}
               />
               <div className="absolute right-2 bottom-2 flex space-x-1">
-                <Button variant="ghost" size="icon" className="h-6 w-6 text-gray-400 hover:text-gray-500">
+                <button type="button" className="p-1 text-white/40 hover:text-white/70 transition-colors rounded">
                   <Paperclip className="h-4 w-4" />
-                </Button>
-                <Button variant="ghost" size="icon" className="h-6 w-6 text-gray-400 hover:text-gray-500">
+                </button>
+                <button type="button" className="p-1 text-white/40 hover:text-white/70 transition-colors rounded">
                   <Smile className="h-4 w-4" />
-                </Button>
+                </button>
               </div>
             </div>
-            <Button 
+            <button 
               type="submit" 
-              className="ml-3" 
-              size="sm"
+              className="ml-3 p-1.5 rounded-md bg-zinc-900 border border-white/5 text-white/70 hover:text-white hover:bg-zinc-800 transition-colors disabled:opacity-50 disabled:hover:bg-zinc-900 disabled:hover:text-white/70" 
               disabled={isSending || messageInput.trim() === ""}
             >
-              <Send className="h-5 w-5" />
-            </Button>
+              <Send className="h-4 w-4" />
+            </button>
           </div>
         </form>
-        <div className="mt-2 flex items-center text-xs text-gray-500">
-          <span className={`channel-badge ${conversation.channelType}`}>
+        <div className="mt-2 flex items-center text-xs text-white/40 font-light">
+          <span className="px-1.5 py-0.5 rounded bg-zinc-900 border border-white/5 text-white/60 mr-2">
             {conversation.channelType.charAt(0).toUpperCase() + conversation.channelType.slice(1)}
           </span>
-          <span className="ml-2">Replying via {conversation.channelType.charAt(0).toUpperCase() + conversation.channelType.slice(1)} • Glioth AI can suggest responses</span>
+          <span>Replying via {conversation.channelType.charAt(0).toUpperCase() + conversation.channelType.slice(1)} • Glioth AI can suggest responses</span>
         </div>
       </div>
     </>

@@ -7,13 +7,13 @@ interface FormTabsProps {
 
 export default function FormTabs({ activeTab, onTabChange }: FormTabsProps) {
   return (
-    <div className="border-b border-border/30">
+    <div className="border-b border-white/5">
       <nav className="flex px-4" aria-label="Tabs">
         <button 
           className={`whitespace-nowrap py-3 px-3 text-sm transition-colors duration-150 ${
             activeTab === 'all' 
-              ? 'text-primary border-b border-primary' 
-              : 'text-muted-foreground hover:text-foreground'
+              ? 'text-white border-b border-white/60' 
+              : 'text-white/50 hover:text-white/80'
           }`}
           onClick={() => onTabChange('all')}
         >
@@ -23,8 +23,8 @@ export default function FormTabs({ activeTab, onTabChange }: FormTabsProps) {
         <button 
           className={`whitespace-nowrap py-3 px-3 text-sm transition-colors duration-150 ${
             activeTab === 'invoice' 
-              ? 'text-primary border-b border-primary' 
-              : 'text-muted-foreground hover:text-foreground'
+              ? 'text-white border-b border-white/60' 
+              : 'text-white/50 hover:text-white/80'
           }`}
           onClick={() => onTabChange('invoice')}
         >
@@ -34,8 +34,8 @@ export default function FormTabs({ activeTab, onTabChange }: FormTabsProps) {
         <button 
           className={`whitespace-nowrap py-3 px-3 text-sm transition-colors duration-150 ${
             activeTab === 'form' 
-              ? 'text-primary border-b border-primary' 
-              : 'text-muted-foreground hover:text-foreground'
+              ? 'text-white border-b border-white/60' 
+              : 'text-white/50 hover:text-white/80'
           }`}
           onClick={() => onTabChange('form')}
         >
@@ -45,8 +45,8 @@ export default function FormTabs({ activeTab, onTabChange }: FormTabsProps) {
         <button 
           className={`whitespace-nowrap py-3 px-3 text-sm transition-colors duration-150 ${
             activeTab === 'template' 
-              ? 'text-primary border-b border-primary' 
-              : 'text-muted-foreground hover:text-foreground'
+              ? 'text-white border-b border-white/60' 
+              : 'text-white/50 hover:text-white/80'
           }`}
           onClick={() => onTabChange('template')}
         >

@@ -44,7 +44,7 @@ export default function Tasks() {
               <Filter className="h-3.5 w-3.5" />
               Filter
             </button>
-            <button className="flex items-center gap-1.5 py-1.5 px-3 bg-white text-black hover:bg-white/90 transition-colors duration-200 rounded-md text-xs">
+            <button className="flex items-center gap-1.5 py-1.5 px-3 bg-zinc-900 border border-white/5 hover:bg-zinc-800 transition-colors duration-200 rounded-md text-white/60 hover:text-white/80 text-xs">
               <Plus className="h-3.5 w-3.5" />
               Add Task
             </button>
@@ -71,7 +71,7 @@ export default function Tasks() {
           
           <div className="flex space-x-2">
             <button 
-              className="px-3 py-1.5 text-xs rounded-md bg-white text-black hover:bg-white/90 transition-colors"
+              className="px-3 py-1.5 text-xs rounded-md bg-zinc-900 border border-white/5 hover:bg-zinc-800 transition-colors duration-200 text-white/60 hover:text-white/80"
               onClick={goToToday}
             >
               Today
