@@ -175,13 +175,6 @@ export default function Landing() {
         
         {/* Extremely minimal main content container - Scale AI style */}
         <div className="max-w-3xl mx-auto px-5 relative z-10">
-          {/* Scale AI ultra-minimal logo centered */}
-          <div className="flex justify-center mb-12">
-            <div className="h-9 w-9 rounded-full bg-white/[0.03] border border-white/10 flex items-center justify-center">
-              <span className="text-white/90 font-normal text-base tracking-wide">G</span>
-            </div>
-          </div>
-
           {/* Ultra-minimalist heading - Scale AI style */}
           <h1 className="text-4xl sm:text-5xl font-light tracking-tight text-center leading-[1.1] mb-8 text-white">
             Glioth
