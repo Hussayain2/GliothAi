@@ -1163,291 +1163,44 @@ export default function Landing() {
             </p>
           </div>
           
-          {/* Benefit selector - Scale AI style */}
-          <div className="mb-12">
-            <div className="flex flex-wrap justify-center gap-3">
-              {[
-                { id: 'workflow', label: 'Intelligent Workflow', icon: <BrainCircuit className="h-4 w-4 mr-2" /> },
-                { id: 'communication', label: 'Patient Communication', icon: <MessageSquare className="h-4 w-4 mr-2" /> },
-                { id: 'forms', label: 'Document Automation', icon: <FileCheck className="h-4 w-4 mr-2" /> },
-                { id: 'scheduling', label: 'Smart Scheduling', icon: <Calendar className="h-4 w-4 mr-2" /> },
-                { id: 'compliance', label: 'HIPAA Compliance', icon: <Shield className="h-4 w-4 mr-2" /> }
-              ].map((benefit) => (
-                <button
-                  key={benefit.id}
-                  onClick={() => setActiveBenefit(benefit.id)}
-                  className={`flex items-center px-4 py-2 rounded-full text-sm ${
-                    activeBenefit === benefit.id 
-                    ? 'bg-white text-black' 
-                    : 'bg-zinc-900 text-white/60 border border-white/10 hover:bg-zinc-800'
-                  } transition-colors`}
-                >
-                  {benefit.icon}
-                  {benefit.label}
-                </button>
-              ))}
-            </div>
+          {/* CTA buttons */}
+          <div className="flex flex-col sm:flex-row justify-center items-center gap-4 mt-6 mb-10">
+            <a 
+              href="#" 
+              className="px-8 py-4 bg-white text-black hover:bg-white/90 transition-colors duration-200 rounded-md text-sm font-medium flex items-center gap-2"
+            >
+              <ArrowRight size={16} />
+              <span>Get started</span>
+            </a>
+            
+            <a 
+              href="#" 
+              className="px-8 py-4 bg-transparent text-white border border-white/10 hover:bg-white/5 transition-colors duration-200 rounded-md text-sm font-medium"
+            >
+              Request a demo
+            </a>
           </div>
           
-          <div className="grid grid-cols-1 gap-12 items-start">
-            {/* Benefit demonstration - Scale AI style */}
-            <div className="bg-zinc-950 p-6 md:p-8 rounded-lg border border-white/5 h-[400px] relative overflow-hidden w-full">
-              {/* Animated subtle gradient outlines */}
-              <div className="absolute inset-0 bg-gradient-to-br from-white/3 via-transparent to-white/3 opacity-10 pulse-animation" style={{animationDuration: '15s'}}></div>
-              
-              {activeBenefit === 'workflow' && (
-                <div className="h-full flex flex-col">
-                  <h3 className="text-xl font-light text-white mb-4">Intelligent Workflow</h3>
-                  <div className="flex-1 flex flex-col space-y-4 overflow-hidden">
-                    <div className="bg-zinc-900/50 p-4 rounded-md border border-white/5">
-                      <div className="flex items-center mb-2">
-                        <Clock className="h-4 w-4 text-white/40 mr-2" />
-                        <span className="text-sm text-white/80">Automated Task Prioritization</span>
-                      </div>
-                      <p className="text-sm text-white/60 font-light">
-                        Glioth automatically prioritizes tasks based on urgency, staff availability, and clinical importance.
-                      </p>
-                    </div>
-                    
-                    <div className="bg-zinc-900/50 p-4 rounded-md border border-white/5">
-                      <div className="flex items-center mb-2">
-                        <Users className="h-4 w-4 text-white/40 mr-2" />
-                        <span className="text-sm text-white/80">Smart Assignment</span>
-                      </div>
-                      <p className="text-sm text-white/60 font-light">
-                        Tasks are intelligently assigned to the right staff member based on expertise and workload balance.
-                      </p>
-                    </div>
-                    
-                    <div className="bg-zinc-900/50 p-4 rounded-md border border-white/5">
-                      <div className="flex items-center mb-2">
-                        <BarChart className="h-4 w-4 text-white/40 mr-2" />
-                        <span className="text-sm text-white/80">Efficiency Analytics</span>
-                      </div>
-                      <p className="text-sm text-white/60 font-light">
-                        Gain insights into operational performance with real-time analytics and suggestions for improvement.
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              )}
-              
-              {activeBenefit === 'communication' && (
-                <div className="h-full flex flex-col">
-                  <h3 className="text-xl font-light text-white mb-4">Patient Communication</h3>
-                  <div className="flex-1 space-y-4 overflow-hidden">
-                    <div className="bg-zinc-900/80 p-3 rounded-md border border-white/5">
-                      <div className="flex items-start">
-                        <div className="w-7 h-7 rounded-full bg-white/5 flex items-center justify-center text-xs text-white/90 border border-white/10 mr-3 mt-1">G</div>
-                        <div className="flex-1">
-                          <p className="text-sm text-white/80 font-light">
-                            Hello Rebecca, I noticed your upcoming appointment with Dr. Miller. Would you like to complete your pre-visit forms now?
-                          </p>
-                        </div>
-                      </div>
-                    </div>
-                    
-                    <div className="flex justify-end mb-4">
-                      <div className="bg-white/10 px-3 py-2 rounded-md rounded-tr-none">
-                        <p className="text-sm text-white/80 font-light">Yes, that would be helpful, thank you!</p>
-                      </div>
-                    </div>
-                    
-                    <div className="bg-zinc-900/80 p-3 rounded-md border border-white/5">
-                      <div className="flex items-start">
-                        <div className="w-7 h-7 rounded-full bg-white/5 flex items-center justify-center text-xs text-white/90 border border-white/10 mr-3 mt-1">G</div>
-                        <div className="flex-1">
-                          <p className="text-sm text-white/80 font-light">
-                            Great! I've sent the forms to your email and they're also available in your patient portal. Is there anything else I can help with?
-                          </p>
-                        </div>
-                      </div>
-                    </div>
-                    
-                    <div className="flex justify-center mt-8">
-                      <div className="flex items-center gap-2">
-                        <span className="text-xs text-white/60">Smart responses</span>
-                        <span className="text-xs text-white/60">•</span>
-                        <span className="text-xs text-white/60">Context awareness</span>
-                        <span className="text-xs text-white/60">•</span>
-                        <span className="text-xs text-white/60">Multi-channel</span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              )}
-              
-              {activeBenefit === 'forms' && (
-                <div className="h-full flex flex-col">
-                  <h3 className="text-xl font-light text-white mb-4">Document Automation</h3>
-                  <div className="flex-1">
-                    <div className="bg-zinc-900/50 p-4 rounded-md border border-white/5 mb-4">
-                      <div className="flex items-center mb-3">
-                        <File className="h-4 w-4 text-white/40 mr-2" />
-                        <span className="text-sm text-white/80">Intelligent Form Processing</span>
-                      </div>
-                      <div className="space-y-3">
-                        <div className="h-2 w-full bg-zinc-800 rounded-full overflow-hidden">
-                          <div className="h-full bg-white/40 w-[85%]"></div>
-                        </div>
-                        <div className="flex justify-between text-xs text-white/40">
-                          <span>Pre-filled from EMR data</span>
-                          <span>85%</span>
-                        </div>
-                      </div>
-                    </div>
-                    
-                    <div className="grid grid-cols-2 gap-3 mb-4">
-                      <div className="bg-zinc-900/50 p-3 rounded-md border border-white/5">
-                        <FileText className="h-4 w-4 text-white/40 mb-2" />
-                        <span className="text-xs text-white/60 block mb-1">Insurance Forms</span>
-                        <span className="text-sm text-white/80">Auto-completed</span>
-                      </div>
-                      <div className="bg-zinc-900/50 p-3 rounded-md border border-white/5">
-                        <FileCheck className="h-4 w-4 text-white/40 mb-2" />
-                        <span className="text-xs text-white/60 block mb-1">Consent Forms</span>
-                        <span className="text-sm text-white/80">Smart validation</span>
-                      </div>
-                    </div>
-                    
-                    <div className="bg-zinc-900/50 p-4 rounded-md border border-white/5">
-                      <div className="flex items-center justify-between mb-2">
-                        <span className="text-sm text-white/80">Document Intelligence</span>
-                        <span className="text-xs py-1 px-2 bg-white/10 rounded-full text-white/60">AI-powered</span>
-                      </div>
-                      <p className="text-sm text-white/60 font-light">
-                        Automatically extract, categorize, and validate information from uploaded documents with 98% accuracy.
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              )}
-              
-              {activeBenefit === 'scheduling' && (
-                <div className="h-full flex flex-col">
-                  <h3 className="text-xl font-light text-white mb-4">Smart Scheduling</h3>
-                  <div className="flex-1">
-                    <div className="bg-zinc-900/50 p-4 rounded-md border border-white/5 mb-4">
-                      <div className="flex items-center justify-between mb-3">
-                        <div className="flex items-center">
-                          <Calendar className="h-4 w-4 text-white/40 mr-2" />
-                          <span className="text-sm text-white/80">Wednesday, June 12</span>
-                        </div>
-                        <div className="flex">
-                          <ChevronLeft className="h-4 w-4 text-white/40" />
-                          <ChevronRight className="h-4 w-4 text-white/40 ml-2" />
-                        </div>
-                      </div>
-                      
-                      <div className="space-y-2">
-                        <div className="flex items-center p-2 bg-white/5 rounded-md">
-                          <div className="w-8 text-xs text-white/60">9:00</div>
-                          <div className="flex-1 px-2 py-1 bg-white/10 rounded text-xs text-white/80">
-                            Dr. Johnson - Patient Consultation
-                          </div>
-                        </div>
-                        <div className="flex items-center p-2">
-                          <div className="w-8 text-xs text-white/60">10:00</div>
-                          <div className="flex-1 px-2 py-1 bg-white/5 rounded text-xs text-white/60 border border-dashed border-white/10">
-                            Available
-                          </div>
-                        </div>
-                        <div className="flex items-center p-2 bg-white/5 rounded-md">
-                          <div className="w-8 text-xs text-white/60">11:00</div>
-                          <div className="flex-1 px-2 py-1 bg-white/10 rounded text-xs text-white/80">
-                            Dr. Miller - Follow-up
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                    
-                    <div className="bg-zinc-900/50 p-4 rounded-md border border-white/5">
-                      <div className="flex items-center mb-2">
-                        <Sparkles className="h-4 w-4 text-white/40 mr-2" />
-                        <span className="text-sm text-white/80">Intelligent Optimization</span>
-                      </div>
-                      <ul className="space-y-2">
-                        <li className="flex items-start">
-                          <div className="mr-2 mt-1.5 h-1 w-1 rounded-full bg-white/40"></div>
-                          <span className="text-xs text-white/60 font-light">Staff availability prediction</span>
-                        </li>
-                        <li className="flex items-start">
-                          <div className="mr-2 mt-1.5 h-1 w-1 rounded-full bg-white/40"></div>
-                          <span className="text-xs text-white/60 font-light">Procedure duration modeling</span>
-                        </li>
-                        <li className="flex items-start">
-                          <div className="mr-2 mt-1.5 h-1 w-1 rounded-full bg-white/40"></div>
-                          <span className="text-xs text-white/60 font-light">Automatic conflict resolution</span>
-                        </li>
-                      </ul>
-                    </div>
-                  </div>
-                </div>
-              )}
-              
-              {activeBenefit === 'compliance' && (
-                <div className="h-full flex flex-col">
-                  <h3 className="text-xl font-light text-white mb-4">HIPAA Compliance</h3>
-                  <div className="flex-1">
-                    <div className="bg-zinc-900/50 p-4 rounded-md border border-white/5 mb-4">
-                      <div className="flex items-center mb-3">
-                        <Shield className="h-4 w-4 text-white/40 mr-2" />
-                        <span className="text-sm text-white/80">Protected Health Information</span>
-                      </div>
-                      <div className="space-y-2">
-                        <div className="flex items-center">
-                          <div className="w-3 h-3 rounded-full bg-green-500/20 flex items-center justify-center mr-2">
-                            <Check className="h-2 w-2 text-green-400" />
-                          </div>
-                          <span className="text-xs text-white/60">End-to-end encryption</span>
-                        </div>
-                        <div className="flex items-center">
-                          <div className="w-3 h-3 rounded-full bg-green-500/20 flex items-center justify-center mr-2">
-                            <Check className="h-2 w-2 text-green-400" />
-                          </div>
-                          <span className="text-xs text-white/60">Role-based access control</span>
-                        </div>
-                        <div className="flex items-center">
-                          <div className="w-3 h-3 rounded-full bg-green-500/20 flex items-center justify-center mr-2">
-                            <Check className="h-2 w-2 text-green-400" />
-                          </div>
-                          <span className="text-xs text-white/60">Audit logging</span>
-                        </div>
-                      </div>
-                    </div>
-                    
-                    <div className="bg-zinc-900/50 p-4 rounded-md border border-white/5 mb-4">
-                      <div className="flex items-center justify-between mb-3">
-                        <span className="text-sm text-white/80">Compliance Dashboard</span>
-                        <span className="text-xs py-1 px-2 bg-green-500/20 rounded-full text-green-400">Protected</span>
-                      </div>
-                      <div className="flex items-center justify-between mb-2">
-                        <span className="text-xs text-white/60">Data storage compliance</span>
-                        <span className="text-xs text-white/80">100%</span>
-                      </div>
-                      <div className="h-1 w-full bg-zinc-800 rounded-full overflow-hidden mb-3">
-                        <div className="h-full bg-green-400/40 w-full"></div>
-                      </div>
-                      <div className="flex items-center justify-between mb-2">
-                        <span className="text-xs text-white/60">Access authorization</span>
-                        <span className="text-xs text-white/80">100%</span>
-                      </div>
-                      <div className="h-1 w-full bg-zinc-800 rounded-full overflow-hidden">
-                        <div className="h-full bg-green-400/40 w-full"></div>
-                      </div>
-                    </div>
-                    
-                    <div className="bg-zinc-900/50 p-4 rounded-md border border-white/5">
-                      <p className="text-xs text-white/60 italic">
-                        "Glioth maintains BAA agreements and ensures all systems are continuously updated to meet and exceed HIPAA Security and Privacy Rule requirements."
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              )}
+          {/* Stats */}
+          <div className="mt-16 pt-16 border-t border-white/5">
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
+              <div className="text-center">
+                <div className="text-3xl md:text-4xl font-light text-white mb-2">98%</div>
+                <p className="text-sm text-white/60">Time saved on admin tasks</p>
+              </div>
+              <div className="text-center">
+                <div className="text-3xl md:text-4xl font-light text-white mb-2">24/7</div>
+                <p className="text-sm text-white/60">Patient accessibility</p>
+              </div>
+              <div className="text-center">
+                <div className="text-3xl md:text-4xl font-light text-white mb-2">100%</div>
+                <p className="text-sm text-white/60">HIPAA compliant</p>
+              </div>
+              <div className="text-center">
+                <div className="text-3xl md:text-4xl font-light text-white mb-2">30+</div>
+                <p className="text-sm text-white/60">EHR integrations</p>
+              </div>
             </div>
-            
-
           </div>
         </div>
       </section>
