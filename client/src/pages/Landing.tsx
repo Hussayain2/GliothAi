@@ -849,9 +849,9 @@ export default function Landing() {
             </div>
           </div>
           
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-12 items-start">
+          <div className="grid grid-cols-1 gap-12 items-start">
             {/* Benefit demonstration - Scale AI style */}
-            <div className="bg-zinc-950 p-6 md:p-8 rounded-lg border border-white/5 h-[400px] relative overflow-hidden">
+            <div className="bg-zinc-950 p-6 md:p-8 rounded-lg border border-white/5 h-[400px] relative overflow-hidden w-full">
               {/* Animated subtle gradient outlines */}
               <div className="absolute inset-0 bg-gradient-to-br from-white/3 via-transparent to-white/3 opacity-10 pulse-animation" style={{animationDuration: '15s'}}></div>
               
