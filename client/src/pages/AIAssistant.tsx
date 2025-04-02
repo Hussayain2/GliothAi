@@ -22,21 +22,11 @@ function MessageBubble({ message }: { message: MessageType }) {
   
   return (
     <div className={cn(
-      "py-6 px-4 md:px-8 lg:px-16 xl:px-32 flex items-start gap-4",
-      isUserMessage ? "" : "bg-muted/30",
+      "py-5 px-4 md:px-8 lg:px-16 xl:px-32 flex items-start message-bubble",
+      isUserMessage ? "user-message" : "ai-message",
     )}>
-      <div className={cn(
-        "flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center",
-        isUserMessage ? "bg-primary/10 text-primary" : "bg-primary/20 text-primary"
-      )}>
-        {isUserMessage ? 
-          <User className="w-4 h-4" /> : 
-          <Bot className="w-4 h-4" />
-        }
-      </div>
-      
       <div className="flex-1 min-w-0">
-        <div className="font-medium mb-1">
+        <div className="text-sm text-muted-foreground mb-1.5">
           {isUserMessage ? "You" : "Glioth"}
         </div>
         <div className="whitespace-pre-wrap break-words leading-relaxed text-foreground/90">
@@ -50,18 +40,16 @@ function MessageBubble({ message }: { message: MessageType }) {
 // Typing indicator component
 function TypingIndicator() {
   return (
-    <div className="py-6 px-4 md:px-8 lg:px-16 xl:px-32 flex items-start gap-4 bg-muted/30">
-      <div className="flex-shrink-0 w-8 h-8 rounded-full bg-primary/20 text-primary flex items-center justify-center">
-        <Bot className="w-4 h-4" />
-      </div>
-      
-      <div className="flex items-center">
-        <div className="flex space-x-1 items-center">
-          <div className="w-2 h-2 rounded-full bg-primary/60 animate-bounce" style={{ animationDelay: "0s" }}></div>
-          <div className="w-2 h-2 rounded-full bg-primary/60 animate-bounce" style={{ animationDelay: "0.1s" }}></div>
-          <div className="w-2 h-2 rounded-full bg-primary/60 animate-bounce" style={{ animationDelay: "0.2s" }}></div>
+    <div className="py-5 px-4 md:px-8 lg:px-16 xl:px-32 flex items-start ai-message">
+      <div className="flex-1 min-w-0">
+        <div className="text-sm text-muted-foreground mb-1.5">
+          Glioth
         </div>
-        <span className="ml-2 text-sm text-muted-foreground">Glioth is thinking...</span>
+        <div className="flex space-x-1 items-center">
+          <div className="typing-dot w-2 h-2 rounded-full bg-foreground/50"></div>
+          <div className="typing-dot w-2 h-2 rounded-full bg-foreground/50"></div>
+          <div className="typing-dot w-2 h-2 rounded-full bg-foreground/50"></div>
+        </div>
       </div>
     </div>
   );
@@ -78,7 +66,7 @@ function FollowUpOptions({
   if (options.length === 0) return null;
   
   return (
-    <div className="mt-2 px-4 md:px-8 lg:px-16 xl:px-32 ml-12">
+    <div className="mt-2 px-4 md:px-8 lg:px-16 xl:px-32">
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-4">
         {options.map((option, index) => (
           <Button
@@ -86,9 +74,9 @@ function FollowUpOptions({
             variant="outline"
             size="sm"
             onClick={() => onSelect(option)}
-            className="justify-start h-auto py-3 px-4 text-sm hover:bg-primary/10 border-primary/20 text-left"
+            className="justify-start h-auto py-2.5 px-3 text-sm border-border/30 hover:bg-accent/50 text-left scale-transition shadow-none"
           >
-            <Sparkles className="h-4 w-4 mr-2 text-primary" />
+            <Sparkles className="h-3.5 w-3.5 mr-2 opacity-70" />
             <span className="truncate">{option.text}</span>
           </Button>
         ))}
@@ -109,17 +97,17 @@ function SuggestedActions() {
     <div className="px-4 md:px-8 lg:px-16 xl:px-32 mb-8">
       <div className="max-w-3xl mx-auto">
         <div className="mb-4 mt-4 flex items-center gap-2">
-          <Sparkles className="h-4 w-4 text-primary" />
-          <span className="text-sm font-medium">Suggested actions</span>
+          <Sparkles className="h-3.5 w-3.5 opacity-70" />
+          <span className="text-sm text-muted-foreground">Suggested actions</span>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           {actions.map((action, index) => (
             <Button 
               key={index} 
               variant="outline" 
-              className="h-auto py-4 justify-start text-left"
+              className="h-auto py-3 justify-start text-left scale-transition border-border/30 hover:bg-accent/50 shadow-none"
             >
-              <div className="mr-3 h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center text-primary">
+              <div className="mr-3 p-1.5 rounded-md flex items-center justify-center opacity-70">
                 {action.icon}
               </div>
               <span className="text-sm">{action.text}</span>
@@ -135,8 +123,8 @@ function SuggestedActions() {
 function EmptyState() {
   return (
     <div className="h-full flex flex-col items-center justify-center px-4 text-center">
-      <div className="mb-6 h-16 w-16 rounded-full bg-primary/10 flex items-center justify-center text-primary">
-        <Bot className="h-8 w-8" />
+      <div className="mb-6 h-16 w-16 flex items-center justify-center">
+        <Sparkles className="h-8 w-8 opacity-70" />
       </div>
       <h2 className="text-2xl font-semibold mb-2">How can I help you today?</h2>
       <p className="text-muted-foreground max-w-md mb-8">
@@ -151,9 +139,9 @@ function EmptyState() {
 function NewConversationButton({ onClick }: { onClick: () => void }) {
   return (
     <Button
-      variant="outline"
+      variant="ghost"
       size="sm"
-      className="absolute top-4 right-4 flex items-center gap-1 bg-background/80 backdrop-blur-sm z-10"
+      className="absolute top-4 right-4 flex items-center gap-1 scale-transition z-10 opacity-80 hover:opacity-100"
       onClick={onClick}
     >
       <Plus className="w-4 h-4" />
@@ -228,16 +216,16 @@ export default function AIAssistant() {
       </div>
       
       {/* Input area */}
-      <div className="p-4 border-t border-border bg-background/80 backdrop-blur-sm">
+      <div className="p-4 sm:p-6 border-t border-border/30 bg-background/80 backdrop-blur-sm">
         <div className="max-w-3xl mx-auto relative">
-          <form onSubmit={handleSubmit} className="relative">
+          <form onSubmit={handleSubmit} className="relative chat-input-container">
             <Textarea
               ref={textareaRef}
               value={inputValue}
               onChange={(e) => setInputValue(e.target.value)}
               onKeyDown={handleKeyDown}
               placeholder="Message Glioth..."
-              className="min-h-[60px] max-h-[150px] pr-14 resize-none py-3 bg-background border-primary/20 focus-visible:ring-primary/30"
+              className="chat-input min-h-[56px] max-h-[150px] pr-14 resize-none py-3 shadow-sm"
             />
             
             <div className="absolute right-3 bottom-3 flex">
@@ -248,23 +236,23 @@ export default function AIAssistant() {
                   variant="ghost"
                   disabled={isPending}
                   onClick={clearConversation}
-                  className="text-muted-foreground hover:text-foreground"
+                  className="text-muted-foreground hover:text-foreground opacity-70 hover:opacity-100 transition-opacity"
                 >
-                  <RefreshCw className="h-5 w-5" />
+                  <RefreshCw className="h-4 w-4" />
                 </Button>
               ) : (
                 <Button 
                   type="submit" 
                   size="icon"
                   disabled={isPending}
-                  className="rounded-full bg-primary hover:bg-primary/90"
+                  className="chat-submit-button h-8 w-8 p-0 rounded-full"
                 >
-                  <ArrowUp className="h-5 w-5" />
+                  <ArrowUp className="h-4 w-4" />
                 </Button>
               )}
             </div>
           </form>
-          <p className="text-xs text-center mt-2 text-muted-foreground">
+          <p className="text-xs text-center mt-2 text-muted-foreground opacity-70">
             Glioth can make mistakes. Consider checking important information.
           </p>
         </div>

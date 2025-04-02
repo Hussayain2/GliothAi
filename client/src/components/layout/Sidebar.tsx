@@ -2,11 +2,11 @@ import { Link, useLocation } from "wouter";
 import { useContext } from "react";
 import { AppContext } from "@/context/AppContext";
 import { 
-  BrainCircuit, 
   MessageSquare, 
   FileText, 
   Calendar, 
-  Settings
+  Settings,
+  Sparkles
 } from "lucide-react";
 
 export default function Sidebar() {
@@ -18,88 +18,85 @@ export default function Sidebar() {
   };
 
   return (
-    <aside className="w-64 bg-white border-r border-gray-200 h-full flex flex-col">
+    <aside className="w-64 bg-sidebar dark:bg-sidebar h-full flex flex-col border-0 shadow-sm">
       {/* Logo and app name */}
-      <div className="p-4 border-b border-gray-200">
+      <div className="p-6">
         <div className="flex items-center">
-          <div className="w-8 h-8 bg-primary-600 rounded-lg flex items-center justify-center">
-            <span className="text-white font-semibold text-lg">G</span>
-          </div>
-          <span className="ml-2 text-xl font-semibold text-gray-800">Glioth</span>
+          <span className="text-xl font-semibold text-foreground">Glioth</span>
         </div>
-        <div className="text-xs text-gray-500 mt-1">AI-Powered Workspace</div>
+        <div className="text-xs text-muted-foreground mt-1">AI Interface</div>
       </div>
       
       {/* Navigation links */}
-      <nav className="flex-1 p-4 space-y-3 overflow-y-auto">
+      <nav className="flex-1 px-3 space-y-1 overflow-y-auto scale-transition">
         <Link href="/assistant">
-          <a className={`flex items-center px-3 py-2 text-gray-700 rounded-lg ${isActive('/assistant') ? 'bg-primary-50 text-primary-700' : 'hover:bg-gray-100'} sidebar-link`}>
-            <BrainCircuit className="h-5 w-5 mr-3 sidebar-icon" />
-            <span>AI Assistant</span>
+          <a className={`flex items-center px-3 py-2.5 text-foreground ${isActive('/assistant') ? 'bg-muted font-medium' : 'hover:bg-muted/50'} sidebar-link transition-colors duration-200`}>
+            <Sparkles className="h-4 w-4 mr-3 sidebar-icon opacity-70" />
+            <span>AI</span>
           </a>
         </Link>
         
         <Link href="/conversations">
-          <a className={`flex items-center px-3 py-2 text-gray-700 rounded-lg ${isActive('/conversations') ? 'bg-primary-50 text-primary-700' : 'hover:bg-gray-100'} sidebar-link`}>
-            <MessageSquare className="h-5 w-5 mr-3 sidebar-icon" />
+          <a className={`flex items-center px-3 py-2.5 text-foreground ${isActive('/conversations') ? 'bg-muted font-medium' : 'hover:bg-muted/50'} sidebar-link transition-colors duration-200`}>
+            <MessageSquare className="h-4 w-4 mr-3 sidebar-icon opacity-70" />
             <span>Conversations</span>
           </a>
         </Link>
         
         <Link href="/forms">
-          <a className={`flex items-center px-3 py-2 text-gray-700 rounded-lg ${isActive('/forms') ? 'bg-primary-50 text-primary-700' : 'hover:bg-gray-100'} sidebar-link`}>
-            <FileText className="h-5 w-5 mr-3 sidebar-icon" />
-            <span>Forms & Invoices</span>
+          <a className={`flex items-center px-3 py-2.5 text-foreground ${isActive('/forms') ? 'bg-muted font-medium' : 'hover:bg-muted/50'} sidebar-link transition-colors duration-200`}>
+            <FileText className="h-4 w-4 mr-3 sidebar-icon opacity-70" />
+            <span>Forms</span>
           </a>
         </Link>
         
         <Link href="/tasks">
-          <a className={`flex items-center px-3 py-2 text-gray-700 rounded-lg ${isActive('/tasks') ? 'bg-primary-50 text-primary-700' : 'hover:bg-gray-100'} sidebar-link`}>
-            <Calendar className="h-5 w-5 mr-3 sidebar-icon" />
-            <span>Tasks & Calendar</span>
+          <a className={`flex items-center px-3 py-2.5 text-foreground ${isActive('/tasks') ? 'bg-muted font-medium' : 'hover:bg-muted/50'} sidebar-link transition-colors duration-200`}>
+            <Calendar className="h-4 w-4 mr-3 sidebar-icon opacity-70" />
+            <span>Tasks</span>
           </a>
         </Link>
         
-        <div className="pt-4 border-t border-gray-200 mt-4">
-          <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-3 px-3">
-            Recent Contacts
+        <div className="pt-6 mt-6 border-t border-border/30">
+          <h3 className="text-xs font-medium text-muted-foreground mb-3 px-3">
+            Recent
           </h3>
           
-          <a href="#" className="flex items-center px-3 py-2 text-gray-700 hover:bg-gray-100 rounded-lg sidebar-link">
-            <div className="w-6 h-6 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center text-xs font-medium mr-3">
+          <a href="#" className="flex items-center px-3 py-2 text-foreground hover:bg-muted/50 sidebar-link transition-colors duration-200">
+            <div className="w-5 h-5 rounded-full bg-muted flex items-center justify-center text-xs opacity-70 mr-3">
               L
             </div>
-            <span>Lucy Smith</span>
+            <span className="text-sm">Lucy Smith</span>
           </a>
           
-          <a href="#" className="flex items-center px-3 py-2 text-gray-700 hover:bg-gray-100 rounded-lg sidebar-link">
-            <div className="w-6 h-6 rounded-full bg-green-100 text-green-600 flex items-center justify-center text-xs font-medium mr-3">
+          <a href="#" className="flex items-center px-3 py-2 text-foreground hover:bg-muted/50 sidebar-link transition-colors duration-200">
+            <div className="w-5 h-5 rounded-full bg-muted flex items-center justify-center text-xs opacity-70 mr-3">
               D
             </div>
-            <span>David Johnson</span>
+            <span className="text-sm">David Johnson</span>
           </a>
           
-          <a href="#" className="flex items-center px-3 py-2 text-gray-700 hover:bg-gray-100 rounded-lg sidebar-link">
-            <div className="w-6 h-6 rounded-full bg-purple-100 text-purple-600 flex items-center justify-center text-xs font-medium mr-3">
+          <a href="#" className="flex items-center px-3 py-2 text-foreground hover:bg-muted/50 sidebar-link transition-colors duration-200">
+            <div className="w-5 h-5 rounded-full bg-muted flex items-center justify-center text-xs opacity-70 mr-3">
               M
             </div>
-            <span>Maria Garcia</span>
+            <span className="text-sm">Maria Garcia</span>
           </a>
         </div>
       </nav>
       
       {/* User profile */}
-      <div className="border-t border-gray-200 p-4">
+      <div className="p-4 mx-3 my-2">
         <div className="flex items-center">
-          <div className={`w-8 h-8 rounded-full bg-${currentUser?.avatarBg} text-primary-700 flex items-center justify-center font-medium`}>
+          <div className="w-7 h-7 rounded-full bg-muted flex items-center justify-center text-xs opacity-70">
             {currentUser?.avatarInitials}
           </div>
           <div className="ml-3">
-            <div className="text-sm font-medium text-gray-700">{currentUser?.displayName}</div>
-            <div className="text-xs text-gray-500">{currentUser?.email}</div>
+            <div className="text-sm font-medium text-foreground">{currentUser?.displayName}</div>
+            <div className="text-xs text-muted-foreground">{currentUser?.email}</div>
           </div>
-          <button className="ml-auto text-gray-400 hover:text-gray-500">
-            <Settings className="h-5 w-5" />
+          <button className="ml-auto text-muted-foreground hover:text-foreground transition-colors">
+            <Settings className="h-4 w-4" />
           </button>
         </div>
       </div>
