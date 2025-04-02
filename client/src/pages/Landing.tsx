@@ -176,31 +176,29 @@ export default function Landing() {
         
         {/* Extremely minimal main content container - Scale AI style */}
         <div className="max-w-3xl mx-auto px-5 relative z-10">
-          {/* Ultra-minimalist heading with revolving text - Scale AI style */}
-          <h1 className="text-4xl sm:text-5xl font-light tracking-tight text-center leading-[1.1] mb-8 text-white">
+          {/* Ultra-minimalist heading with benefits as revolving text - Scale AI style */}
+          <h1 className="text-4xl sm:text-5xl font-light tracking-tight text-center leading-[1.1] mb-4 text-white">
+            Glioth
+          </h1>
+          <h2 className="text-xl font-light tracking-tight text-center leading-[1.1] mb-8 text-white/80">
             <TypeAnimation
               sequence={[
-                'Glioth',
+                'Save time with intelligent workflow',
                 2000,
-                'Interface',
+                'Reduce errors with AI assistance',
                 2000,
-                'Assistant',
+                'Streamline clinical communications',
                 2000,
-                'Workflow',
+                'Optimize resource allocation',
                 2000,
-                'Glioth',
+                'HIPAA-compliant documentation',
                 2000,
               ]}
               wrapper="span"
-              speed={40}
+              speed={50}
               repeat={Infinity}
             />
-          </h1>
-          
-          {/* ChatGPT-style subtitle */}
-          <p className="text-base text-center text-white/60 max-w-xl mx-auto mb-4 font-light">
-            AI clinical interface
-          </p>
+          </h2>
           
           {/* Clean, crisp description - ChatGPT style */}
           <p className="text-sm md:text-base text-center text-white/60 max-w-xl mx-auto mb-10 leading-relaxed font-light">
