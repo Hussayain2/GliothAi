@@ -1,0 +1,77 @@
+      {/* CTA section - Scale AI monochrome style */}
+      <section className="py-28 relative overflow-hidden bg-black">
+        {/* Modern animated vector elements */}
+        <div className="absolute inset-0 overflow-hidden">
+          {/* Radial gradient pulse */}
+          <div className="absolute left-1/2 top-1/2 w-[800px] h-[800px] -translate-x-1/2 -translate-y-1/2">
+            <div className="w-full h-full rounded-full bg-gradient-to-r from-transparent via-white/2 to-transparent opacity-10 pulse-animation" style={{animationDuration: '20s'}}></div>
+          </div>
+          
+          {/* Animated data flow */}
+          <div className="absolute inset-0">
+            <svg className="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+              <path 
+                d="M0,250 C300,150 700,350 1000,250" 
+                stroke="rgba(255,255,255,0.03)" 
+                strokeWidth="0.5" 
+                fill="none"
+                className="dash-line"
+                style={{animationDuration: '30s'}}
+              />
+              <circle cx="60" cy="60" r="2" fill="rgba(255,255,255,0.1)" className="pulse-animation" />
+              <circle cx="60" cy="20" r="1" fill="rgba(255,255,255,0.1)" className="pulse-animation" style={{animationDelay: '1s'}} />
+            </svg>
+          </div>
+        </div>
+        
+        <div className="max-w-5xl mx-auto px-6 relative z-10">
+          <div className="text-center mb-16">
+            <h2 className="text-3xl sm:text-4xl md:text-5xl font-light mb-6 text-white">
+              Transform your clinical operations
+            </h2>
+            <p className="text-lg text-white/60 max-w-2xl mx-auto font-light">
+              Join the growing network of modern practices using Glioth
+            </p>
+          </div>
+          
+          {/* CTA buttons */}
+          <div className="flex flex-col sm:flex-row justify-center items-center gap-4 mb-12">
+            <a 
+              href="#" 
+              className="px-8 py-4 bg-white text-black hover:bg-white/90 transition-colors duration-200 rounded-md text-sm font-medium flex items-center gap-2"
+            >
+              <ArrowRight size={16} />
+              <span>Get started</span>
+            </a>
+            
+            <a 
+              href="#" 
+              className="px-8 py-4 bg-transparent text-white border border-white/10 hover:bg-white/5 transition-colors duration-200 rounded-md text-sm font-medium"
+            >
+              Request a demo
+            </a>
+          </div>
+          
+          {/* Stats */}
+          <div className="mt-16 pt-16 border-t border-white/5">
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
+              <div className="text-center">
+                <div className="text-3xl md:text-4xl font-light text-white mb-2">98%</div>
+                <p className="text-sm text-white/60">Time saved on admin tasks</p>
+              </div>
+              <div className="text-center">
+                <div className="text-3xl md:text-4xl font-light text-white mb-2">24/7</div>
+                <p className="text-sm text-white/60">Patient accessibility</p>
+              </div>
+              <div className="text-center">
+                <div className="text-3xl md:text-4xl font-light text-white mb-2">100%</div>
+                <p className="text-sm text-white/60">HIPAA compliant</p>
+              </div>
+              <div className="text-center">
+                <div className="text-3xl md:text-4xl font-light text-white mb-2">30+</div>
+                <p className="text-sm text-white/60">EHR integrations</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
