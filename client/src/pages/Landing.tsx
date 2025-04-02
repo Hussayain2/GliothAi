@@ -85,13 +85,20 @@ export default function Landing() {
         
         {/* Scale AI inspired floating 3D holographic circles with glass effect */}
         <div className="absolute left-[15%] top-[20%] opacity-[0.25] float-animation" style={{animationDuration: '50s'}}>
-          {/* Modern AI vector backdrop effect */}
-          <div className="absolute inset-0 backdrop-blur-[80px] bg-white/[0.03] border border-white/5" style={{clipPath: 'polygon(50% 0%, 100% 38%, 82% 100%, 18% 100%, 0% 38%)'}}></div>
+          {/* Modern AI vector backdrop effect with 3D shadow */}
+          <div className="absolute inset-0 backdrop-blur-[80px] bg-white/[0.03] border border-white/5" 
+              style={{
+                clipPath: 'polygon(50% 0%, 100% 38%, 82% 100%, 18% 100%, 0% 38%)',
+                boxShadow: 'inset 0 0 30px rgba(255,255,255,0.05), 0 10px 20px rgba(0,0,0,0.3)',
+                transform: 'perspective(800px) rotateX(10deg)'
+              }}>
+          </div>
           
-          {/* Subtle gradient overlay */}
+          {/* Subtle 3D gradient overlay */}
           <div className="absolute w-full h-full" style={{
-            background: 'linear-gradient(135deg, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0.01) 60%, transparent 70%)',
-            clipPath: 'polygon(50% 0%, 100% 38%, 82% 100%, 18% 100%, 0% 38%)'
+            background: 'linear-gradient(135deg, rgba(255,255,255,0.12) 0%, rgba(255,255,255,0.01) 60%, transparent 70%)',
+            clipPath: 'polygon(50% 0%, 100% 38%, 82% 100%, 18% 100%, 0% 38%)',
+            filter: 'drop-shadow(0 5px 5px rgba(0,0,0,0.2))'
           }}></div>
           
           <svg width="400" height="400" viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">
@@ -105,6 +112,9 @@ export default function Landing() {
                 <feGaussianBlur stdDeviation="2.5" result="blur" />
                 <feComposite in="SourceGraphic" in2="blur" operator="over" />
               </filter>
+              <filter id="ai3dShadow1">
+                <feDropShadow dx="2" dy="4" stdDeviation="2.5" floodOpacity="0.3" />
+              </filter>
               <pattern id="neuralGrid" width="40" height="40" patternUnits="userSpaceOnUse">
                 <rect width="40" height="40" fill="none" />
                 <path d="M 0,20 L 40,20 M 20,0 L 20,40" stroke="rgba(255,255,255,0.1)" strokeWidth="0.2" />
@@ -112,18 +122,21 @@ export default function Landing() {
             </defs>
             
             <g className="shimmer-effect">
-              {/* Neural network background grid */}
-              <polygon points="200,50 350,150 300,300 100,300 50,150" fill="url(#neuralGrid)" stroke="rgba(255,255,255,0.15)" strokeWidth="0.7" className="spin-animation" style={{animationDuration: '120s'}} />
+              {/* Neural network cube with 3D shadow */}
+              <polygon points="170,120 230,120 230,180 170,180" fill="url(#neuralGrid)" stroke="rgba(255,255,255,0.15)" strokeWidth="0.7" className="spin-animation" style={{animationDuration: '120s'}} filter="url(#ai3dShadow1)" />
               
-              {/* Inner geometric pattern */}
-              <polygon points="200,100 300,175 250,275 150,275 100,175" fill="none" stroke="rgba(255,255,255,0.3)" strokeWidth="0.5" strokeDasharray="1,4" className="spin-animation" style={{animationDuration: '60s', animationDirection: 'reverse'}} />
+              {/* 3D cube effect - top face */}
+              <polygon points="150,100 210,100 230,120 170,120" fill="rgba(255,255,255,0.03)" stroke="rgba(255,255,255,0.3)" strokeWidth="0.5" className="spin-animation" style={{animationDuration: '60s'}} filter="url(#ai3dShadow1)" />
               
-              {/* Neural connections */}
-              <line x1="200" y1="50" x2="200" y2="100" stroke="rgba(255,255,255,0.4)" strokeWidth="0.3" />
-              <line x1="350" y1="150" x2="300" y2="175" stroke="rgba(255,255,255,0.4)" strokeWidth="0.3" />
-              <line x1="300" y1="300" x2="250" y2="275" stroke="rgba(255,255,255,0.4)" strokeWidth="0.3" />
-              <line x1="100" y1="300" x2="150" y2="275" stroke="rgba(255,255,255,0.4)" strokeWidth="0.3" />
-              <line x1="50" y1="150" x2="100" y2="175" stroke="rgba(255,255,255,0.4)" strokeWidth="0.3" />
+              {/* 3D cube effect - side face */}
+              <polygon points="230,120 230,180 210,200 210,100" fill="rgba(255,255,255,0.02)" stroke="rgba(255,255,255,0.2)" strokeWidth="0.5" className="spin-animation" style={{animationDuration: '60s'}} filter="url(#ai3dShadow1)" />
+              
+              {/* Neural cube connections */}
+              <line x1="170" y1="80" x2="170" y2="120" stroke="rgba(255,255,255,0.4)" strokeWidth="0.3" />
+              <line x1="230" y1="80" x2="230" y2="120" stroke="rgba(255,255,255,0.4)" strokeWidth="0.3" />
+              <line x1="190" y1="200" x2="190" y2="210" stroke="rgba(255,255,255,0.4)" strokeWidth="0.3" />
+              <line x1="250" y1="150" x2="230" y2="150" stroke="rgba(255,255,255,0.4)" strokeWidth="0.3" />
+              <line x1="150" y1="150" x2="170" y2="150" stroke="rgba(255,255,255,0.4)" strokeWidth="0.3" />
               
               {/* Data nodes */}
               <circle cx="200" cy="50" r="3" fill="rgba(255,255,255,0.8)" filter="url(#aiGlowEffect1)" className="pulse-animation" />
@@ -144,13 +157,20 @@ export default function Landing() {
         </div>
         
         <div className="absolute right-[15%] bottom-[25%] opacity-[0.25] float-animation" style={{animationDuration: '40s', animationDelay: '5s'}}>
-          {/* Modern AI backdrop with hexagonal structure */}
-          <div className="absolute inset-0 backdrop-blur-[60px] bg-white/[0.02] border border-white/5" style={{clipPath: 'polygon(25% 0%, 75% 0%, 100% 50%, 75% 100%, 25% 100%, 0% 50%)'}}></div>
+          {/* Modern AI backdrop with 3D hexagonal structure */}
+          <div className="absolute inset-0 backdrop-blur-[60px] bg-white/[0.02] border border-white/5" 
+              style={{
+                clipPath: 'polygon(25% 0%, 75% 0%, 100% 50%, 75% 100%, 25% 100%, 0% 50%)',
+                boxShadow: 'inset 0 0 25px rgba(255,255,255,0.03), 0 15px 25px rgba(0,0,0,0.4)',
+                transform: 'perspective(1000px) rotateX(-5deg) rotateY(10deg)'
+              }}>
+          </div>
           
-          {/* Subtle gradient overlay */}
+          {/* Subtle 3D gradient overlay */}
           <div className="absolute w-full h-full" style={{
-            background: 'linear-gradient(45deg, rgba(255,255,255,0.06) 0%, rgba(255,255,255,0.01) 50%, transparent 70%)',
-            clipPath: 'polygon(25% 0%, 75% 0%, 100% 50%, 75% 100%, 25% 100%, 0% 50%)'
+            background: 'linear-gradient(45deg, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0.02) 50%, transparent 70%)',
+            clipPath: 'polygon(25% 0%, 75% 0%, 100% 50%, 75% 100%, 25% 100%, 0% 50%)',
+            filter: 'drop-shadow(0 10px 8px rgba(0,0,0,0.25))'
           }}></div>
           
           <svg width="300" height="300" viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg">
@@ -164,6 +184,9 @@ export default function Landing() {
                 <feGaussianBlur stdDeviation="1.5" result="blur" />
                 <feComposite in="SourceGraphic" in2="blur" operator="over" />
               </filter>
+              <filter id="ai3dShadow2">
+                <feDropShadow dx="3" dy="5" stdDeviation="3" floodOpacity="0.35" />
+              </filter>
               <pattern id="microGrid" width="20" height="20" patternUnits="userSpaceOnUse">
                 <rect width="20" height="20" fill="none" />
                 <path d="M 5,10 L 15,10 M 10,5 L 10,15" stroke="rgba(255,255,255,0.1)" strokeWidth="0.2" />
@@ -171,19 +194,21 @@ export default function Landing() {
             </defs>
             
             <g className="shimmer-effect">
-              {/* Hexagonal network structure */}
-              <polygon points="150,50 250,100 250,200 150,250 50,200 50,100" fill="url(#microGrid)" stroke="rgba(255,255,255,0.15)" strokeWidth="0.6" className="spin-animation" style={{animationDuration: '90s'}} />
+              {/* Cube front face */}
+              <polygon points="120,120 180,120 180,180 120,180" fill="url(#microGrid)" stroke="rgba(255,255,255,0.15)" strokeWidth="0.6" className="spin-animation" style={{animationDuration: '90s'}} filter="url(#ai3dShadow2)" />
               
-              {/* Inner hexagon */}
-              <polygon points="150,100 200,125 200,175 150,200 100,175 100,125" fill="none" stroke="rgba(255,255,255,0.3)" strokeWidth="0.5" strokeDasharray="1,3" className="spin-animation" style={{animationDuration: '45s', animationDirection: 'reverse'}} />
+              {/* Cube top face */}
+              <polygon points="100,100 160,100 180,120 120,120" fill="rgba(255,255,255,0.03)" stroke="rgba(255,255,255,0.3)" strokeWidth="0.5" className="spin-animation" style={{animationDuration: '45s'}} filter="url(#ai3dShadow2)" />
               
-              {/* Neural branching connections */}
-              <line x1="150" y1="50" x2="150" y2="100" stroke="rgba(255,255,255,0.4)" strokeWidth="0.3" />
-              <line x1="250" y1="100" x2="200" y2="125" stroke="rgba(255,255,255,0.4)" strokeWidth="0.3" />
-              <line x1="250" y1="200" x2="200" y2="175" stroke="rgba(255,255,255,0.4)" strokeWidth="0.3" />
-              <line x1="150" y1="250" x2="150" y2="200" stroke="rgba(255,255,255,0.4)" strokeWidth="0.3" />
-              <line x1="50" y1="200" x2="100" y2="175" stroke="rgba(255,255,255,0.4)" strokeWidth="0.3" />
-              <line x1="50" y1="100" x2="100" y2="125" stroke="rgba(255,255,255,0.4)" strokeWidth="0.3" />
+              {/* Cube side face */}
+              <polygon points="180,120 180,180 160,200 160,100" fill="rgba(255,255,255,0.02)" stroke="rgba(255,255,255,0.2)" strokeWidth="0.5" className="spin-animation" style={{animationDuration: '45s'}} filter="url(#ai3dShadow2)" />
+              
+              {/* Neural cube connections */}
+              <line x1="120" y1="80" x2="120" y2="120" stroke="rgba(255,255,255,0.4)" strokeWidth="0.3" />
+              <line x1="180" y1="80" x2="180" y2="120" stroke="rgba(255,255,255,0.4)" strokeWidth="0.3" />
+              <line x1="150" y1="200" x2="150" y2="210" stroke="rgba(255,255,255,0.4)" strokeWidth="0.3" />
+              <line x1="200" y1="150" x2="180" y2="150" stroke="rgba(255,255,255,0.4)" strokeWidth="0.3" />
+              <line x1="100" y1="150" x2="120" y2="150" stroke="rgba(255,255,255,0.4)" strokeWidth="0.3" />
               
               {/* Edge connection nodes */}
               <circle cx="150" cy="50" r="3" fill="rgba(255,255,255,0.8)" filter="url(#aiGlowEffect2)" className="pulse-animation" />
