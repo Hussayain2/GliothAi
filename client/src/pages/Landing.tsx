@@ -60,103 +60,61 @@ export default function Landing() {
         </div>
       </header>
 
-      {/* Hero section - ChatGPT/Scale AI inspired with ultra-minimal aesthetic */}
-      <section className="relative overflow-hidden border-b border-white/5 pt-24 pb-16 bg-black">
-        {/* Extremely subtle background patterns - Scale AI style */}
-        <div className="absolute inset-0 overflow-hidden">
-          {/* Ultra-sparse dot grid - Scale AI style */}
-          <div className="absolute inset-0 opacity-[0.02]">
-            <div className="absolute inset-0" style={{
-              backgroundImage: 'radial-gradient(circle, white 0.3px, transparent 0.3px)',
-              backgroundSize: '60px 60px'
-            }}></div>
-          </div>
-          
-          {/* Subtle neural network visualization - inspired by ChatGPT background */}
-          <div className="absolute left-[30%] top-1/3 opacity-[0.06] float-animation" style={{animationDuration: '40s'}}>
-            <svg width="400" height="400" viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">
-              <g className="shimmer-effect">
-                {/* Neural network nodes */}
-                <circle cx="200" cy="200" r="3" fill="white" className="pulse-animation" />
-                <circle cx="150" cy="150" r="2" fill="white" className="pulse-animation" style={{animationDelay: '0.5s'}} />
-                <circle cx="250" cy="150" r="2" fill="white" className="pulse-animation" style={{animationDelay: '1s'}} />
-                <circle cx="150" cy="250" r="2" fill="white" className="pulse-animation" style={{animationDelay: '1.5s'}} />
-                <circle cx="250" cy="250" r="2" fill="white" className="pulse-animation" style={{animationDelay: '2s'}} />
-                <circle cx="200" cy="100" r="2" fill="white" className="pulse-animation" style={{animationDelay: '2.5s'}} />
-                <circle cx="200" cy="300" r="2" fill="white" className="pulse-animation" style={{animationDelay: '3s'}} />
-                <circle cx="100" cy="200" r="2" fill="white" className="pulse-animation" style={{animationDelay: '3.5s'}} />
-                <circle cx="300" cy="200" r="2" fill="white" className="pulse-animation" style={{animationDelay: '4s'}} />
-                
-                {/* Neural connections */}
-                <line x1="200" y1="200" x2="150" y2="150" stroke="rgba(255,255,255,0.2)" strokeWidth="0.3" />
-                <line x1="200" y1="200" x2="250" y2="150" stroke="rgba(255,255,255,0.2)" strokeWidth="0.3" />
-                <line x1="200" y1="200" x2="150" y2="250" stroke="rgba(255,255,255,0.2)" strokeWidth="0.3" />
-                <line x1="200" y1="200" x2="250" y2="250" stroke="rgba(255,255,255,0.2)" strokeWidth="0.3" />
-                <line x1="200" y1="200" x2="200" y2="100" stroke="rgba(255,255,255,0.2)" strokeWidth="0.3" />
-                <line x1="200" y1="200" x2="200" y2="300" stroke="rgba(255,255,255,0.2)" strokeWidth="0.3" />
-                <line x1="200" y1="200" x2="100" y2="200" stroke="rgba(255,255,255,0.2)" strokeWidth="0.3" />
-                <line x1="200" y1="200" x2="300" y2="200" stroke="rgba(255,255,255,0.2)" strokeWidth="0.3" />
-                
-                {/* Orbital circle - extremely subtle */}
-                <circle cx="200" cy="200" r="80" fill="none" stroke="rgba(255,255,255,0.03)" strokeWidth="0.5" className="spin-animation" style={{animationDuration: '60s'}} />
-              </g>
-            </svg>
-          </div>
-          
-          {/* Scale AI style light star */}
-          <div className="absolute top-1/4 right-[15%] opacity-[0.04]">
-            <svg width="200" height="200" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
-              <g className="shimmer-effect">
-                {/* Light rays */}
-                <line x1="100" y1="20" x2="100" y2="180" stroke="rgba(255,255,255,0.5)" strokeWidth="0.3" />
-                <line x1="20" y1="100" x2="180" y2="100" stroke="rgba(255,255,255,0.5)" strokeWidth="0.3" />
-                <line x1="40" y1="40" x2="160" y2="160" stroke="rgba(255,255,255,0.3)" strokeWidth="0.3" />
-                <line x1="160" y1="40" x2="40" y2="160" stroke="rgba(255,255,255,0.3)" strokeWidth="0.3" />
-                
-                {/* Center point */}
-                <circle cx="100" cy="100" r="3" fill="rgba(255,255,255,0.8)" className="pulse-animation" />
-                <circle cx="100" cy="100" r="30" fill="none" stroke="rgba(255,255,255,0.08)" strokeWidth="0.2" className="pulse-animation" style={{animationDelay: '1s'}} />
-              </g>
+      {/* Hero section - Pure ChatGPT/Scale AI inspired with ultra-minimal aesthetic */}
+      <section className="relative overflow-hidden border-b border-white/5 pt-28 pb-0 bg-black">
+        {/* Extremely subtle background patterns - ChatGPT style */}
+        <div className="absolute inset-0 overflow-hidden opacity-30">
+          {/* Neural network nodes - ChatGPT style */}
+          <div className="absolute w-full h-full opacity-[0.01]">
+            <svg className="w-full h-full" viewBox="0 0 100 100" preserveAspectRatio="none">
+              <rect width="100%" height="100%" fill="url(#grid)" />
+              <defs>
+                <pattern id="grid" width="3" height="3" patternUnits="userSpaceOnUse">
+                  <circle cx="1.5" cy="1.5" r="0.15" fill="white" />
+                </pattern>
+              </defs>
             </svg>
           </div>
         </div>
         
-        {/* Extremely subtle glow */}
-        <div className="absolute top-1/4 left-1/3 w-[400px] h-[400px] bg-white/5 rounded-full blur-[100px] opacity-[0.05] pulse-animation" style={{animationDuration: '25s'}}></div>
-        
-        {/* Main content container */}
-        <div className="max-w-4xl mx-auto px-6 relative z-10">
-          {/* Logo indicator - inspired by ChatGPT and Scale AI's minimalism */}
-          <div className="flex justify-center mb-10">
-            <div className="h-10 w-10 rounded-full bg-white/5 border border-white/10 flex items-center justify-center">
-              <span className="text-white/90 font-light text-lg tracking-wide">G</span>
+        {/* Extremely minimal main content container - Scale AI style */}
+        <div className="max-w-3xl mx-auto px-5 relative z-10">
+          {/* Scale AI ultra-minimal logo centered */}
+          <div className="flex justify-center mb-12">
+            <div className="h-9 w-9 rounded-full bg-white/[0.03] border border-white/10 flex items-center justify-center">
+              <span className="text-white/90 font-normal text-base tracking-wide">G</span>
             </div>
           </div>
 
           {/* Ultra-minimalist heading - Scale AI style */}
-          <h1 className="text-4xl sm:text-5xl md:text-6xl font-light tracking-tight text-center leading-[1.15] mb-8 text-white">
-            Glioth <span className="text-white/70">—</span> <span className="text-white/80">a clinical AI interface</span>
+          <h1 className="text-4xl sm:text-5xl font-light tracking-tight text-center leading-[1.1] mb-8 text-white">
+            Glioth
           </h1>
           
-          {/* Clean, crisp description - ChatGPT/Scale AI style */}
-          <p className="text-base md:text-lg text-center text-white/60 max-w-2xl mx-auto mb-12 leading-relaxed font-light">
-            Not a tool powered by AI, but the AI interface itself. Glioth learns from your clinic's data to streamline workflows, unify communications, and enhance patient care.
+          {/* ChatGPT-style subtitle */}
+          <p className="text-base text-center text-white/60 max-w-xl mx-auto mb-4 font-light">
+            AI clinical interface
           </p>
           
-          {/* ChatGPT-inspired action buttons */}
-          <div className="flex flex-col sm:flex-row gap-3 justify-center mb-16">
+          {/* Clean, crisp description - ChatGPT style */}
+          <p className="text-sm md:text-base text-center text-white/60 max-w-xl mx-auto mb-10 leading-relaxed font-light">
+            Not a tool powered by AI, but the AI interface itself. Glioth streamlines clinical workflows through natural conversation.
+          </p>
+          
+          {/* ChatGPT-inspired action buttons - exact style match */}
+          <div className="flex flex-col sm:flex-row gap-2 justify-center mb-20">
             <Link href="/assistant">
               <Button 
-                className="w-full sm:w-auto py-3 px-6 bg-white text-black hover:bg-white/95 border-0 rounded-lg transition-colors"
+                className="w-full sm:w-auto h-10 px-4 bg-white text-black hover:bg-white/95 border-0 rounded-md transition-colors"
               >
-                <span className="font-normal">Try Glioth</span>
+                <span className="font-normal text-sm">Try Glioth</span>
               </Button>
             </Link>
             <a 
               href="#features" 
-              className="flex items-center justify-center w-full sm:w-auto py-3 px-6 bg-transparent hover:bg-white/5 rounded-lg text-white border border-white/10 transition-colors"
+              className="flex items-center justify-center w-full sm:w-auto h-10 px-4 bg-transparent hover:bg-white/[0.03] rounded-md text-white border border-white/10 transition-colors"
             >
-              <span className="font-light text-white/80">Learn more</span>
+              <span className="font-light text-sm text-white/80">Learn more</span>
             </a>
           </div>
         </div>
