@@ -51,8 +51,8 @@ export default function Tasks() {
     taskType: z.enum(["todo", "event"]),
     priority: z.enum(["low", "normal", "high"]).default("normal"),
     dueDate: z.date().optional(),
-    startTime: z.date().optional(),
-    endTime: z.date().optional(),
+    startTimeStr: z.string().optional(),
+    endTimeStr: z.string().optional(),
     location: z.string().optional(),
     meetingPlatform: z.enum(["zoom", "google_meet", "teams", "other"]).optional(),
     meetingLink: z.string().url().optional().or(z.literal("")),
@@ -77,26 +77,33 @@ export default function Tasks() {
     }
     
     // Prepare task data
+    let startTime: Date | undefined = undefined;
+    let endTime: Date | undefined = undefined;
+    
+    if (data.startTimeStr && data.dueDate) {
+      const [startHours, startMinutes] = data.startTimeStr.split(':').map(Number);
+      startTime = new Date(data.dueDate);
+      startTime.setHours(startHours, startMinutes);
+    }
+    
+    if (data.endTimeStr && data.dueDate) {
+      const [endHours, endMinutes] = data.endTimeStr.split(':').map(Number);
+      endTime = new Date(data.dueDate);
+      endTime.setHours(endHours, endMinutes);
+    }
+    
     const taskData = {
-      ...data,
+      title: data.title,
+      description: data.description,
+      taskType: data.taskType,
+      priority: data.priority,
+      dueDate: data.dueDate,
+      location: data.location,
+      meetingPlatform: data.meetingPlatform,
+      meetingLink: data.meetingLink,
       userId: currentUser.id,
-      // Convert startTime and endTime to include the date from dueDate
-      startTime: data.startTime && data.dueDate ? 
-        new Date(
-          data.dueDate.getFullYear(),
-          data.dueDate.getMonth(),
-          data.dueDate.getDate(),
-          data.startTime.getHours(),
-          data.startTime.getMinutes()
-        ) : undefined,
-      endTime: data.endTime && data.dueDate ? 
-        new Date(
-          data.dueDate.getFullYear(),
-          data.dueDate.getMonth(),
-          data.dueDate.getDate(),
-          data.endTime.getHours(),
-          data.endTime.getMinutes()
-        ) : undefined,
+      startTime,
+      endTime,
     };
     
     createTask(taskData);
@@ -248,7 +255,7 @@ export default function Tasks() {
                         <div className="flex gap-4">
                           <FormField
                             control={form.control}
-                            name="startTime"
+                            name="startTimeStr"
                             render={({ field }) => (
                               <FormItem className="flex-1">
                                 <FormLabel className="text-white/70">Start Time</FormLabel>
@@ -256,15 +263,7 @@ export default function Tasks() {
                                   <Input 
                                     type="time" 
                                     className="bg-zinc-900 border-white/5 text-white/80"
-                                    {...field} 
-                                    value={field.value ? format(field.value, "HH:mm") : ""}
-                                    onChange={(e) => {
-                                      const [hours, minutes] = e.target.value.split(":");
-                                      const date = new Date();
-                                      date.setHours(parseInt(hours));
-                                      date.setMinutes(parseInt(minutes));
-                                      field.onChange(date);
-                                    }}
+                                    {...field}
                                   />
                                 </FormControl>
                                 <FormMessage className="text-red-400" />
@@ -274,7 +273,7 @@ export default function Tasks() {
                           
                           <FormField
                             control={form.control}
-                            name="endTime"
+                            name="endTimeStr"
                             render={({ field }) => (
                               <FormItem className="flex-1">
                                 <FormLabel className="text-white/70">End Time</FormLabel>
@@ -282,15 +281,7 @@ export default function Tasks() {
                                   <Input 
                                     type="time" 
                                     className="bg-zinc-900 border-white/5 text-white/80"
-                                    {...field} 
-                                    value={field.value ? format(field.value, "HH:mm") : ""}
-                                    onChange={(e) => {
-                                      const [hours, minutes] = e.target.value.split(":");
-                                      const date = new Date();
-                                      date.setHours(parseInt(hours));
-                                      date.setMinutes(parseInt(minutes));
-                                      field.onChange(date);
-                                    }}
+                                    {...field}
                                   />
                                 </FormControl>
                                 <FormMessage className="text-red-400" />
