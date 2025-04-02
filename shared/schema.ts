@@ -2,46 +2,6 @@ import { pgTable, text, serial, integer, boolean, timestamp, jsonb } from "drizz
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
-// CLINIC MODEL
-export const clinics = pgTable("clinics", {
-  id: serial("id").primaryKey(),
-  name: text("name").notNull(),
-  address: text("address"),
-  phone: text("phone"),
-  email: text("email"),
-  createdAt: timestamp("created_at").notNull().defaultNow(),
-});
-
-export const insertClinicSchema = createInsertSchema(clinics).pick({
-  name: true,
-  address: true,
-  phone: true,
-  email: true,
-});
-
-// PATIENT MODEL
-export const patients = pgTable("patients", {
-  id: serial("id").primaryKey(),
-  clinicId: integer("clinic_id").notNull().references(() => clinics.id),
-  firstName: text("first_name").notNull(),
-  lastName: text("last_name").notNull(),
-  email: text("email"),
-  phone: text("phone"),
-  dateOfBirth: timestamp("date_of_birth"),
-  notes: text("notes"),
-  createdAt: timestamp("created_at").notNull().defaultNow(),
-});
-
-export const insertPatientSchema = createInsertSchema(patients).pick({
-  clinicId: true,
-  firstName: true,
-  lastName: true,
-  email: true,
-  phone: true,
-  dateOfBirth: true,
-  notes: true,
-});
-
 // USER MODEL
 export const users = pgTable("users", {
   id: serial("id").primaryKey(),
@@ -51,8 +11,6 @@ export const users = pgTable("users", {
   email: text("email").notNull(),
   avatarInitials: text("avatar_initials").notNull(),
   avatarBg: text("avatar_bg").notNull(),
-  clinicId: integer("clinic_id").references(() => clinics.id),
-  role: text("role").default("staff"), // 'admin', 'doctor', 'staff', etc.
 });
 
 export const insertUserSchema = createInsertSchema(users).pick({
@@ -62,8 +20,6 @@ export const insertUserSchema = createInsertSchema(users).pick({
   email: true,
   avatarInitials: true,
   avatarBg: true,
-  clinicId: true,
-  role: true,
 });
 
 // MESSAGE MODEL

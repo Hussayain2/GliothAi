@@ -232,7 +232,13 @@ export class MemStorage implements IStorage {
   
   async createConversation(insertConversation: InsertConversation): Promise<Conversation> {
     const id = this.currentConversationId++;
-    const conversation: Conversation = { ...insertConversation, id };
+    const conversation: Conversation = { 
+      ...insertConversation, 
+      id,
+      lastMessage: insertConversation.lastMessage || null,
+      lastMessageTime: insertConversation.lastMessageTime || null,
+      isUnread: insertConversation.isUnread || null
+    };
     this.conversations.set(id, conversation);
     return conversation;
   }
@@ -262,7 +268,7 @@ export class MemStorage implements IStorage {
     const message: Message = { 
       ...insertMessage, 
       id, 
-      timestamp: insertMessage.timestamp || new Date() 
+      timestamp: new Date() 
     };
     this.messages.set(id, message);
     
@@ -299,8 +305,13 @@ export class MemStorage implements IStorage {
     const form: Form = {
       ...insertForm,
       id,
-      createdAt: insertForm.createdAt || now,
-      updatedAt: insertForm.updatedAt || now
+      createdAt: now,
+      updatedAt: now,
+      status: insertForm.status || null,
+      recipient: insertForm.recipient || null,
+      amount: insertForm.amount || null,
+      isTemplate: insertForm.isTemplate || null,
+      createdBy: insertForm.createdBy || null
     };
     this.forms.set(id, form);
     return form;
@@ -349,7 +360,12 @@ export class MemStorage implements IStorage {
     const task: Task = {
       ...insertTask,
       id,
-      createdAt: new Date()
+      createdAt: new Date(),
+      description: insertTask.description || null,
+      dueDate: insertTask.dueDate || null,
+      isCompleted: insertTask.isCompleted || null,
+      priority: insertTask.priority || null,
+      relatedTo: insertTask.relatedTo || null
     };
     this.tasks.set(id, task);
     return task;
@@ -365,7 +381,5 @@ export class MemStorage implements IStorage {
   }
 }
 
-// Import our PostgreSQL storage implementation
-import { PgStorage } from "./pgStorage";
-
-export const storage = new PgStorage();
+// Use in-memory storage for now
+export const storage = new MemStorage();

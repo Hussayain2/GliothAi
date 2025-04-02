@@ -51,33 +51,33 @@
   }
 
   .dark {
-    --background: 222.2 84% 4.9%;
+    --background: 220 13% 13%;
     --foreground: 210 40% 98%;
 
-    --card: 222.2 84% 4.9%;
+    --card: 220 13% 10%;
     --card-foreground: 210 40% 98%;
 
-    --popover: 222.2 84% 4.9%;
+    --popover: 220 13% 12%;
     --popover-foreground: 210 40% 98%;
 
-    --primary: 239 84% 67%;
+    --primary: 220 70% 50%;
     --primary-foreground: 210 40% 98%;
 
-    --secondary: 217.2 32.6% 17.5%;
+    --secondary: 217.2 32.6% 20%;
     --secondary-foreground: 210 40% 98%;
 
-    --muted: 217.2 32.6% 17.5%;
-    --muted-foreground: 215 20.2% 65.1%;
+    --muted: 220 13% 18%;
+    --muted-foreground: 220 10% 70%;
 
-    --accent: 217.2 32.6% 17.5%;
+    --accent: 220 13% 18%;
     --accent-foreground: 210 40% 98%;
 
-    --destructive: 0 62.8% 30.6%;
+    --destructive: 0 62.8% 45%;
     --destructive-foreground: 210 40% 98%;
 
-    --border: 217.2 32.6% 17.5%;
-    --input: 217.2 32.6% 17.5%;
-    --ring: 231 72.2% 65.1%;
+    --border: 220 13% 20%;
+    --input: 220 13% 20%;
+    --ring: 220 70% 50%;
   }
 
   * {
@@ -95,6 +95,19 @@
   height: 6px;
 }
 
+.dark ::-webkit-scrollbar-track {
+  @apply bg-muted/30;
+}
+
+.dark ::-webkit-scrollbar-thumb {
+  @apply bg-border rounded;
+}
+
+.dark ::-webkit-scrollbar-thumb:hover {
+  @apply bg-muted-foreground/30;
+}
+
+/* Light theme scrollbar */
 ::-webkit-scrollbar-track {
   @apply bg-gray-100;
 }
@@ -105,6 +118,31 @@
 
 ::-webkit-scrollbar-thumb:hover {
   @apply bg-primary/50;
+}
+
+/* Scale AI / ChatGPT style blur effects */
+.glassmorphism {
+  @apply bg-background/80 backdrop-blur-sm border border-border/50;
+}
+
+.dark .message-container {
+  border-bottom: 1px solid hsl(var(--border) / 0.1);
+}
+
+.dark .channel-badge.email {
+  @apply bg-blue-950/60 text-blue-200;
+}
+
+.dark .channel-badge.sms {
+  @apply bg-purple-950/60 text-purple-200;
+}
+
+.dark .channel-badge.whatsapp {
+  @apply bg-green-950/60 text-green-200;
+}
+
+.dark .channel-badge.internal {
+  @apply bg-slate-800/60 text-slate-200;
 }
 
 /* Animation for message bubble */
