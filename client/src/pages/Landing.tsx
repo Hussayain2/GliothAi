@@ -42,7 +42,7 @@ export default function Landing() {
         <div className="max-w-7xl mx-auto flex justify-between items-center">
           <div className="flex items-center">
             <div>
-              <span className="text-2xl font-light tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-white to-white/70">Glioth</span>
+              <span className="text-2xl glioth-logo">Glioth</span>
             </div>
           </div>
           <div className="hidden md:flex items-center gap-8">
@@ -129,7 +129,7 @@ export default function Landing() {
         <div className="max-w-3xl mx-auto px-5 relative z-10">
           {/* Ultra-minimalist heading with benefits as revolving text - Scale AI style */}
           <h1 className="text-4xl sm:text-5xl font-light tracking-tight text-center leading-[1.1] mb-8 text-white">
-            <span className="bg-clip-text text-transparent bg-gradient-to-r from-white to-white/80">Glioth</span> <span className="text-white/80">
+            <span className="glioth-logo">Glioth</span> <span className="text-white/80">
               <TypeAnimation
                 sequence={[
                   'save time with intelligent workflow',
@@ -1160,7 +1160,7 @@ export default function Landing() {
           <div className="grid grid-cols-1 md:grid-cols-5 gap-12 mb-16">
             <div className="md:col-span-2">
               <div className="mb-4">
-                <div className="text-xl font-light tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-white to-white/80">Glioth</div>
+                <div className="text-xl glioth-logo">Glioth</div>
               </div>
               <p className="text-white/50 max-w-xs text-sm font-light leading-relaxed mb-6">
                 The unified AI interface for clinical operations that streamlines workflows and enhances patient care through intelligent automation.

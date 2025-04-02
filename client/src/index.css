@@ -4,6 +4,16 @@
 @tailwind components;
 @tailwind utilities;
 
+@layer components {
+  .glioth-logo {
+    @apply bg-clip-text text-transparent bg-gradient-to-r from-white to-white/70 tracking-tight;
+    font-family: -apple-system, "SF Pro Display", "Söhne", BlinkMacSystemFont, system-ui, sans-serif;
+    font-variation-settings: 'wght' 500;
+    letter-spacing: -0.025em;
+    border-radius: 0.2em;
+  }
+}
+
 /* Monochrome overrides for Landing page */
 .feature-bullet {
   @apply bg-white/10 border-white/20 text-white;
