@@ -35,8 +35,8 @@ export default function Landing() {
       <header className="bg-black/80 backdrop-blur-xl fixed top-0 left-0 right-0 z-50 border-b border-white/5 px-4 py-3">
         <div className="max-w-7xl mx-auto flex justify-between items-center">
           <div className="flex items-center">
-            <div className="font-medium tracking-tight text-lg">
-              <span className="font-light tracking-wide">Glioth</span>
+            <div>
+              <span className="text-xl font-light tracking-tight">Glioth</span>
             </div>
           </div>
           <div className="hidden md:flex items-center gap-8">
@@ -77,11 +77,8 @@ export default function Landing() {
         
         <div className="max-w-6xl mx-auto pt-32 pb-20 px-6 relative">
           <div className="text-center mb-8">
-            <div className="inline-flex items-center px-3 py-1.5 mb-8 border border-white/10 rounded-full text-xs font-medium bg-white/5 text-white/90 backdrop-blur-sm shadow-sm">
-              <span className="flex items-center">
-                <Sparkles className="h-3.5 w-3.5 mr-2 text-white" />
-                <span className="font-light tracking-wide">INTRODUCING GLIOTH</span>
-              </span>
+            <div className="inline-flex items-center px-3 py-1.5 mb-8 border border-white/10 rounded-full text-xs bg-white/5 text-white/80 backdrop-blur-sm">
+              <span className="font-light tracking-tight">INTRODUCING GLIOTH</span>
             </div>
           </div>
           
@@ -180,9 +177,8 @@ export default function Landing() {
         
         <div className="max-w-7xl mx-auto px-6 relative z-10">
           <div className="mb-20 text-center">
-            <div className="inline-flex items-center px-3 py-1 mb-6 border border-white/10 rounded-full text-xs font-medium bg-white/5 text-white/80 backdrop-blur-sm">
-              <BrainCircuit className="h-3.5 w-3.5 mr-2 text-white" />
-              <span>INTELLIGENT FEATURES</span>
+            <div className="inline-flex items-center px-3 py-1 mb-6 border border-white/10 rounded-full text-xs bg-white/5 text-white/70 backdrop-blur-sm">
+              <span className="font-light tracking-tight">INTELLIGENT FEATURES</span>
             </div>
             <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold mb-6 bg-clip-text text-transparent bg-gradient-to-r from-white via-white to-white/90">
               One agentic interface, endless capabilities
