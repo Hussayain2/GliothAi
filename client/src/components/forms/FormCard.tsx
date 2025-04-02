@@ -1,19 +1,82 @@
 import { Form } from "@shared/schema";
-import React from "react";
+import React, { useState } from "react";
 import { 
   FileText, 
   FileEdit, 
   Download, 
   ExternalLink, 
-  Copy 
+  Copy,
+  X,
+  Check
 } from "lucide-react";
 import { format, formatDistanceToNow } from "date-fns";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Button } from "@/components/ui/button";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { Form as FormProvider, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { insertFormSchema } from "@shared/schema";
+import { z } from "zod";
+import { useForms } from "@/hooks/useForms";
 
 interface FormCardProps {
   form: Form;
 }
 
 export default function FormCard({ form }: FormCardProps) {
+  const [isEditFormOpen, setIsEditFormOpen] = useState(false);
+  const { updateForm } = useForms();
+  
+  // Form validation schema with additional validation
+  const formSchema = insertFormSchema.extend({
+    title: z.string().min(1, "Title is required"),
+    formType: z.string(),
+    // Convert to match the content field in database which expects Json
+    content: z.string().optional().transform(val => val ? JSON.stringify({ text: val }) : JSON.stringify({})),
+  });
+  
+  // Extract content as string from JSON if possible
+  const getContentString = (): string => {
+    try {
+      const content = form.content as any;
+      if (typeof content === 'string') {
+        const parsedContent = JSON.parse(content);
+        return parsedContent.text || '';
+      }
+      return content?.text || '';
+    } catch (e) {
+      return '';
+    }
+  };
+  
+  // Form setup
+  const editForm = useForm<z.infer<typeof formSchema>>({
+    resolver: zodResolver(formSchema),
+    defaultValues: {
+      title: form.title,
+      formType: form.type,
+      content: getContentString(),
+    },
+  });
+  
+  // Handle form submission
+  const onSubmit = (values: z.infer<typeof formSchema>) => {
+    updateForm(form.id, {
+      title: values.title,
+      type: values.formType, // Use formType value as the type field
+      content: values.content as any, // Type will be correct after transform
+      status: form.status || "draft",
+    });
+    setIsEditFormOpen(false);
+    editForm.reset({
+      title: values.title,
+      formType: values.formType,
+      content: getContentString(),
+    });
+  };
   const getStatusBadge = () => {
     switch (form.status) {
       case "paid":
@@ -99,7 +162,10 @@ export default function FormCard({ form }: FormCardProps) {
           {form.createdBy === "ai" ? "Created by Glioth AI" : `Updated ${getTimeAgo()}`}
         </span>
         <div className="flex space-x-2">
-          <button className="p-1 text-white/40 hover:text-white/70 transition-colors">
+          <button 
+            className="p-1 text-white/40 hover:text-white/70 transition-colors"
+            onClick={() => setIsEditFormOpen(true)}
+          >
             <FileEdit className="h-4 w-4" />
           </button>
           {form.type === "invoice" ? (
@@ -117,6 +183,112 @@ export default function FormCard({ form }: FormCardProps) {
           )}
         </div>
       </div>
+      
+      {/* Edit Form Dialog */}
+      <Dialog open={isEditFormOpen} onOpenChange={setIsEditFormOpen}>
+        <DialogContent className="bg-black border border-white/10 text-white max-w-md mx-auto">
+          <DialogHeader>
+            <DialogTitle className="text-white font-light text-xl">Edit Document</DialogTitle>
+          </DialogHeader>
+          <FormProvider {...editForm}>
+            <form onSubmit={editForm.handleSubmit(onSubmit)}>
+              <div className="space-y-4 py-2">
+                <FormField
+                  control={editForm.control}
+                  name="title"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel className="text-white/70">Title</FormLabel>
+                      <FormControl>
+                        <Input 
+                          placeholder="Enter document title" 
+                          className="bg-zinc-900 border-white/5 text-white/80"
+                          {...field}
+                        />
+                      </FormControl>
+                      <FormMessage className="text-red-400" />
+                    </FormItem>
+                  )}
+                />
+                
+                <FormField
+                  control={editForm.control}
+                  name="formType"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel className="text-white/70">Document Type</FormLabel>
+                      <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <FormControl>
+                          <SelectTrigger className="bg-zinc-900 border-white/5 text-white/80">
+                            <SelectValue placeholder="Select type" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent className="bg-zinc-900 border-white/5 text-white/80">
+                          <SelectItem value="form">
+                            <div className="flex items-center">
+                              <FileText className="h-3.5 w-3.5 mr-2 text-white/60" />
+                              <span>Form</span>
+                            </div>
+                          </SelectItem>
+                          <SelectItem value="invoice">
+                            <div className="flex items-center">
+                              <FileText className="h-3.5 w-3.5 mr-2 text-white/60" />
+                              <span>Invoice</span>
+                            </div>
+                          </SelectItem>
+                          <SelectItem value="template">
+                            <div className="flex items-center">
+                              <FileText className="h-3.5 w-3.5 mr-2 text-white/60" />
+                              <span>Template</span>
+                            </div>
+                          </SelectItem>
+                        </SelectContent>
+                      </Select>
+                      <FormMessage className="text-red-400" />
+                    </FormItem>
+                  )}
+                />
+                
+                <FormField
+                  control={editForm.control}
+                  name="content"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel className="text-white/70">Content</FormLabel>
+                      <FormControl>
+                        <Textarea 
+                          placeholder="Enter form content or description" 
+                          className="bg-zinc-900 border-white/5 text-white/80 min-h-[100px]"
+                          {...field}
+                          value={field.value || ""}
+                        />
+                      </FormControl>
+                      <FormMessage className="text-red-400" />
+                    </FormItem>
+                  )}
+                />
+              </div>
+              
+              <DialogFooter className="mt-4">
+                <Button 
+                  type="button" 
+                  variant="outline" 
+                  className="bg-transparent border-white/10 text-white/70 hover:bg-zinc-900 hover:text-white"
+                  onClick={() => setIsEditFormOpen(false)}
+                >
+                  Cancel
+                </Button>
+                <Button 
+                  type="submit" 
+                  className="bg-white/10 hover:bg-white/20 text-white border-0" 
+                >
+                  Save Changes
+                </Button>
+              </DialogFooter>
+            </form>
+          </FormProvider>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
