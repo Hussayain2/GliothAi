@@ -225,36 +225,19 @@ export default function Tasks() {
                       control={form.control}
                       name="dueDate"
                       render={({ field }) => (
-                        <FormItem className="flex flex-col">
+                        <FormItem>
                           <FormLabel className="text-white/70">Due Date</FormLabel>
-                          <Popover>
-                            <PopoverTrigger asChild>
-                              <FormControl>
-                                <Button
-                                  variant="outline"
-                                  className={cn(
-                                    "bg-zinc-900 border-white/5 text-white/80 hover:bg-zinc-900 hover:text-white pl-3 text-left font-normal",
-                                    !field.value && "text-white/50"
-                                  )}
-                                >
-                                  {field.value ? (
-                                    format(field.value, "PPP")
-                                  ) : (
-                                    <span>Pick a date</span>
-                                  )}
-                                  <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
-                                </Button>
-                              </FormControl>
-                            </PopoverTrigger>
-                            <PopoverContent className="w-auto p-0 bg-zinc-900 border-white/5" align="start">
-                              <CalendarComponent
-                                mode="single"
-                                selected={field.value}
-                                onSelect={field.onChange}
-                                initialFocus
-                              />
-                            </PopoverContent>
-                          </Popover>
+                          <FormControl>
+                            <Input 
+                              type="date" 
+                              className="bg-zinc-900 border-white/5 text-white/80"
+                              {...field}
+                              value={field.value ? format(field.value, "yyyy-MM-dd") : ""}
+                              onChange={(e) => {
+                                field.onChange(e.target.value ? new Date(e.target.value) : undefined);
+                              }}
+                            />
+                          </FormControl>
                           <FormMessage className="text-red-400" />
                         </FormItem>
                       )}
