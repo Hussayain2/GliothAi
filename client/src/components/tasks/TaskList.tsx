@@ -123,7 +123,6 @@ export default function TaskList({ tasks, isLoading, onToggleTask }: TaskListPro
 
   return (
     <div>
-      <h3 className="text-sm font-light text-white mb-3">Today's Tasks</h3>
       <div className="space-y-3">
         {incompleteTask.length === 0 && completedTasks.length === 0 ? (
           <div className="text-sm text-white/50 text-center py-2">
@@ -162,11 +161,7 @@ export default function TaskList({ tasks, isLoading, onToggleTask }: TaskListPro
             )}
           </>
         )}
-        
-        <button className="text-sm text-white/60 hover:text-white/90 font-light flex items-center transition-colors mt-4 bg-black py-1.5 px-3 rounded-md border border-white/5 hover:border-white/10">
-          <Plus className="h-3.5 w-3.5 mr-1.5 opacity-70" />
-          Add new task
-        </button>
+
       </div>
     </div>
   );

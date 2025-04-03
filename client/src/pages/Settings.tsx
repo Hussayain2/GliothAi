@@ -338,7 +338,7 @@ export default function Settings() {
                   Manage your account settings
                 </p>
                 
-                <div className="space-y-6 pt-2">
+                <div className="space-y-8 pt-4">
                   <div className="space-y-2">
                     <label className="text-sm font-light text-white/80" htmlFor="email">
                       Email
@@ -683,7 +683,7 @@ export default function Settings() {
             </DialogDescription>
           </DialogHeader>
           <Form {...emailForm}>
-            <form onSubmit={emailForm.handleSubmit(onEmailSubmit)} className="space-y-4">
+            <form onSubmit={emailForm.handleSubmit(onEmailSubmit)} className="space-y-6">
               <FormField
                 control={emailForm.control}
                 name="email"
@@ -860,7 +860,7 @@ export default function Settings() {
             </DialogDescription>
           </DialogHeader>
           <Form {...whatsappForm}>
-            <form onSubmit={whatsappForm.handleSubmit(onWhatsappSubmit)} className="space-y-4">
+            <form onSubmit={whatsappForm.handleSubmit(onWhatsappSubmit)} className="space-y-6">
               <FormField
                 control={whatsappForm.control}
                 name="phoneNumber"
@@ -978,7 +978,7 @@ export default function Settings() {
             </DialogDescription>
           </DialogHeader>
           <Form {...messengerForm}>
-            <form onSubmit={messengerForm.handleSubmit(onMessengerSubmit)} className="space-y-4">
+            <form onSubmit={messengerForm.handleSubmit(onMessengerSubmit)} className="space-y-6">
               <FormField
                 control={messengerForm.control}
                 name="pageName"

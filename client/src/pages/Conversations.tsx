@@ -832,7 +832,7 @@ export default function Conversations() {
                   }`}
                   onClick={() => setActiveChannel('all')}
                 >
-                  All Messages
+                  All
                 </button>
                 <button 
                   className={`px-2.5 py-1 rounded-md text-xs font-light whitespace-nowrap transition-colors duration-200 ${
