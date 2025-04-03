@@ -12,14 +12,9 @@ import { Eye, EyeOff } from "lucide-react";
 
 // Form validation schema
 const signUpSchema = z.object({
-  username: z.string().min(3, "Username must be at least 3 characters"),
   displayName: z.string().min(1, "Display name is required"),
   email: z.string().email("Please enter a valid email"),
-  password: z.string().min(8, "Password must be at least 8 characters"),
-  confirmPassword: z.string().min(8, "Please confirm your password")
-}).refine((data) => data.password === data.confirmPassword, {
-  message: "Passwords do not match",
-  path: ["confirmPassword"],
+  password: z.string().min(8, "Password must be at least 8 characters")
 });
 
 type SignUpFormValues = z.infer<typeof signUpSchema>;
@@ -29,17 +24,16 @@ export default function SignUp() {
   const { toast } = useToast();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  // Only need to show/hide the password field
+  
 
   // Initialize form
   const form = useForm<SignUpFormValues>({
     resolver: zodResolver(signUpSchema),
     defaultValues: {
-      username: "",
       displayName: "",
       email: "",
       password: "",
-      confirmPassword: "",
     }
   });
 
@@ -49,7 +43,7 @@ export default function SignUp() {
     
     try {
       const response = await apiRequest("POST", "/api/auth/register", {
-        username: values.username,
+        username: values.email.split('@')[0], // Generate username from email
         displayName: values.displayName,
         email: values.email,
         password: values.password,
@@ -109,24 +103,6 @@ export default function SignUp() {
               <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
                 <FormField
                   control={form.control}
-                  name="username"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel className="text-white/70">Username</FormLabel>
-                      <FormControl>
-                        <Input 
-                          placeholder="Enter a username" 
-                          className="bg-zinc-900 border-white/5 text-white/80"
-                          {...field} 
-                        />
-                      </FormControl>
-                      <FormMessage className="text-red-400" />
-                    </FormItem>
-                  )}
-                />
-
-                <FormField
-                  control={form.control}
                   name="displayName"
                   render={({ field }) => (
                     <FormItem>
@@ -182,34 +158,6 @@ export default function SignUp() {
                             className="absolute right-3 top-1/2 -translate-y-1/2 text-white/40 hover:text-white/60"
                           >
                             {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                          </button>
-                        </div>
-                      </FormControl>
-                      <FormMessage className="text-red-400" />
-                    </FormItem>
-                  )}
-                />
-
-                <FormField
-                  control={form.control}
-                  name="confirmPassword"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel className="text-white/70">Confirm Password</FormLabel>
-                      <FormControl>
-                        <div className="relative">
-                          <Input 
-                            type={showConfirmPassword ? "text" : "password"}
-                            placeholder="Confirm your password" 
-                            className="bg-zinc-900 border-white/5 text-white/80 pr-10"
-                            {...field} 
-                          />
-                          <button 
-                            type="button"
-                            onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                            className="absolute right-3 top-1/2 -translate-y-1/2 text-white/40 hover:text-white/60"
-                          >
-                            {showConfirmPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                           </button>
                         </div>
                       </FormControl>

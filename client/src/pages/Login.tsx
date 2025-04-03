@@ -12,7 +12,7 @@ import { Eye, EyeOff } from "lucide-react";
 
 // Form validation schema
 const loginSchema = z.object({
-  username: z.string().min(1, "Username is required"),
+  email: z.string().email("Please enter a valid email"),
   password: z.string().min(1, "Password is required"),
 });
 
@@ -28,7 +28,7 @@ export default function Login() {
   const form = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
     defaultValues: {
-      username: "",
+      email: "",
       password: "",
     }
   });
@@ -39,7 +39,7 @@ export default function Login() {
     
     try {
       const response = await apiRequest("POST", "/api/auth/login", {
-        username: values.username,
+        username: values.email, // Server still expects username field, but we use email
         password: values.password,
       });
       
@@ -54,7 +54,7 @@ export default function Login() {
       } else {
         toast({
           title: "Login failed",
-          description: "Invalid username or password",
+          description: "Invalid email or password",
           variant: "destructive",
         });
       }
@@ -96,13 +96,14 @@ export default function Login() {
               <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
                 <FormField
                   control={form.control}
-                  name="username"
+                  name="email"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel className="text-white/70">Username</FormLabel>
+                      <FormLabel className="text-white/70">Email</FormLabel>
                       <FormControl>
                         <Input 
-                          placeholder="Enter your username" 
+                          type="email"
+                          placeholder="Enter your email" 
                           className="bg-zinc-900 border-white/5 text-white/80"
                           {...field} 
                         />
