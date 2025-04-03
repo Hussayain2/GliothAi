@@ -389,12 +389,6 @@ export default function Conversations() {
           <div className="flex items-center gap-3">
             {/* Email account dialog */}
             <Dialog open={isEmailDialogOpen} onOpenChange={setIsEmailDialogOpen}>
-              <DialogTrigger asChild>
-                <button className="flex items-center gap-1.5 py-1.5 px-3 bg-zinc-950 border border-white/5 hover:bg-zinc-900 transition-colors duration-200 rounded-md text-white/40 hover:text-white/70 text-xs font-light">
-                  <Mail className="h-3.5 w-3.5" />
-                  Connect Email
-                </button>
-              </DialogTrigger>
               <DialogContent className="sm:max-w-[500px] bg-zinc-950 border-white/5 text-white">
                 <DialogHeader>
                   <DialogTitle className="text-white">
@@ -573,12 +567,6 @@ export default function Conversations() {
             
             {/* WhatsApp account dialog */}
             <Dialog open={isWhatsappDialogOpen} onOpenChange={setIsWhatsappDialogOpen}>
-              <DialogTrigger asChild>
-                <button className="flex items-center gap-1.5 py-1.5 px-3 bg-zinc-950 border border-white/5 hover:bg-zinc-900 transition-colors duration-200 rounded-md text-white/40 hover:text-white/70 text-xs font-light">
-                  <MessageCircle className="h-3.5 w-3.5" />
-                  Connect WhatsApp
-                </button>
-              </DialogTrigger>
               <DialogContent className="sm:max-w-[500px] bg-zinc-950 border-white/5 text-white">
                 <DialogHeader>
                   <DialogTitle className="text-white">
@@ -697,12 +685,6 @@ export default function Conversations() {
             
             {/* Messenger account dialog */}
             <Dialog open={isMessengerDialogOpen} onOpenChange={setIsMessengerDialogOpen}>
-              <DialogTrigger asChild>
-                <button className="flex items-center gap-1.5 py-1.5 px-3 bg-zinc-950 border border-white/5 hover:bg-zinc-900 transition-colors duration-200 rounded-md text-white/40 hover:text-white/70 text-xs font-light">
-                  <Facebook className="h-3.5 w-3.5" />
-                  Connect Messenger
-                </button>
-              </DialogTrigger>
               <DialogContent className="sm:max-w-[500px] bg-zinc-950 border-white/5 text-white">
                 <DialogHeader>
                   <DialogTitle className="text-white">
@@ -818,11 +800,6 @@ export default function Conversations() {
                 </Form>
               </DialogContent>
             </Dialog>
-            
-            <button className="flex items-center gap-1.5 py-1.5 px-3 bg-zinc-950 border border-white/5 hover:bg-zinc-900 transition-colors duration-200 rounded-md text-white/40 hover:text-white/70 text-xs font-light">
-              <Plus className="h-3.5 w-3.5" />
-              New Message
-            </button>
           </div>
         </div>
         
