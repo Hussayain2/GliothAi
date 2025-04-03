@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Link, useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -24,7 +24,8 @@ export default function Login() {
   const { toast } = useToast();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
-  const [showSuccessAnimation, setShowSuccessAnimation] = useState(false);
+  const [showHolographicBlocks, setShowHolographicBlocks] = useState(false);
+  const [loginSuccess, setLoginSuccess] = useState(false);
 
   // Initialize form
   const form = useForm<LoginFormValues>({
@@ -34,6 +35,17 @@ export default function Login() {
       password: "",
     }
   });
+
+  // Effect to redirect after successful login animation
+  useEffect(() => {
+    if (loginSuccess) {
+      const timer = setTimeout(() => {
+        setLocation("/assistant");
+      }, 2000);
+      
+      return () => clearTimeout(timer);
+    }
+  }, [loginSuccess, setLocation]);
 
   // Form submission handler
   const onSubmit = async (values: LoginFormValues) => {
@@ -49,9 +61,13 @@ export default function Login() {
       });
       
       if (response.ok) {
-        // Show success animation instead of toast
-        setShowSuccessAnimation(true);
-        // We'll redirect in the onAnimationComplete callback
+        toast({
+          title: "Welcome back",
+          description: "Login successful",
+        });
+        // Show holographic blocks animation and set login success
+        setShowHolographicBlocks(true);
+        setLoginSuccess(true);
       } else {
         toast({
           title: "Login failed",
@@ -71,22 +87,17 @@ export default function Login() {
     }
   };
 
-  // Handle completion of success animation
-  const handleAnimationComplete = () => {
-    setLocation("/assistant");
-  };
-
   return (
-    <div className="min-h-screen bg-black text-white flex flex-col font-sans antialiased">
-      {/* Success animation */}
-      <SuccessAnimation 
-        show={showSuccessAnimation} 
-        message="Welcome Back" 
-        onAnimationComplete={handleAnimationComplete} 
-      />
+    <div className="min-h-screen bg-black text-white flex flex-col font-sans antialiased relative overflow-hidden">
+      {/* Holographic blocks animation */}
+      {showHolographicBlocks && (
+        <div className="absolute inset-0 z-10">
+          <HolographicBlocks animate={true} blockCount={30} color="#ffffff" />
+        </div>
+      )}
       
       {/* Header with logo */}
-      <header className="bg-black/80 backdrop-blur-xl border-b border-white/5 px-4 py-3">
+      <header className="bg-black/80 backdrop-blur-xl border-b border-white/5 px-4 py-3 relative z-20">
         <div className="max-w-7xl mx-auto flex justify-between items-center">
           <Link href="/">
             <div className="flex items-center cursor-pointer">
@@ -97,7 +108,7 @@ export default function Login() {
       </header>
 
       {/* Login form container */}
-      <div className="flex-1 flex items-center justify-center px-4 py-12">
+      <div className="flex-1 flex items-center justify-center px-4 py-12 relative z-20">
         <div className="w-full max-w-md">
           <div className="text-center mb-8">
             <h1 className="text-2xl font-light mb-2">Sign in to Glioth</h1>

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Link, useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -9,7 +9,7 @@ import { z } from "zod";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import { Eye, EyeOff } from "lucide-react";
-import SuccessAnimation from "@/components/effects/SuccessAnimation";
+import HolographicBlocks from "@/components/effects/HolographicBlocks";
 
 // Form validation schema
 const signUpSchema = z.object({
@@ -25,8 +25,19 @@ export default function SignUp() {
   const { toast } = useToast();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
-  const [showSuccessAnimation, setShowSuccessAnimation] = useState(false);
+  const [showHolographicBlocks, setShowHolographicBlocks] = useState(false);
+  const [signupSuccess, setSignupSuccess] = useState(false);
   
+  // Effect to redirect after successful signup animation
+  useEffect(() => {
+    if (signupSuccess) {
+      const timer = setTimeout(() => {
+        setLocation("/assistant");
+      }, 2000);
+      
+      return () => clearTimeout(timer);
+    }
+  }, [signupSuccess, setLocation]);
 
   // Initialize form
   const form = useForm<SignUpFormValues>({
@@ -53,11 +64,12 @@ export default function SignUp() {
       if (response.ok) {
         toast({
           title: "Account created",
-          description: "Your account has been created successfully. You're now signed in.",
+          description: "Your account has been created successfully",
         });
         
-        // Redirect to assistant page after successful registration
-        setLocation("/assistant");
+        // Show holographic blocks animation and set signup success
+        setShowHolographicBlocks(true);
+        setSignupSuccess(true);
       } else {
         const errorData = await response.json();
         toast({
@@ -79,9 +91,16 @@ export default function SignUp() {
   };
 
   return (
-    <div className="min-h-screen bg-black text-white flex flex-col font-sans antialiased">
+    <div className="min-h-screen bg-black text-white flex flex-col font-sans antialiased relative overflow-hidden">
+      {/* Holographic blocks animation */}
+      {showHolographicBlocks && (
+        <div className="absolute inset-0 z-10">
+          <HolographicBlocks animate={true} blockCount={30} color="#ffffff" />
+        </div>
+      )}
+      
       {/* Header with logo */}
-      <header className="bg-black/80 backdrop-blur-xl border-b border-white/5 px-4 py-3">
+      <header className="bg-black/80 backdrop-blur-xl border-b border-white/5 px-4 py-3 relative z-20">
         <div className="max-w-7xl mx-auto flex justify-between items-center">
           <Link href="/">
             <div className="flex items-center cursor-pointer">
@@ -92,7 +111,7 @@ export default function SignUp() {
       </header>
 
       {/* Sign-up form container */}
-      <div className="flex-1 flex items-center justify-center px-4 py-12">
+      <div className="flex-1 flex items-center justify-center px-4 py-12 relative z-20">
         <div className="w-full max-w-md">
           <div className="text-center mb-8">
             <h1 className="text-2xl font-light mb-2">Create your account</h1>
