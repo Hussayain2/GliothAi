@@ -1,7 +1,9 @@
-// @ts-nocheck - Disable TypeScript checking for this file to allow for CommonJS imports
-// Import using CommonJS require
-const Imap = require('imap');
+// Import as ESM
+import * as ImapModule from 'imap';
 import { simpleParser } from 'mailparser';
+
+// Create IMAP constructor properly
+const Imap = ImapModule.default || ImapModule;
 import { storage } from '../storage';
 import { EmailAccount } from '@shared/schema';
 import { getRandomColor } from '../utils';
