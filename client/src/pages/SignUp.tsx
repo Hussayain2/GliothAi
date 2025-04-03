@@ -25,7 +25,6 @@ export default function SignUp() {
   const { toast } = useToast();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
-  const [showHolographicBlocks, setShowHolographicBlocks] = useState(false);
   const [signupSuccess, setSignupSuccess] = useState(false);
   
   // Effect to redirect after successful signup animation
@@ -67,8 +66,7 @@ export default function SignUp() {
           description: "Your account has been created successfully",
         });
         
-        // Show holographic blocks animation and set signup success
-        setShowHolographicBlocks(true);
+        // Set signup success to trigger redirect
         setSignupSuccess(true);
       } else {
         const errorData = await response.json();
@@ -92,12 +90,10 @@ export default function SignUp() {
 
   return (
     <div className="min-h-screen bg-black text-white flex flex-col font-sans antialiased relative overflow-hidden">
-      {/* Holographic blocks animation */}
-      {showHolographicBlocks && (
-        <div className="absolute inset-0 z-10">
-          <HolographicBlocks animate={true} blockCount={30} color="#ffffff" />
-        </div>
-      )}
+      {/* Holographic blocks animation - always visible */}
+      <div className="absolute inset-0 z-10">
+        <HolographicBlocks animate={true} blockCount={25} color="#ffffff" />
+      </div>
       
       {/* Header with logo */}
       <header className="bg-black/80 backdrop-blur-xl border-b border-white/5 px-4 py-3 relative z-20">

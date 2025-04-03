@@ -24,7 +24,6 @@ export default function Login() {
   const { toast } = useToast();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
-  const [showHolographicBlocks, setShowHolographicBlocks] = useState(false);
   const [loginSuccess, setLoginSuccess] = useState(false);
 
   // Initialize form
@@ -65,8 +64,7 @@ export default function Login() {
           title: "Welcome back",
           description: "Login successful",
         });
-        // Show holographic blocks animation and set login success
-        setShowHolographicBlocks(true);
+        // Set login success to trigger redirect
         setLoginSuccess(true);
       } else {
         toast({
@@ -89,12 +87,10 @@ export default function Login() {
 
   return (
     <div className="min-h-screen bg-black text-white flex flex-col font-sans antialiased relative overflow-hidden">
-      {/* Holographic blocks animation */}
-      {showHolographicBlocks && (
-        <div className="absolute inset-0 z-10">
-          <HolographicBlocks animate={true} blockCount={30} color="#ffffff" />
-        </div>
-      )}
+      {/* Holographic blocks animation - always visible */}
+      <div className="absolute inset-0 z-10">
+        <HolographicBlocks animate={true} blockCount={25} color="#ffffff" />
+      </div>
       
       {/* Header with logo */}
       <header className="bg-black/80 backdrop-blur-xl border-b border-white/5 px-4 py-3 relative z-20">
