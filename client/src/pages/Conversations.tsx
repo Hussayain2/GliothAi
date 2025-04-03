@@ -75,11 +75,9 @@ const customViewSchema = insertCustomViewSchema.omit({ userId: true }).extend({
   icon: z.string().default("folder"),
   color: z.string().default("#FFFFFF"),
   filters: z.object({
-    category: z.string().optional(),
+    description: z.string().min(1, "Description is required"),
     keywords: z.array(z.string()).optional(),
-    channelType: z.string().optional(),
   }).optional().default({}),
-  isDefault: z.boolean().default(false),
   sortOrder: z.number().default(0),
 });
 
@@ -154,11 +152,9 @@ export default function Conversations() {
       icon: "folder",
       color: "#FFFFFF",
       filters: {
-        category: "",
+        description: "",
         keywords: [],
-        channelType: "",
       },
-      isDefault: false,
       sortOrder: 0,
     },
   });
@@ -965,11 +961,9 @@ export default function Conversations() {
                           icon: "folder",
                           color: "#FFFFFF",
                           filters: {
-                            category: "",
+                            description: "",
                             keywords: [],
-                            channelType: "",
                           },
-                          isDefault: false,
                           sortOrder: 0,
                         });
                       }}
@@ -980,7 +974,7 @@ export default function Conversations() {
                   <DialogContent className="sm:max-w-[500px] bg-zinc-950 border-white/5 text-white">
                     <DialogHeader>
                       <DialogTitle className="text-white">
-                        {selectedCustomView ? "Edit View" : "Create New View"}
+                        {selectedCustomView ? "Edit View" : "Create View"}
                       </DialogTitle>
                       <DialogDescription className="text-white/60">
                         {selectedCustomView 
@@ -995,7 +989,7 @@ export default function Conversations() {
                           name="name"
                           render={({ field }) => (
                             <FormItem>
-                              <FormLabel className="text-white/80">View Name</FormLabel>
+                              <FormLabel className="text-white/80">Name</FormLabel>
                               <FormControl>
                                 <Input 
                                   placeholder="e.g., Patient Inquiries" 
@@ -1010,40 +1004,19 @@ export default function Conversations() {
                         
                         <FormField
                           control={customViewForm.control}
-                          name="filters.category"
+                          name="filters.description"
                           render={({ field }) => (
                             <FormItem>
-                              <FormLabel className="text-white/80">Category Filter (Optional)</FormLabel>
+                              <FormLabel className="text-white/80">Description</FormLabel>
                               <FormControl>
                                 <Input 
-                                  placeholder="e.g., patient, billing, appointment" 
+                                  placeholder="e.g., Patient inquiries about treatments and medication" 
                                   {...field} 
                                   className="bg-zinc-900 border-white/10 text-white"
                                 />
                               </FormControl>
                               <FormDescription className="text-white/40">
-                                Enter a category to filter conversations by
-                              </FormDescription>
-                              <FormMessage />
-                            </FormItem>
-                          )}
-                        />
-                        
-                        <FormField
-                          control={customViewForm.control}
-                          name="filters.channelType"
-                          render={({ field }) => (
-                            <FormItem>
-                              <FormLabel className="text-white/80">Channel Type (Optional)</FormLabel>
-                              <FormControl>
-                                <Input 
-                                  placeholder="e.g., email, whatsapp, sms" 
-                                  {...field} 
-                                  className="bg-zinc-900 border-white/10 text-white"
-                                />
-                              </FormControl>
-                              <FormDescription className="text-white/40">
-                                Filter by communication channel
+                                Describe what kinds of conversations should appear in this view
                               </FormDescription>
                               <FormMessage />
                             </FormItem>
@@ -1185,11 +1158,9 @@ export default function Conversations() {
                                   icon: view.icon || "folder",
                                   color: view.color || "#FFFFFF",
                                   filters: {
-                                    category: view.filters?.category || "",
+                                    description: view.filters?.description || "",
                                     keywords: view.filters?.keywords || [],
-                                    channelType: view.filters?.channelType || "",
                                   },
-                                  isDefault: view.isDefault || false,
                                   sortOrder: view.sortOrder || 0,
                                 });
                                 setIsCustomViewDialogOpen(true);
