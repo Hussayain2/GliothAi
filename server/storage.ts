@@ -6,7 +6,8 @@ import {
   messages, type Message, type InsertMessage,
   conversations, type Conversation, type InsertConversation,
   forms, type Form, type InsertForm,
-  tasks, type Task, type InsertTask
+  tasks, type Task, type InsertTask,
+  customViews, type CustomView, type InsertCustomView
 } from "@shared/schema";
 
 // Interface defining storage methods
@@ -63,6 +64,13 @@ export interface IStorage {
   getTask(id: number): Promise<Task | undefined>;
   createTask(task: InsertTask): Promise<Task>;
   updateTask(id: number, updates: Partial<Task>): Promise<Task | undefined>;
+  
+  // Custom view methods
+  getCustomViews(userId: number): Promise<CustomView[]>;
+  getCustomView(id: number): Promise<CustomView | undefined>;
+  createCustomView(view: InsertCustomView): Promise<CustomView>;
+  updateCustomView(id: number, updates: Partial<CustomView>): Promise<CustomView | undefined>;
+  deleteCustomView(id: number): Promise<boolean>;
 }
 
 // In-memory storage implementation
@@ -75,6 +83,7 @@ export class MemStorage implements IStorage {
   private messages: Map<number, Message>;
   private forms: Map<number, Form>;
   private tasks: Map<number, Task>;
+  private customViews: Map<number, CustomView>;
   
   private currentUserId: number;
   private currentEmailAccountId: number;
@@ -84,6 +93,7 @@ export class MemStorage implements IStorage {
   private currentMessageId: number;
   private currentFormId: number;
   private currentTaskId: number;
+  private currentCustomViewId: number;
 
   constructor() {
     this.users = new Map();
@@ -94,6 +104,7 @@ export class MemStorage implements IStorage {
     this.messages = new Map();
     this.forms = new Map();
     this.tasks = new Map();
+    this.customViews = new Map();
     
     this.currentUserId = 1;
     this.currentEmailAccountId = 1;
@@ -103,6 +114,7 @@ export class MemStorage implements IStorage {
     this.currentMessageId = 1;
     this.currentFormId = 1;
     this.currentTaskId = 1;
+    this.currentCustomViewId = 1;
     
     // Initialize with a demo user
     this.createUser({
@@ -235,6 +247,40 @@ export class MemStorage implements IStorage {
       isCompleted: true,
       priority: "normal",
       relatedTo: { type: "conversation", id: 3 }
+    });
+    
+    // Initialize with sample custom views
+    this.createCustomView({
+      userId: 1,
+      name: "Sales",
+      icon: "briefcase",
+      color: "#4F46E5",
+      filters: { category: "sales" },
+      isDefault: false,
+      sortOrder: 1
+    });
+    
+    this.createCustomView({
+      userId: 1,
+      name: "New Customers",
+      icon: "user-plus",
+      color: "#10B981",
+      filters: { keywords: ["new", "inquiry", "first"] },
+      isDefault: false,
+      sortOrder: 2
+    });
+    
+    this.createCustomView({
+      userId: 1,
+      name: "Finance",
+      icon: "dollar-sign",
+      color: "#F59E0B",
+      filters: { 
+        category: "finance", 
+        keywords: ["invoice", "payment", "bill"] 
+      },
+      isDefault: false,
+      sortOrder: 3
     });
   }
 
@@ -647,6 +693,65 @@ export class MemStorage implements IStorage {
     const updatedTask = { ...task, ...updates };
     this.tasks.set(id, updatedTask);
     return updatedTask;
+  }
+  
+  // CUSTOM VIEW METHODS
+  async getCustomViews(userId: number): Promise<CustomView[]> {
+    return Array.from(this.customViews.values())
+      .filter(view => view.userId === userId)
+      .sort((a, b) => {
+        // Sort by sort order first
+        const sortOrderA = a.sortOrder ?? 0;
+        const sortOrderB = b.sortOrder ?? 0;
+        if (sortOrderA !== sortOrderB) {
+          return sortOrderA - sortOrderB;
+        }
+        // Then by creation date
+        const dateA = a.createdAt ? new Date(a.createdAt).getTime() : 0;
+        const dateB = b.createdAt ? new Date(b.createdAt).getTime() : 0;
+        return dateB - dateA;
+      });
+  }
+  
+  async getCustomView(id: number): Promise<CustomView | undefined> {
+    return this.customViews.get(id);
+  }
+  
+  async createCustomView(insertCustomView: InsertCustomView): Promise<CustomView> {
+    const id = this.currentCustomViewId++;
+    const now = new Date();
+    
+    const customView: CustomView = {
+      ...insertCustomView,
+      id,
+      createdAt: now,
+      updatedAt: now,
+      icon: insertCustomView.icon || "folder",
+      color: insertCustomView.color || "#FFFFFF",
+      isDefault: insertCustomView.isDefault || false,
+      sortOrder: insertCustomView.sortOrder || 0
+    };
+    
+    this.customViews.set(id, customView);
+    return customView;
+  }
+  
+  async updateCustomView(id: number, updates: Partial<CustomView>): Promise<CustomView | undefined> {
+    const customView = this.customViews.get(id);
+    if (!customView) return undefined;
+    
+    const updatedCustomView = {
+      ...customView,
+      ...updates,
+      updatedAt: new Date()
+    };
+    
+    this.customViews.set(id, updatedCustomView);
+    return updatedCustomView;
+  }
+  
+  async deleteCustomView(id: number): Promise<boolean> {
+    return this.customViews.delete(id);
   }
 }
 

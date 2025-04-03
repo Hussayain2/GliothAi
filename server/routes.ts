@@ -11,12 +11,14 @@ import {
   insertEmailAccountSchema,
   insertWhatsappAccountSchema,
   insertMessengerAccountSchema,
+  insertCustomViewSchema,
   AssistantRequest,
   InsertTask,
   Task,
   EmailAccount,
   WhatsappAccount,
-  MessengerAccount
+  MessengerAccount,
+  CustomView
 } from "@shared/schema";
 import { processAssistantMessage, generateConversationReply, analyzeConversation } from "./ai/openai";
 

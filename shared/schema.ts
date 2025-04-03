@@ -243,6 +243,33 @@ export type InsertWhatsappAccount = z.infer<typeof insertWhatsappAccountSchema>;
 export type MessengerAccount = typeof messengerAccounts.$inferSelect;
 export type InsertMessengerAccount = z.infer<typeof insertMessengerAccountSchema>;
 
+// CUSTOM VIEW MODEL
+export const customViews = pgTable("custom_views", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").notNull().references(() => users.id),
+  name: text("name").notNull(),
+  icon: text("icon").default("folder"), // Use lucide-react icon names
+  color: text("color").default("#FFFFFF"),
+  filters: jsonb("filters").notNull(), // Store filters as JSON
+  isDefault: boolean("is_default").default(false),
+  sortOrder: integer("sort_order").default(0),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
+export const insertCustomViewSchema = createInsertSchema(customViews).pick({
+  userId: true,
+  name: true,
+  icon: true,
+  color: true,
+  filters: true,
+  isDefault: true,
+  sortOrder: true,
+});
+
+export type CustomView = typeof customViews.$inferSelect;
+export type InsertCustomView = z.infer<typeof insertCustomViewSchema>;
+
 // Request and Response types for AI
 export interface AssistantRequest {
   message: string;

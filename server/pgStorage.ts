@@ -6,7 +6,8 @@ import {
   forms, type Form, type InsertForm,
   tasks, type Task, type InsertTask,
   whatsappAccounts, type WhatsappAccount, type InsertWhatsappAccount,
-  messengerAccounts, type MessengerAccount, type InsertMessengerAccount
+  messengerAccounts, type MessengerAccount, type InsertMessengerAccount,
+  customViews, type CustomView, type InsertCustomView
 } from "@shared/schema";
 import { IStorage } from "./storage";
 import { db } from "./db";
@@ -480,5 +481,63 @@ export class PgStorage implements IStorage {
       .returning()
       .execute();
     return result[0];
+  }
+  
+  // CUSTOM VIEW METHODS
+  async getCustomViews(userId: number): Promise<CustomView[]> {
+    return await db.select()
+      .from(customViews)
+      .where(eq(customViews.userId, userId))
+      .orderBy(asc(customViews.sortOrder), desc(customViews.createdAt))
+      .execute();
+  }
+  
+  async getCustomView(id: number): Promise<CustomView | undefined> {
+    const result = await db.select()
+      .from(customViews)
+      .where(eq(customViews.id, id))
+      .execute();
+    return result[0];
+  }
+  
+  async createCustomView(view: InsertCustomView): Promise<CustomView> {
+    const now = new Date();
+    const viewWithDates = {
+      ...view,
+      createdAt: now,
+      updatedAt: now,
+      icon: view.icon || "folder",
+      color: view.color || "#FFFFFF",
+      isDefault: view.isDefault || false,
+      sortOrder: view.sortOrder || 0
+    };
+    
+    const result = await db.insert(customViews)
+      .values(viewWithDates)
+      .returning()
+      .execute();
+    return result[0];
+  }
+  
+  async updateCustomView(id: number, updates: Partial<CustomView>): Promise<CustomView | undefined> {
+    const updatesWithTimestamp = {
+      ...updates,
+      updatedAt: new Date()
+    };
+    
+    const result = await db.update(customViews)
+      .set(updatesWithTimestamp)
+      .where(eq(customViews.id, id))
+      .returning()
+      .execute();
+    return result[0];
+  }
+  
+  async deleteCustomView(id: number): Promise<boolean> {
+    const result = await db.delete(customViews)
+      .where(eq(customViews.id, id))
+      .execute();
+    // Check if any rows were affected by the delete operation
+    return result && Array.isArray(result) && result.length > 0;
   }
 }
