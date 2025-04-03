@@ -7,6 +7,7 @@ import Conversations from "@/pages/Conversations";
 import Forms from "@/pages/Forms";
 import Tasks from "@/pages/Tasks";
 import Settings from "@/pages/Settings";
+import EmailAccounts from "@/pages/EmailAccounts";
 import Landing from "@/pages/Landing";
 import Login from "@/pages/Login";
 import SignUp from "@/pages/SignUp";
@@ -44,6 +45,7 @@ function Router() {
                 <Route path="/forms" component={Forms} />
                 <Route path="/tasks" component={Tasks} />
                 <Route path="/settings" component={Settings} />
+                <Route path="/email-accounts" component={EmailAccounts} />
                 <Route component={NotFound} />
               </Switch>
             </div>

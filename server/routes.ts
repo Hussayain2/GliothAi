@@ -8,9 +8,11 @@ import {
   insertMessageSchema, 
   insertFormSchema, 
   insertTaskSchema,
+  insertEmailAccountSchema,
   AssistantRequest,
   InsertTask,
-  Task
+  Task,
+  EmailAccount
 } from "@shared/schema";
 import { processAssistantMessage, generateConversationReply, analyzeConversation } from "./ai/openai";
 
@@ -535,6 +537,258 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error('Task update error:', error);
       res.status(400).json({ message: 'Invalid task data', error: String(error) });
+    }
+  });
+
+  // EMAIL ACCOUNT ENDPOINTS
+  app.get('/api/email-accounts', async (req: Request, res: Response) => {
+    try {
+      // Get the current user ID from the session
+      const userId = (req.session && req.session.userId) ? req.session.userId : undefined;
+      
+      if (!userId) {
+        return res.status(401).json({ message: 'Authentication required' });
+      }
+      
+      const accounts = await storage.getEmailAccounts(userId);
+      
+      // Don't return password in the response
+      const accountsWithoutPassword = accounts.map(account => {
+        const { password, ...accountWithoutPassword } = account;
+        return accountWithoutPassword;
+      });
+      
+      res.json(accountsWithoutPassword);
+    } catch (error) {
+      console.error('Error fetching email accounts:', error);
+      res.status(500).json({ message: 'Failed to fetch email accounts' });
+    }
+  });
+  
+  app.get('/api/email-accounts/:id', async (req: Request, res: Response) => {
+    try {
+      const id = parseInt(req.params.id);
+      if (isNaN(id)) {
+        return res.status(400).json({ message: 'Invalid email account ID' });
+      }
+      
+      const userId = (req.session && req.session.userId) ? req.session.userId : undefined;
+      
+      if (!userId) {
+        return res.status(401).json({ message: 'Authentication required' });
+      }
+      
+      const account = await storage.getEmailAccount(id);
+      
+      if (!account || account.userId !== userId) {
+        return res.status(404).json({ message: 'Email account not found' });
+      }
+      
+      // Don't return password in the response
+      const { password, ...accountWithoutPassword } = account;
+      res.json(accountWithoutPassword);
+    } catch (error) {
+      console.error('Error fetching email account:', error);
+      res.status(500).json({ message: 'Failed to fetch email account' });
+    }
+  });
+  
+  app.post('/api/email-accounts', async (req: Request, res: Response) => {
+    try {
+      const userId = (req.session && req.session.userId) ? req.session.userId : undefined;
+      
+      if (!userId) {
+        return res.status(401).json({ message: 'Authentication required' });
+      }
+      
+      // Validate the request body
+      const validatedData = insertEmailAccountSchema.parse({
+        ...req.body,
+        userId
+      });
+      
+      // Create the email account
+      const account = await storage.createEmailAccount(validatedData);
+      
+      // Don't return password in the response
+      const { password, ...accountWithoutPassword } = account;
+      res.status(201).json(accountWithoutPassword);
+    } catch (error) {
+      console.error('Error creating email account:', error);
+      res.status(400).json({ message: 'Invalid email account data' });
+    }
+  });
+  
+  app.patch('/api/email-accounts/:id', async (req: Request, res: Response) => {
+    try {
+      const id = parseInt(req.params.id);
+      if (isNaN(id)) {
+        return res.status(400).json({ message: 'Invalid email account ID' });
+      }
+      
+      const userId = (req.session && req.session.userId) ? req.session.userId : undefined;
+      
+      if (!userId) {
+        return res.status(401).json({ message: 'Authentication required' });
+      }
+      
+      // Make sure the account belongs to the user
+      const account = await storage.getEmailAccount(id);
+      if (!account || account.userId !== userId) {
+        return res.status(404).json({ message: 'Email account not found' });
+      }
+      
+      // Update the account
+      const updatedAccount = await storage.updateEmailAccount(id, req.body);
+      
+      if (!updatedAccount) {
+        return res.status(404).json({ message: 'Email account not found' });
+      }
+      
+      // Don't return password in the response
+      const { password, ...accountWithoutPassword } = updatedAccount;
+      res.json(accountWithoutPassword);
+    } catch (error) {
+      console.error('Error updating email account:', error);
+      res.status(400).json({ message: 'Invalid email account data' });
+    }
+  });
+  
+  app.delete('/api/email-accounts/:id', async (req: Request, res: Response) => {
+    try {
+      const id = parseInt(req.params.id);
+      if (isNaN(id)) {
+        return res.status(400).json({ message: 'Invalid email account ID' });
+      }
+      
+      const userId = (req.session && req.session.userId) ? req.session.userId : undefined;
+      
+      if (!userId) {
+        return res.status(401).json({ message: 'Authentication required' });
+      }
+      
+      // Make sure the account belongs to the user
+      const account = await storage.getEmailAccount(id);
+      if (!account || account.userId !== userId) {
+        return res.status(404).json({ message: 'Email account not found' });
+      }
+      
+      // Delete the account
+      const success = await storage.deleteEmailAccount(id);
+      
+      if (!success) {
+        return res.status(500).json({ message: 'Failed to delete email account' });
+      }
+      
+      res.status(204).end();
+    } catch (error) {
+      console.error('Error deleting email account:', error);
+      res.status(500).json({ message: 'Failed to delete email account' });
+    }
+  });
+  
+  app.post('/api/email-accounts/:id/test', async (req: Request, res: Response) => {
+    try {
+      const id = parseInt(req.params.id);
+      if (isNaN(id)) {
+        return res.status(400).json({ message: 'Invalid email account ID' });
+      }
+      
+      const userId = (req.session && req.session.userId) ? req.session.userId : undefined;
+      
+      if (!userId) {
+        return res.status(401).json({ message: 'Authentication required' });
+      }
+      
+      // Make sure the account belongs to the user
+      const account = await storage.getEmailAccount(id);
+      if (!account || account.userId !== userId) {
+        return res.status(404).json({ message: 'Email account not found' });
+      }
+      
+      // Import the email service dynamically to avoid circular dependency
+      const { testEmailConnection } = await import('./email/emailService');
+      
+      // Test the connection
+      const success = await testEmailConnection(id);
+      
+      res.json({ success });
+    } catch (error) {
+      console.error('Error testing email connection:', error);
+      res.status(500).json({ message: 'Failed to test email connection' });
+    }
+  });
+  
+  app.post('/api/email-accounts/:id/fetch', async (req: Request, res: Response) => {
+    try {
+      const id = parseInt(req.params.id);
+      if (isNaN(id)) {
+        return res.status(400).json({ message: 'Invalid email account ID' });
+      }
+      
+      const userId = (req.session && req.session.userId) ? req.session.userId : undefined;
+      
+      if (!userId) {
+        return res.status(401).json({ message: 'Authentication required' });
+      }
+      
+      // Make sure the account belongs to the user
+      const account = await storage.getEmailAccount(id);
+      if (!account || account.userId !== userId) {
+        return res.status(404).json({ message: 'Email account not found' });
+      }
+      
+      // Import the email service dynamically to avoid circular dependency
+      const { fetchInboxMessages } = await import('./email/emailService');
+      
+      // Fetch the emails (limit can be specified in the request body)
+      const limit = req.body.limit || 50;
+      const emails = await fetchInboxMessages(id, limit);
+      
+      res.json(emails);
+    } catch (error) {
+      console.error('Error fetching emails:', error);
+      res.status(500).json({ message: 'Failed to fetch emails' });
+    }
+  });
+  
+  app.post('/api/email-accounts/:id/import', async (req: Request, res: Response) => {
+    try {
+      const id = parseInt(req.params.id);
+      if (isNaN(id)) {
+        return res.status(400).json({ message: 'Invalid email account ID' });
+      }
+      
+      const userId = (req.session && req.session.userId) ? req.session.userId : undefined;
+      
+      if (!userId) {
+        return res.status(401).json({ message: 'Authentication required' });
+      }
+      
+      // Make sure the account belongs to the user
+      const account = await storage.getEmailAccount(id);
+      if (!account || account.userId !== userId) {
+        return res.status(404).json({ message: 'Email account not found' });
+      }
+      
+      // Import the email service dynamically to avoid circular dependency
+      const { fetchInboxMessages, importEmailsAsConversations } = await import('./email/emailService');
+      
+      // Fetch the emails
+      const limit = req.body.limit || 20; // Lower limit for import to avoid overload
+      const emails = await fetchInboxMessages(id, limit);
+      
+      // Import the emails as conversations
+      const count = await importEmailsAsConversations(id, emails);
+      
+      res.json({ 
+        success: true, 
+        count,
+        message: `Successfully imported ${count} email conversations`
+      });
+    } catch (error) {
+      console.error('Error importing emails:', error);
+      res.status(500).json({ message: 'Failed to import emails as conversations' });
     }
   });
 

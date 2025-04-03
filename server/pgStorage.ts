@@ -1,5 +1,6 @@
 import { 
   users, type User, type InsertUser,
+  emailAccounts, type EmailAccount, type InsertEmailAccount,
   messages, type Message, type InsertMessage,
   conversations, type Conversation, type InsertConversation,
   forms, type Form, type InsertForm,
@@ -24,6 +25,78 @@ export class PgStorage implements IStorage {
 
   async createUser(user: InsertUser): Promise<User> {
     const result = await db.insert(users).values(user).returning();
+    return result[0];
+  }
+  
+  // EMAIL ACCOUNT METHODS
+  async getEmailAccounts(userId: number): Promise<EmailAccount[]> {
+    return await db.select()
+      .from(emailAccounts)
+      .where(eq(emailAccounts.userId, userId))
+      .orderBy(desc(emailAccounts.updatedAt))
+      .execute();
+  }
+  
+  async getEmailAccount(id: number): Promise<EmailAccount | undefined> {
+    const result = await db.select()
+      .from(emailAccounts)
+      .where(eq(emailAccounts.id, id))
+      .execute();
+    return result[0];
+  }
+  
+  async createEmailAccount(email: InsertEmailAccount): Promise<EmailAccount> {
+    const now = new Date();
+    const emailWithDates = {
+      ...email,
+      createdAt: now,
+      updatedAt: now,
+      connectionStatus: 'disconnected',
+      lastSyncTime: null,
+      error: null
+    };
+    
+    const result = await db.insert(emailAccounts)
+      .values(emailWithDates)
+      .returning()
+      .execute();
+    return result[0];
+  }
+  
+  async updateEmailAccount(id: number, updates: Partial<EmailAccount>): Promise<EmailAccount | undefined> {
+    const updatesWithTimestamp = {
+      ...updates,
+      updatedAt: new Date()
+    };
+    
+    const result = await db.update(emailAccounts)
+      .set(updatesWithTimestamp)
+      .where(eq(emailAccounts.id, id))
+      .returning()
+      .execute();
+    return result[0];
+  }
+  
+  async deleteEmailAccount(id: number): Promise<boolean> {
+    const result = await db.delete(emailAccounts)
+      .where(eq(emailAccounts.id, id))
+      .execute();
+    // Check if any rows were affected by the delete operation
+    return result && Array.isArray(result) && result.length > 0;
+  }
+  
+  async updateEmailConnectionStatus(id: number, status: string, error?: string): Promise<EmailAccount | undefined> {
+    const updates = {
+      connectionStatus: status,
+      error: error || null,
+      updatedAt: new Date()
+    };
+    
+    const result = await db.update(emailAccounts)
+      .set(updates)
+      .where(eq(emailAccounts.id, id))
+      .returning()
+      .execute();
     return result[0];
   }
   

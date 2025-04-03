@@ -22,6 +22,37 @@ export const insertUserSchema = createInsertSchema(users).pick({
   avatarBg: true,
 });
 
+// EMAIL ACCOUNT MODEL
+export const emailAccounts = pgTable("email_accounts", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").notNull().references(() => users.id),
+  email: text("email").notNull(),
+  host: text("host").notNull(),
+  port: integer("port").notNull(),
+  username: text("username").notNull(),
+  password: text("password").notNull(),
+  useSSL: boolean("use_ssl").default(true),
+  active: boolean("active").default(true),
+  lastSyncTime: timestamp("last_sync_time"),
+  displayName: text("display_name"),
+  connectionStatus: text("connection_status").default("disconnected"), // 'connected', 'disconnected', 'error'
+  error: text("error"),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
+export const insertEmailAccountSchema = createInsertSchema(emailAccounts).pick({
+  userId: true,
+  email: true,
+  host: true,
+  port: true,
+  username: true,
+  password: true,
+  useSSL: true,
+  active: true,
+  displayName: true,
+});
+
 // MESSAGE MODEL
 export const messages = pgTable("messages", {
   id: serial("id").primaryKey(),
@@ -140,6 +171,9 @@ export const insertTaskSchema = createInsertSchema(tasks).pick({
 // Types
 export type User = typeof users.$inferSelect;
 export type InsertUser = z.infer<typeof insertUserSchema>;
+
+export type EmailAccount = typeof emailAccounts.$inferSelect;
+export type InsertEmailAccount = z.infer<typeof insertEmailAccountSchema>;
 
 export type Message = typeof messages.$inferSelect;
 export type InsertMessage = z.infer<typeof insertMessageSchema>;

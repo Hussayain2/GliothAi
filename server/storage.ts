@@ -1,5 +1,6 @@
 import { 
   users, type User, type InsertUser,
+  emailAccounts, type EmailAccount, type InsertEmailAccount,
   messages, type Message, type InsertMessage,
   conversations, type Conversation, type InsertConversation,
   forms, type Form, type InsertForm,
@@ -12,6 +13,14 @@ export interface IStorage {
   getUser(id: number): Promise<User | undefined>;
   getUserByUsername(username: string): Promise<User | undefined>;
   createUser(user: InsertUser): Promise<User>;
+  
+  // Email account methods
+  getEmailAccounts(userId: number): Promise<EmailAccount[]>;
+  getEmailAccount(id: number): Promise<EmailAccount | undefined>;
+  createEmailAccount(emailAccount: InsertEmailAccount): Promise<EmailAccount>;
+  updateEmailAccount(id: number, updates: Partial<EmailAccount>): Promise<EmailAccount | undefined>;
+  deleteEmailAccount(id: number): Promise<boolean>;
+  updateEmailConnectionStatus(id: number, status: string, error?: string): Promise<EmailAccount | undefined>;
   
   // Conversation methods
   getConversations(userId: number): Promise<Conversation[]>;
@@ -39,12 +48,14 @@ export interface IStorage {
 // In-memory storage implementation
 export class MemStorage implements IStorage {
   private users: Map<number, User>;
+  private emailAccounts: Map<number, EmailAccount>;
   private conversations: Map<number, Conversation>;
   private messages: Map<number, Message>;
   private forms: Map<number, Form>;
   private tasks: Map<number, Task>;
   
   private currentUserId: number;
+  private currentEmailAccountId: number;
   private currentConversationId: number;
   private currentMessageId: number;
   private currentFormId: number;
@@ -52,12 +63,14 @@ export class MemStorage implements IStorage {
 
   constructor() {
     this.users = new Map();
+    this.emailAccounts = new Map();
     this.conversations = new Map();
     this.messages = new Map();
     this.forms = new Map();
     this.tasks = new Map();
     
     this.currentUserId = 1;
+    this.currentEmailAccountId = 1;
     this.currentConversationId = 1;
     this.currentMessageId = 1;
     this.currentFormId = 1;
@@ -215,6 +228,75 @@ export class MemStorage implements IStorage {
     return user;
   }
   
+  // EMAIL ACCOUNT METHODS
+  async getEmailAccounts(userId: number): Promise<EmailAccount[]> {
+    return Array.from(this.emailAccounts.values())
+      .filter(account => account.userId === userId)
+      .sort((a, b) => {
+        const dateA = a.updatedAt ? new Date(a.updatedAt).getTime() : 0;
+        const dateB = b.updatedAt ? new Date(b.updatedAt).getTime() : 0;
+        return dateB - dateA;
+      });
+  }
+  
+  async getEmailAccount(id: number): Promise<EmailAccount | undefined> {
+    return this.emailAccounts.get(id);
+  }
+  
+  async createEmailAccount(insertEmailAccount: InsertEmailAccount): Promise<EmailAccount> {
+    const id = this.currentEmailAccountId++;
+    const now = new Date();
+    
+    const emailAccount: EmailAccount = {
+      ...insertEmailAccount,
+      id,
+      lastSyncTime: null,
+      connectionStatus: 'disconnected',
+      error: null,
+      createdAt: now,
+      updatedAt: now,
+      displayName: insertEmailAccount.displayName || insertEmailAccount.email,
+      active: insertEmailAccount.active ?? true,
+      useSSL: insertEmailAccount.useSSL ?? true
+    };
+    
+    this.emailAccounts.set(id, emailAccount);
+    return emailAccount;
+  }
+  
+  async updateEmailAccount(id: number, updates: Partial<EmailAccount>): Promise<EmailAccount | undefined> {
+    const emailAccount = this.emailAccounts.get(id);
+    if (!emailAccount) return undefined;
+    
+    const updatedEmailAccount = {
+      ...emailAccount,
+      ...updates,
+      updatedAt: new Date()
+    };
+    
+    this.emailAccounts.set(id, updatedEmailAccount);
+    return updatedEmailAccount;
+  }
+  
+  async deleteEmailAccount(id: number): Promise<boolean> {
+    return this.emailAccounts.delete(id);
+  }
+  
+  async updateEmailConnectionStatus(id: number, status: string, error?: string): Promise<EmailAccount | undefined> {
+    const emailAccount = this.emailAccounts.get(id);
+    if (!emailAccount) return undefined;
+    
+    const updatedEmailAccount = {
+      ...emailAccount,
+      connectionStatus: status,
+      error: error || null,
+      updatedAt: new Date()
+    };
+    
+    this.emailAccounts.set(id, updatedEmailAccount);
+    return updatedEmailAccount;
+  }
+  
   // CONVERSATION METHODS
   async getConversations(userId: number): Promise<Conversation[]> {
     return Array.from(this.conversations.values())
@@ -237,7 +319,11 @@ export class MemStorage implements IStorage {
       id,
       lastMessage: insertConversation.lastMessage || null,
       lastMessageTime: insertConversation.lastMessageTime || null,
-      isUnread: insertConversation.isUnread || null
+      isUnread: insertConversation.isUnread !== undefined ? insertConversation.isUnread : false,
+      category: insertConversation.category || "uncategorized",
+      source: insertConversation.source || "internal",
+      keywords: insertConversation.keywords || [],
+      aiConfidence: insertConversation.aiConfidence || "0.0"
     };
     this.conversations.set(id, conversation);
     return conversation;
@@ -363,8 +449,15 @@ export class MemStorage implements IStorage {
       createdAt: new Date(),
       description: insertTask.description || null,
       dueDate: insertTask.dueDate || null,
-      isCompleted: insertTask.isCompleted || null,
-      priority: insertTask.priority || null,
+      isCompleted: insertTask.isCompleted !== undefined ? insertTask.isCompleted : false,
+      priority: insertTask.priority || "normal", 
+      status: insertTask.status || "pending",
+      taskType: insertTask.taskType || "todo",
+      meetingLink: insertTask.meetingLink || null,
+      meetingPlatform: insertTask.meetingPlatform || null,
+      startTime: insertTask.startTime || null,
+      endTime: insertTask.endTime || null,
+      participants: insertTask.participants || null, 
       relatedTo: insertTask.relatedTo || null
     };
     this.tasks.set(id, task);
