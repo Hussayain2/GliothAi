@@ -137,7 +137,16 @@ export default function Conversations() {
   const importEmailsMutation = useMutation({
     mutationFn: async (id: number) => {
       const res = await apiRequest('POST', `/api/email-accounts/${id}/import`);
-      if (!res.ok) throw new Error('Failed to import emails');
+      if (!res.ok) {
+        // Try to get a more detailed error message from the response
+        try {
+          const errorData = await res.json();
+          throw new Error(errorData.message || 'Failed to import emails');
+        } catch (e) {
+          // If we can't parse the response, use a generic error
+          throw new Error('Failed to import emails');
+        }
+      }
       return await res.json();
     },
     onSuccess: (data) => {
@@ -148,11 +157,23 @@ export default function Conversations() {
       queryClient.invalidateQueries({ queryKey: ['/api/conversations'] });
     },
     onError: (error) => {
+      // Format specific error messages to be more user-friendly
+      let errorMessage = error.message;
+      
+      if (errorMessage.includes('Invalid credentials')) {
+        errorMessage = 'Invalid email credentials. For Gmail, try using an app password.';
+      } else if (errorMessage.includes('self-signed certificate')) {
+        errorMessage = 'Server uses an untrusted certificate. Try a different email provider.';
+      }
+      
       toast({
         title: "Failed to import emails",
-        description: error.message,
+        description: errorMessage,
         variant: "destructive",
       });
+      
+      // Refresh email accounts to show the updated error status
+      queryClient.invalidateQueries({ queryKey: ['/api/email-accounts'] });
     }
   });
 
@@ -201,6 +222,15 @@ export default function Conversations() {
                   <DialogTitle className="text-white">Connect Email Account</DialogTitle>
                   <DialogDescription className="text-white/60">
                     Connect your email account to import conversations. We use IMAP to access your emails without storing them permanently.
+                    <div className="mt-2 p-2 bg-zinc-900 rounded border border-white/10 text-xs">
+                      <p className="font-medium mb-1 text-amber-300">Tips for connecting email:</p>
+                      <ul className="list-disc list-inside space-y-1">
+                        <li>For Gmail: Use app password, not your regular password</li>
+                        <li>Common hosts: imap.gmail.com, outlook.office365.com, imap.mail.yahoo.com</li>
+                        <li>Most email services use port 993 with SSL enabled</li>
+                        <li>Username is typically your full email address</li>
+                      </ul>
+                    </div>
                   </DialogDescription>
                 </DialogHeader>
                 <Form {...form}>
@@ -311,7 +341,8 @@ export default function Conversations() {
                             />
                           </FormControl>
                           <FormDescription className="text-white/40">
-                            For Gmail, you may need an app password
+                            For Gmail or Google Workspace, use an app password (not your regular password).
+                            Visit: myaccount.google.com → Security → App passwords
                           </FormDescription>
                           <FormMessage />
                         </FormItem>
@@ -474,7 +505,16 @@ export default function Conversations() {
                                 {account.connectionStatus === 'connected' ? (
                                   <span className="text-green-400/80">Connected</span>
                                 ) : account.connectionStatus === 'error' ? (
-                                  <span className="text-red-400/80">Connection error</span>
+                                  <div>
+                                    <span className="text-red-400/80">Connection error</span>
+                                    {account.error && (
+                                      <div className="text-xs text-red-400/70 mt-1 max-w-[200px] truncate" title={account.error}>
+                                        {account.error.includes('Invalid credentials') ? 
+                                          'Invalid password (try an app password)' : 
+                                          account.error}
+                                      </div>
+                                    )}
+                                  </div>
                                 ) : (
                                   <span className="text-white/30">Disconnected</span>
                                 )}
