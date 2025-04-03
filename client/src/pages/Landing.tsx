@@ -51,10 +51,10 @@ export default function Landing() {
             <a href="#security" className="text-sm text-white/70 hover:text-white transition-colors">Security</a>
           </div>
           <div className="flex items-center gap-3">
-            <Link href="/assistant">
+            <Link href="/login">
               <Button variant="ghost" className="text-sm font-normal hidden sm:flex text-white/70 hover:text-white">Sign in</Button>
             </Link>
-            <Link href="/assistant">
+            <Link href="/signup">
               <Button 
                 className="text-sm bg-white hover:bg-white/90 text-black border-0 font-medium transition-all"
                 size="sm"
@@ -157,7 +157,7 @@ export default function Landing() {
           
           {/* ChatGPT-inspired action buttons - exact style match */}
           <div className="flex flex-col sm:flex-row gap-2 justify-center mb-20">
-            <Link href="/assistant">
+            <Link href="/signup">
               <Button 
                 className="w-full sm:w-auto h-10 px-4 bg-white text-black hover:bg-white/95 border-0 rounded-md transition-colors"
               >

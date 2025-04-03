@@ -1,0 +1,164 @@
+import { useState } from "react";
+import { Link, useLocation } from "wouter";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
+import { useToast } from "@/hooks/use-toast";
+import { apiRequest } from "@/lib/queryClient";
+import { Eye, EyeOff } from "lucide-react";
+
+// Form validation schema
+const loginSchema = z.object({
+  username: z.string().min(1, "Username is required"),
+  password: z.string().min(1, "Password is required"),
+});
+
+type LoginFormValues = z.infer<typeof loginSchema>;
+
+export default function Login() {
+  const [, setLocation] = useLocation();
+  const { toast } = useToast();
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+
+  // Initialize form
+  const form = useForm<LoginFormValues>({
+    resolver: zodResolver(loginSchema),
+    defaultValues: {
+      username: "",
+      password: "",
+    }
+  });
+
+  // Form submission handler
+  const onSubmit = async (values: LoginFormValues) => {
+    setIsSubmitting(true);
+    
+    try {
+      const response = await apiRequest("POST", "/api/auth/login", {
+        username: values.username,
+        password: values.password,
+      });
+      
+      if (response.ok) {
+        toast({
+          title: "Success",
+          description: "You've been signed in successfully",
+        });
+        
+        // Redirect to assistant page after successful login
+        setLocation("/assistant");
+      } else {
+        toast({
+          title: "Login failed",
+          description: "Invalid username or password",
+          variant: "destructive",
+        });
+      }
+    } catch (error) {
+      console.error("Login error:", error);
+      toast({
+        title: "Something went wrong",
+        description: "There was an error signing in. Please try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-black text-white flex flex-col font-sans antialiased">
+      {/* Header with logo */}
+      <header className="bg-black/80 backdrop-blur-xl border-b border-white/5 px-4 py-3">
+        <div className="max-w-7xl mx-auto flex justify-between items-center">
+          <Link href="/">
+            <div className="flex items-center cursor-pointer">
+              <span className="text-2xl glioth-logo">Glioth</span>
+            </div>
+          </Link>
+        </div>
+      </header>
+
+      {/* Login form container */}
+      <div className="flex-1 flex items-center justify-center px-4 py-12">
+        <div className="w-full max-w-md">
+          <div className="text-center mb-8">
+            <h1 className="text-2xl font-light mb-2">Sign in to Glioth</h1>
+            <p className="text-white/60 text-sm">Access your clinic's integrated AI interface</p>
+          </div>
+
+          <div className="bg-zinc-950 border border-white/10 rounded-lg p-6 shadow-lg">
+            <Form {...form}>
+              <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+                <FormField
+                  control={form.control}
+                  name="username"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel className="text-white/70">Username</FormLabel>
+                      <FormControl>
+                        <Input 
+                          placeholder="Enter your username" 
+                          className="bg-zinc-900 border-white/5 text-white/80"
+                          {...field} 
+                        />
+                      </FormControl>
+                      <FormMessage className="text-red-400" />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="password"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel className="text-white/70">Password</FormLabel>
+                      <FormControl>
+                        <div className="relative">
+                          <Input 
+                            type={showPassword ? "text" : "password"}
+                            placeholder="Enter your password" 
+                            className="bg-zinc-900 border-white/5 text-white/80 pr-10"
+                            {...field} 
+                          />
+                          <button 
+                            type="button"
+                            onClick={() => setShowPassword(!showPassword)}
+                            className="absolute right-3 top-1/2 -translate-y-1/2 text-white/40 hover:text-white/60"
+                          >
+                            {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                          </button>
+                        </div>
+                      </FormControl>
+                      <FormMessage className="text-red-400" />
+                    </FormItem>
+                  )}
+                />
+
+                <Button 
+                  type="submit" 
+                  className="w-full bg-white text-black hover:bg-white/90 border-0 mt-2"
+                  disabled={isSubmitting}
+                >
+                  {isSubmitting ? "Signing in..." : "Sign in"}
+                </Button>
+              </form>
+            </Form>
+
+            <div className="mt-6 text-center text-sm text-white/60">
+              Don't have an account?{" "}
+              <Link href="/signup">
+                <span className="text-white hover:underline cursor-pointer">Create an account</span>
+              </Link>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

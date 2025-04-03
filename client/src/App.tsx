@@ -8,6 +8,8 @@ import Forms from "@/pages/Forms";
 import Tasks from "@/pages/Tasks";
 import Settings from "@/pages/Settings";
 import Landing from "@/pages/Landing";
+import Login from "@/pages/Login";
+import SignUp from "@/pages/SignUp";
 import { MessageSquare, FileText, CalendarDays, Sparkles } from "lucide-react";
 import Sidebar from "@/components/layout/Sidebar";
 
@@ -21,8 +23,9 @@ type AgentTab = {
 function Router() {
   const [location, setLocation] = useLocation();
   
-  // Check if we're on a landing/marketing page or an app page
-  const isAppPage = !["/", "/landing"].includes(location);
+  // Check if we're on a landing/marketing page, auth page, or an app page
+  const isAppPage = !["/", "/landing", "/login", "/signup"].includes(location);
+  const isAuthPage = ["/login", "/signup"].includes(location);
 
   return (
     <>
@@ -46,6 +49,12 @@ function Router() {
             </div>
           </main>
         </div>
+      ) : isAuthPage ? (
+        // Auth page layout (no sidebar)
+        <Switch>
+          <Route path="/login" component={Login} />
+          <Route path="/signup" component={SignUp} />
+        </Switch>
       ) : (
         // Landing page layout (no sidebar)
         <Switch>
