@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "wouter";
 import { 
   Mail, 
   MessageSquare, 
@@ -153,9 +154,11 @@ export default function Settings() {
                       <Mail className="h-4 w-4 text-white/40" />
                       <span className="text-sm text-white/80">Email Inboxes</span>
                     </div>
-                    <button className="flex items-center gap-1.5 py-1.5 px-3 bg-zinc-900 border border-white/5 hover:bg-zinc-800 transition-colors duration-200 rounded-md text-white/60 hover:text-white/80 text-xs">
-                      Connect
-                    </button>
+                    <Link to="/conversations?channel=email">
+                      <button className="flex items-center gap-1.5 py-1.5 px-3 bg-zinc-900 border border-white/5 hover:bg-zinc-800 transition-colors duration-200 rounded-md text-white/60 hover:text-white/80 text-xs">
+                        Manage
+                      </button>
+                    </Link>
                   </div>
                   
                   <div className="flex items-center justify-between py-3 border-b border-white/5">

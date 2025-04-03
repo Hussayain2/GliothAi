@@ -1,8 +1,9 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import ConversationList from "../components/conversations/ConversationList";
 import ConversationDetail from "../components/conversations/ConversationDetail";
 import { Conversation, EmailAccount } from "@shared/schema";
 import { useConversations } from "@/hooks/useConversations";
+import { useLocation } from "wouter";
 import { 
   Filter, 
   Plus,
@@ -57,6 +58,11 @@ export default function Conversations() {
   const [selectedEmailAccount, setSelectedEmailAccount] = useState<EmailAccount | null>(null);
   const { toast } = useToast();
   const queryClient = useQueryClient();
+  const [_location, setLocation] = useLocation();
+  
+  // Get URL parameters
+  const params = new URLSearchParams(window.location.search);
+  const channelParam = params.get('channel');
   
   const {
     conversations,
@@ -73,6 +79,17 @@ export default function Conversations() {
     getSuggestedReply,
     isSuggestingReply
   } = useConversations();
+  
+  // Set active channel based on URL parameter if present
+  useEffect(() => {
+    if (channelParam && ['all', 'email', 'sms', 'whatsapp', 'internal'].includes(channelParam)) {
+      setActiveChannel(channelParam);
+      
+      // Clear the URL parameter to avoid maintaining state in URL
+      // This prevents the channel from being re-selected on page refresh
+      setLocation('/conversations');
+    }
+  }, [channelParam, setActiveChannel, setLocation]);
   
   // Fetch email accounts
   const { data: emailAccounts, isLoading: isLoadingEmailAccounts } = useQuery({
