@@ -82,7 +82,7 @@ export default function Forms() {
     <div className="h-full flex flex-col">
       <div className="h-full flex flex-col bg-black text-white">
         <div className="p-4 border-b border-white/5 flex justify-between items-center">
-          <h2 className="text-lg font-light text-white/90">Forms & Invoices</h2>
+          <h2 className="text-lg font-light text-white/90">Forms</h2>
           <div className="flex space-x-2">
             <button 
               className="flex items-center gap-1.5 py-1.5 px-3 bg-zinc-950 border border-white/5 hover:bg-zinc-900 text-white/40 hover:text-white/70 transition-colors duration-200 rounded-md text-xs font-light"

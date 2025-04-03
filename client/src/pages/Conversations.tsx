@@ -822,7 +822,7 @@ export default function Conversations() {
             
             {/* Channels */}
             <div className="p-3 border-b border-white/5">
-              <div className="text-xs text-white/40 font-light mb-2">Channels</div>
+              <div className="text-xs text-white/40 font-light mb-2">Views</div>
               <div className="flex overflow-x-auto space-x-2 py-1">
                 <button 
                   className={`px-2.5 py-1 rounded-md text-xs font-light whitespace-nowrap transition-colors duration-200 ${

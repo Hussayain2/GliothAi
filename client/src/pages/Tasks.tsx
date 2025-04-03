@@ -154,7 +154,7 @@ export default function Tasks() {
     <div className="h-full flex flex-col">
       <div className="h-full flex flex-col bg-black text-white">
         <div className="p-4 border-b border-white/5 flex justify-between items-center">
-          <h2 className="text-lg font-light text-white">Tasks & Calendar</h2>
+          <h2 className="text-lg font-light text-white">Tasks</h2>
           <div className="flex space-x-2">
             <button 
               className="flex items-center gap-1.5 py-1.5 px-3 bg-zinc-900 border border-white/5 hover:bg-zinc-800 text-white/60 hover:text-white/80 transition-colors duration-200 rounded-md text-xs"
