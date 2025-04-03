@@ -968,7 +968,7 @@ export default function Conversations() {
                         });
                       }}
                     >
-                      <FolderPlus className="h-3.5 w-3.5 text-white/40" />
+                      <Plus className="h-3.5 w-3.5 text-white/40" />
                     </Button>
                   </DialogTrigger>
                   <DialogContent className="sm:max-w-[500px] bg-zinc-950 border-white/5 text-white">
@@ -1066,8 +1066,8 @@ export default function Conversations() {
                 </Dialog>
               </div>
               
-              <div className="flex overflow-x-auto space-x-2 py-1">
-                {/* Default channels/views */}
+              <div className="flex flex-wrap gap-2 py-1">
+                {/* All conversations button */}
                 <button 
                   className={`px-2.5 py-1 rounded-md text-xs font-light whitespace-nowrap transition-colors duration-200 ${
                     activeChannel === 'all' && activeCustomView === null
@@ -1081,51 +1081,12 @@ export default function Conversations() {
                 >
                   All
                 </button>
-                <button 
-                  className={`px-2.5 py-1 rounded-md text-xs font-light whitespace-nowrap transition-colors duration-200 ${
-                    activeChannel === 'email' && activeCustomView === null
-                      ? 'bg-zinc-900 text-white/90 border border-white/10' 
-                      : 'bg-zinc-950 text-white/40 hover:text-white/70 border border-white/5'
-                  }`}
-                  onClick={() => {
-                    setActiveChannel('email');
-                    setActiveCustomView(null);
-                  }}
-                >
-                  Email
-                </button>
-                <button 
-                  className={`px-2.5 py-1 rounded-md text-xs font-light whitespace-nowrap transition-colors duration-200 ${
-                    activeChannel === 'sms' && activeCustomView === null
-                      ? 'bg-zinc-900 text-white/90 border border-white/10' 
-                      : 'bg-zinc-950 text-white/40 hover:text-white/70 border border-white/5'
-                  }`}
-                  onClick={() => {
-                    setActiveChannel('sms');
-                    setActiveCustomView(null);
-                  }}
-                >
-                  SMS
-                </button>
-                <button 
-                  className={`px-2.5 py-1 rounded-md text-xs font-light whitespace-nowrap transition-colors duration-200 ${
-                    activeChannel === 'whatsapp' && activeCustomView === null
-                      ? 'bg-zinc-900 text-white/90 border border-white/10' 
-                      : 'bg-zinc-950 text-white/40 hover:text-white/70 border border-white/5'
-                  }`}
-                  onClick={() => {
-                    setActiveChannel('whatsapp');
-                    setActiveCustomView(null);
-                  }}
-                >
-                  WhatsApp
-                </button>
                 
                 {/* Custom views */}
                 {customViews && customViews.length > 0 && customViews.map((view) => (
                   <div key={view.id} className="relative group">
                     <button 
-                      className={`px-2.5 py-1 rounded-md text-xs font-light whitespace-nowrap transition-colors duration-200 flex items-center gap-1 ${
+                      className={`px-2.5 py-1 rounded-md text-xs font-light whitespace-nowrap transition-colors duration-200 ${
                         activeCustomView === view.id
                           ? 'bg-zinc-900 text-white/90 border border-white/10' 
                           : 'bg-zinc-950 text-white/40 hover:text-white/70 border border-white/5'
@@ -1135,8 +1096,7 @@ export default function Conversations() {
                         setActiveChannel('all'); // Reset channel filter when using custom view
                       }}
                     >
-                      <Folder className="h-3 w-3" />
-                      <span>{view.name}</span>
+                      {view.name}
                     </button>
                     <div className="absolute -right-1 -top-1 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
                       <Popover>
