@@ -1,5 +1,6 @@
 import { Link, useLocation } from "wouter";
-import { useAuth } from "@/context/AuthContext";
+import { useContext } from "react";
+import { AppContext } from "@/context/AppContext";
 import { 
   MessageSquare, 
   FileText, 
@@ -10,7 +11,7 @@ import {
 
 export default function Sidebar() {
   const [location] = useLocation();
-  const { user } = useAuth();
+  const { currentUser } = useContext(AppContext);
   
   const isActive = (path: string) => {
     return location === path;

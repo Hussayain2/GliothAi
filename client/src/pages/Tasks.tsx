@@ -23,9 +23,8 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useForm } from "react-hook-form";
 import { Switch } from "@/components/ui/switch";
-import { useState } from "react";
-import { useAuth } from "@/context/AuthContext";
-import { User } from "@shared/schema";
+import { useState, useContext } from "react";
+import { AppContext } from "@/context/AppContext";
 import * as chrono from 'chrono-node';
 
 // Parse natural language date/time strings like "12mar 2-4pm" or "tomorrow 9am"
@@ -62,7 +61,7 @@ function parseDateTimeString(input: string): { dueDate?: Date, startTime?: Date,
 
 export default function Tasks() {
   const [isAddTaskOpen, setIsAddTaskOpen] = useState(false);
-  const { user } = useAuth();
+  const { currentUser } = useContext(AppContext);
   
   const {
     currentDate,
@@ -103,25 +102,11 @@ export default function Tasks() {
   
   // Handle form submission
   const onSubmit = (data: z.infer<typeof taskFormSchema>) => {
-    if (!user || !user.id) {
+    if (!currentUser) {
       console.error("User not authenticated");
-      // Wait for user data to be available
-      const checkUser = setInterval(() => {
-        if (user && user.id) {
-          clearInterval(checkUser);
-          submitTaskWithUser(data, user);
-        }
-      }, 300);
-      // Set a timeout to prevent infinite checking
-      setTimeout(() => clearInterval(checkUser), 5000);
       return;
     }
     
-    submitTaskWithUser(data, user);
-  };
-  
-  // Helper function to submit task with a valid user
-  const submitTaskWithUser = (data: z.infer<typeof taskFormSchema>, user: User) => {
     // Prepare task data
     let dueDate: Date | undefined = undefined;
     let startTime: Date | undefined = undefined;
@@ -145,7 +130,7 @@ export default function Tasks() {
       dueDate: dueDate,
       meetingPlatform: data.meetingPlatform,
       meetingLink: data.meetingLink,
-      userId: user.id,
+      userId: currentUser.id,
       startTime,
       endTime,
     };
