@@ -15,10 +15,14 @@ interface CalendarProps {
   view: "day" | "week" | "month";
   getTasksForDate: (date: Date) => Task[];
   isLoading: boolean;
+  onTimeBlockClick?: (date: Date, hour?: number) => void;
 }
 
-export default function Calendar({ currentDate, view, getTasksForDate, isLoading }: CalendarProps) {
+export default function Calendar({ currentDate, view, getTasksForDate, isLoading, onTimeBlockClick }: CalendarProps) {
   const [calendarDays, setCalendarDays] = useState<Date[]>([]);
+  const [isDragging, setIsDragging] = useState(false);
+  const [dragStartHour, setDragStartHour] = useState<number | null>(null);
+  const [dragEndHour, setDragEndHour] = useState<number | null>(null);
   
   // Generate calendar days based on the current view
   useEffect(() => {
@@ -40,6 +44,45 @@ export default function Calendar({ currentDate, view, getTasksForDate, isLoading
     
     setCalendarDays(days);
   }, [currentDate, view]);
+  
+  // Add global mouse up handler to end dragging
+  useEffect(() => {
+    // Handler for mouse up anywhere in the document
+    const handleGlobalMouseUp = () => {
+      if (isDragging && dragStartHour !== null && dragEndHour !== null) {
+        const startHour = Math.min(dragStartHour, dragEndHour);
+        const endHour = Math.max(dragStartHour, dragEndHour);
+        
+        // Create a date at the start hour
+        if (onTimeBlockClick) {
+          const date = new Date(currentDate);
+          date.setHours(startHour);
+          date.setMinutes(0);
+          
+          // Open task dialog with the time range
+          onTimeBlockClick(date, startHour);
+        }
+        
+        // Reset drag state
+        setIsDragging(false);
+        setDragStartHour(null);
+        setDragEndHour(null);
+      } else if (isDragging) {
+        // Just reset the drag state if we didn't have both start and end
+        setIsDragging(false);
+        setDragStartHour(null);
+        setDragEndHour(null);
+      }
+    };
+    
+    // Add the event listener
+    document.addEventListener('mouseup', handleGlobalMouseUp);
+    
+    // Clean up
+    return () => {
+      document.removeEventListener('mouseup', handleGlobalMouseUp);
+    };
+  }, [isDragging, dragStartHour, dragEndHour, currentDate, onTimeBlockClick]);
   
   // Format event time
   const formatEventTime = (dateStr: string | Date) => {
@@ -234,12 +277,55 @@ export default function Calendar({ currentDate, view, getTasksForDate, isLoading
           
           {/* Hour lines */}
           <div className="absolute left-16 right-0 top-0 h-full">
-            {timeSlots.map((time, index) => (
-              <div 
-                key={index} 
-                className="h-16 border-b border-white/5"
-              />
-            ))}
+            {timeSlots.map((time, index) => {
+              const hour = 7 + index;
+              const isDraggedOver = isDragging && 
+                dragStartHour !== null && 
+                hour >= Math.min(dragStartHour, dragEndHour || dragStartHour) && 
+                hour <= Math.max(dragStartHour, dragEndHour || dragStartHour);
+              
+              return (
+                <div 
+                  key={index} 
+                  className={`h-16 border-b border-white/5 cursor-pointer transition-colors
+                    ${isDraggedOver ? 'bg-white/10' : 'hover:bg-white/5'}`}
+                  onClick={() => onTimeBlockClick && onTimeBlockClick(currentDate, hour)}
+                  onMouseDown={() => {
+                    setIsDragging(true);
+                    setDragStartHour(hour);
+                    setDragEndHour(hour);
+                  }}
+                  onMouseOver={() => {
+                    if (isDragging) {
+                      setDragEndHour(hour);
+                    }
+                  }}
+                  onMouseUp={() => {
+                    if (isDragging && dragStartHour !== null && dragEndHour !== null) {
+                      // Get start and end hours in the correct order
+                      const startHour = Math.min(dragStartHour, dragEndHour);
+                      const endHour = Math.max(dragStartHour, dragEndHour);
+                      
+                      // Call the click handler with the date and selected time range
+                      // We'll use the start hour for the time, but also provide the duration
+                      if (onTimeBlockClick) {
+                        const date = new Date(currentDate);
+                        date.setHours(startHour);
+                        date.setMinutes(0);
+                        
+                        // Open task dialog with the selected time range
+                        onTimeBlockClick(date, startHour);
+                        
+                        // Reset drag state
+                        setIsDragging(false);
+                        setDragStartHour(null);
+                        setDragEndHour(null);
+                      }
+                    }
+                  }}
+                />
+              );
+            })}
             
             {/* Current time indicator */}
             {isSameDay(currentDate, new Date()) && (
@@ -330,8 +416,10 @@ export default function Calendar({ currentDate, view, getTasksForDate, isLoading
             return (
               <div 
                 key={day.toString()} 
-                className={`rounded-md border border-white/5 p-2 overflow-y-auto h-48
-                  ${isTodayDate ? 'bg-zinc-900 border-white/10' : 'bg-zinc-950'}`}
+                className={`rounded-md border border-white/5 p-2 overflow-y-auto h-48 cursor-pointer
+                  ${isTodayDate ? 'bg-zinc-900 border-white/10' : 'bg-zinc-950'} 
+                  hover:bg-zinc-800 transition-colors`}
+                onClick={() => onTimeBlockClick && onTimeBlockClick(day, 9)}
               >
                 {/* Events for this day */}
                 {dayTasks.length === 0 ? (
@@ -402,7 +490,9 @@ export default function Calendar({ currentDate, view, getTasksForDate, isLoading
               key={day.toString()} 
               className={`h-24 border border-white/5 p-1.5 overflow-hidden ${
                 !isCurrentMonth ? 'bg-black' : 'bg-zinc-950'
-              } ${isTodayDate ? 'bg-zinc-900 border-white/10' : ''}`}
+              } ${isTodayDate ? 'bg-zinc-900 border-white/10' : ''} 
+              cursor-pointer hover:bg-zinc-900 transition-colors`}
+              onClick={() => isCurrentMonth && onTimeBlockClick && onTimeBlockClick(day, 9)}
             >
               {/* Day number */}
               <div className={`text-right text-xs mb-1.5 ${

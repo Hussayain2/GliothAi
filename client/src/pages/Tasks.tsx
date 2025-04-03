@@ -17,7 +17,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Calendar as CalendarComponent } from "@/components/ui/calendar";
-import { format, addHours, parse } from "date-fns";
+import { format, addHours, parse, setHours } from "date-fns";
 import { cn } from "@/lib/utils";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -61,6 +61,8 @@ function parseDateTimeString(input: string): { dueDate?: Date, startTime?: Date,
 
 export default function Tasks() {
   const [isAddTaskOpen, setIsAddTaskOpen] = useState(false);
+  const [selectedDate, setSelectedDate] = useState<Date | null>(null);
+  const [selectedHour, setSelectedHour] = useState<number | null>(null);
   const { currentUser } = useContext(AppContext);
   
   const {
@@ -100,6 +102,69 @@ export default function Tasks() {
     }
   });
   
+  // Handle calendar block clicks
+  const handleTimeBlockClick = (date: Date, hour?: number) => {
+    // Set the selected date and hour
+    setSelectedDate(date);
+    setSelectedHour(hour || null);
+    
+    // Assign default task type based on calendar view
+    let defaultTaskType: "todo" | "event" = "todo";
+    
+    if (calendarView === "day") {
+      defaultTaskType = "event"; // Day view is for scheduled events
+    } else if (calendarView === "week") {
+      defaultTaskType = "event"; // Week view is for events
+    } else if (calendarView === "month") {
+      defaultTaskType = "todo"; // Month view is more for general tasks
+    }
+    
+    // Generate the time string based on the calendar view and selected time
+    const timeString = formatTimeBlockString(date, hour);
+    
+    // Reset the form with new default values
+    form.reset({
+      title: "",
+      description: "",
+      taskType: defaultTaskType,
+      priority: "normal",
+      dateTimeString: timeString
+    });
+    
+    // Open the add task dialog
+    setIsAddTaskOpen(true);
+  };
+  
+  // Format a date and hour into a natural language string
+  const formatTimeBlockString = (date: Date, hour?: number): string => {
+    if (!hour) {
+      // Just the date
+      return format(date, "MMMM d, yyyy");
+    }
+    
+    // Set the time in the date
+    const dateWithTime = setHours(date, hour);
+    let hourEnd;
+    
+    // If we're in day view, check if we have a dragged selection
+    if (calendarView === "day") {
+      // Get from the form - if there's a parsed end time
+      const parsedTime = parseDateTimeString(form.getValues().dateTimeString || "");
+      if (parsedTime && parsedTime.endTime) {
+        hourEnd = parsedTime.endTime;
+      } else {
+        // Default to 1 hour
+        hourEnd = setHours(date, hour + 1);
+      }
+    } else {
+      // Default to 1 hour
+      hourEnd = setHours(date, hour + 1);
+    }
+    
+    // Format as "April 3, 2025 2-3pm"
+    return `${format(date, "MMMM d, yyyy")} ${format(dateWithTime, "h")}-${format(hourEnd, "ha")}`;
+  };
+
   // Handle form submission
   const onSubmit = (data: z.infer<typeof taskFormSchema>) => {
     if (!currentUser) {
@@ -112,13 +177,37 @@ export default function Tasks() {
     let startTime: Date | undefined = undefined;
     let endTime: Date | undefined = undefined;
     
-    // Parse natural language date/time string if provided
+    // Use the selected date and time if they exist
+    if (selectedDate) {
+      dueDate = selectedDate;
+      
+      if (selectedHour !== null) {
+        // Get a default 1 hour duration
+        startTime = setHours(selectedDate, selectedHour);
+        endTime = setHours(selectedDate, selectedHour + 1);
+        
+        // For day view with drag selection, attempt to get the drag range
+        if (calendarView === "day") {
+          // Try to parse the existing dateTimeString in the form if it has a range
+          const currentTimeString = form.getValues().dateTimeString;
+          const parsedRange = parseDateTimeString(currentTimeString || "");
+          
+          if (parsedRange && parsedRange.startTime && parsedRange.endTime) {
+            // Use the drag-selected range
+            startTime = parsedRange.startTime;
+            endTime = parsedRange.endTime;
+          }
+        }
+      }
+    }
+    
+    // Override with parsed natural language date/time string if provided
     if (data.dateTimeString) {
       const parsedDates = parseDateTimeString(data.dateTimeString);
       if (parsedDates) {
-        dueDate = parsedDates.dueDate;
-        startTime = parsedDates.startTime;
-        endTime = parsedDates.endTime;
+        dueDate = parsedDates.dueDate || dueDate;
+        startTime = parsedDates.startTime || startTime;
+        endTime = parsedDates.endTime || endTime;
       }
     }
     
@@ -500,6 +589,7 @@ export default function Tasks() {
             view={calendarView}
             getTasksForDate={getTasksForDate}
             isLoading={isLoading}
+            onTimeBlockClick={handleTimeBlockClick}
           />
         </div>
         
