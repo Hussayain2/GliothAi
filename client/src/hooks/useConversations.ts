@@ -29,10 +29,27 @@ export function useConversations() {
     enabled: !!activeConversation,
   });
   
-  // Mutation for sending a message
+  // Mutation for sending a regular message
   const sendMessageMutation = useMutation({
     mutationFn: async (message: InsertMessage) => {
       const response = await apiRequest('POST', '/api/messages', message);
+      return await response.json();
+    },
+    onSuccess: () => {
+      // Invalidate and refetch messages for this conversation
+      queryClient.invalidateQueries({ 
+        queryKey: ['/api/conversations', activeConversation?.id, 'messages'] 
+      });
+      
+      // Invalidate the conversations list to update last message
+      queryClient.invalidateQueries({ queryKey: ['/api/conversations'] });
+    }
+  });
+  
+  // Mutation for sending a message through external channels
+  const sendExternalMessageMutation = useMutation({
+    mutationFn: async ({conversationId, content}: {conversationId: number, content: string}) => {
+      const response = await apiRequest('POST', `/api/conversations/${conversationId}/send`, { content });
       return await response.json();
     },
     onSuccess: () => {
@@ -67,12 +84,21 @@ export function useConversations() {
   const sendMessage = (content: string) => {
     if (!activeConversation) return;
     
-    sendMessageMutation.mutate({
-      userId: 1, // Using userId 1 for demo
-      content,
-      sender: "user",
-      conversationId: activeConversation.id
-    });
+    // For external channels like whatsapp, messenger, email - use our messaging service
+    if (['whatsapp', 'messenger', 'email'].includes(activeConversation.channelType)) {
+      sendExternalMessageMutation.mutate({
+        conversationId: activeConversation.id,
+        content
+      });
+    } else {
+      // For internal conversations, use the regular message storage
+      sendMessageMutation.mutate({
+        userId: 1, // Using userId 1 for demo
+        content,
+        sender: "user",
+        conversationId: activeConversation.id
+      });
+    }
   };
   
   // Function to get AI suggestion for reply
@@ -99,7 +125,9 @@ export function useConversations() {
     selectConversation,
     setActiveChannel,
     sendMessage,
-    isSendingMessage: sendMessageMutation.isPending,
+    isSendingMessage: sendMessageMutation.isPending || sendExternalMessageMutation.isPending,
+    isSendingExternalMessage: sendExternalMessageMutation.isPending,
+    externalSendError: sendExternalMessageMutation.error,
     suggestedReply: suggestReplyMutation.data?.reply,
     getSuggestedReply,
     isSuggestingReply: suggestReplyMutation.isPending

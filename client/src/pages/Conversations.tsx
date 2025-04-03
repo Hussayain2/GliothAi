@@ -382,7 +382,7 @@ export default function Conversations() {
     },
   });
   
-  // Message sending mutation
+  // Internal message sending mutation
   const sendMessageMutation = useMutation({
     mutationFn: (content: string) => {
       if (!activeConversation) throw new Error("No conversation selected");
@@ -400,6 +400,32 @@ export default function Conversations() {
       toast({
         title: "Failed to send message",
         description: error.message || "An error occurred while sending your message. Please try again.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  // External channel message sending mutation (WhatsApp, Messenger, Email)
+  const sendExternalMessageMutation = useMutation({
+    mutationFn: (content: string) => {
+      if (!activeConversation) throw new Error("No conversation selected");
+      return apiRequest('POST', `/api/conversations/${activeConversation.id}/send`, {
+        content
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/conversations', activeConversation?.id, 'messages'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/conversations'] });
+      
+      toast({
+        title: "Message sent",
+        description: `Your message has been sent via ${activeConversation?.channelType}.`
+      });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Failed to send message",
+        description: error.message || `An error occurred while sending your message via ${activeConversation?.channelType}. Please try again.`,
         variant: "destructive",
       });
     },
@@ -459,9 +485,15 @@ export default function Conversations() {
     setActiveConversation(conversation);
   };
   
-  // Message sending
+  // Message sending - handles both internal and external channels
   const sendMessage = (content: string) => {
-    sendMessageMutation.mutate(content);
+    if (activeConversation && ['whatsapp', 'messenger', 'email'].includes(activeConversation.channelType)) {
+      // For external channels use the external message API
+      sendExternalMessageMutation.mutate(content);
+    } else {
+      // For internal conversations, use regular messages
+      sendMessageMutation.mutate(content);
+    }
   };
   
   // Get AI-suggested reply
@@ -1353,7 +1385,9 @@ export default function Conversations() {
                 messages={messages || []}
                 isLoading={isLoadingMessages}
                 onSendMessage={sendMessage}
-                isSending={sendMessageMutation.isPending}
+                isSending={sendMessageMutation.isPending || sendExternalMessageMutation.isPending}
+                isExternalSending={sendExternalMessageMutation.isPending}
+                externalSendError={sendExternalMessageMutation.error}
                 suggestedReply={suggestedReply}
                 onGetSuggestion={getSuggestedReply}
                 isSuggesting={suggestReplyMutation.isPending}

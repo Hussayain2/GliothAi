@@ -11,8 +11,12 @@ import {
   MoreVertical,
   Paperclip,
   Smile,
-  Send
+  Send,
+  AlertCircle,
+  CheckCircle2,
+  ArrowDownCircle
 } from "lucide-react";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 
 interface ConversationDetailProps {
   conversation: Conversation;
@@ -20,6 +24,8 @@ interface ConversationDetailProps {
   isLoading: boolean;
   onSendMessage: (content: string) => void;
   isSending: boolean;
+  isExternalSending?: boolean;
+  externalSendError?: Error | null;
   suggestedReply?: string;
   onGetSuggestion: () => void;
   isSuggesting: boolean;
@@ -31,6 +37,8 @@ export default function ConversationDetail({
   isLoading,
   onSendMessage,
   isSending,
+  isExternalSending,
+  externalSendError,
   suggestedReply,
   onGetSuggestion,
   isSuggesting
@@ -175,6 +183,24 @@ export default function ConversationDetail({
       
       {/* Message input */}
       <div className="p-4 border-t border-white/5 bg-zinc-950">
+        {externalSendError && (
+          <Alert className="mb-3 bg-red-900/20 border-red-800 text-red-300">
+            <AlertCircle className="h-4 w-4 mr-2" />
+            <AlertDescription>
+              Failed to send message: {externalSendError.message || "Unknown error"}
+            </AlertDescription>
+          </Alert>
+        )}
+        
+        {isExternalSending && (
+          <Alert className="mb-3 bg-yellow-900/20 border-yellow-800 text-yellow-300">
+            <ArrowDownCircle className="h-4 w-4 mr-2 animate-pulse" />
+            <AlertDescription>
+              Sending message to {conversation.channelType}...
+            </AlertDescription>
+          </Alert>
+        )}
+        
         <form onSubmit={handleSendMessage}>
           <div className="flex items-end">
             <div className="flex-1 relative">
@@ -199,7 +225,7 @@ export default function ConversationDetail({
             <button 
               type="submit" 
               className="ml-3 p-1.5 rounded-md bg-zinc-900 border border-white/5 text-white/70 hover:text-white hover:bg-zinc-800 transition-colors disabled:opacity-50 disabled:hover:bg-zinc-900 disabled:hover:text-white/70" 
-              disabled={isSending || messageInput.trim() === ""}
+              disabled={isSending || isExternalSending || messageInput.trim() === ""}
             >
               <Send className="h-4 w-4" />
             </button>
@@ -209,7 +235,12 @@ export default function ConversationDetail({
           <span className="px-1.5 py-0.5 rounded bg-zinc-900 border border-white/5 text-white/60 mr-2">
             {conversation.channelType.charAt(0).toUpperCase() + conversation.channelType.slice(1)}
           </span>
-          <span>Replying via {conversation.channelType.charAt(0).toUpperCase() + conversation.channelType.slice(1)} • Glioth AI can suggest responses</span>
+          <span>
+            {['whatsapp', 'messenger', 'email'].includes(conversation.channelType) 
+              ? `Messages sent directly to ${conversation.channelType}` 
+              : `Replying via ${conversation.channelType.charAt(0).toUpperCase() + conversation.channelType.slice(1)}`
+            } • Glioth AI can suggest responses
+          </span>
         </div>
       </div>
     </>

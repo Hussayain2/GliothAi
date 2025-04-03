@@ -21,6 +21,8 @@ import {
   CustomView
 } from "@shared/schema";
 import { processAssistantMessage, generateConversationReply, analyzeConversation } from "./ai/openai";
+import { WebhookHandler } from './messaging/webhookHandler';
+import { MessagingService } from './messaging/messagingService';
 
 // Extend the Request interface to include session
 declare module "express" {
@@ -324,6 +326,47 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(201).json(message);
     } catch (error) {
       res.status(400).json({ message: 'Invalid message data' });
+    }
+  });
+  
+  // Send a message through external messaging platform (without storing content)
+  app.post('/api/conversations/:id/send', async (req: Request, res: Response) => {
+    try {
+      const conversationId = parseInt(req.params.id);
+      if (isNaN(conversationId)) {
+        return res.status(400).json({ message: 'Invalid conversation ID' });
+      }
+      
+      // Get user ID from session
+      const userId = (req.session && req.session.userId) ? req.session.userId : 1;
+      
+      // Extract message content from request
+      const { content } = req.body;
+      if (!content || typeof content !== 'string') {
+        return res.status(400).json({ message: 'Message content is required' });
+      }
+      
+      // Send the message through the messaging service
+      const result = await MessagingService.sendMessage(conversationId, content, userId);
+      
+      if (result.success) {
+        res.status(200).json({ 
+          success: true, 
+          externalMessageId: result.externalMessageId,
+          message: 'Message sent successfully via external platform'
+        });
+      } else {
+        res.status(500).json({ 
+          success: false, 
+          error: result.error || 'Failed to send message' 
+        });
+      }
+    } catch (error) {
+      console.error('Error sending message:', error);
+      res.status(500).json({ 
+        success: false, 
+        error: error instanceof Error ? error.message : 'An error occurred'
+      });
     }
   });
   
@@ -1451,6 +1494,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.error("Messenger webhook error:", error);
       res.sendStatus(500);
     }
+  });
+
+  // WhatsApp webhook endpoint - using our interface approach
+  app.post('/api/webhooks/whatsapp', (req: Request, res: Response) => {
+    WebhookHandler.handleWhatsAppWebhook(req, res);
+  });
+  
+  // Messenger webhook endpoint - using our interface approach
+  app.post('/api/webhooks/messenger', (req: Request, res: Response) => {
+    WebhookHandler.handleMessengerWebhook(req, res);
+  });
+  
+  // Email webhook endpoint
+  app.post('/api/webhooks/email', (req: Request, res: Response) => {
+    WebhookHandler.handleEmailWebhook(req, res);
+  });
+  
+  // Generic webhook endpoint for custom platforms
+  app.post('/api/webhooks/generic', (req: Request, res: Response) => {
+    WebhookHandler.handleGenericWebhook(req, res);
   });
 
   const httpServer = createServer(app);
