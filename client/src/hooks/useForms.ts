@@ -4,7 +4,7 @@ import { apiRequest } from "@/lib/queryClient";
 import { Form, InsertForm } from "@shared/schema";
 import { FormBlockData } from "@/components/forms/FormBlock";
 
-export type FormType = "all" | "invoice" | "form" | "template" | "contract" | "medical" | "consent";
+export type FormType = "all" | "template";
 
 export function useForms() {
   const [activeType, setActiveType] = useState<FormType>("all");

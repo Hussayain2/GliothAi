@@ -56,6 +56,7 @@ export interface IStorage {
   // Form methods
   getForms(userId: number, type?: string): Promise<Form[]>;
   getForm(id: number): Promise<Form | undefined>;
+  getFormByShareableLink(shareableLink: string): Promise<Form | undefined>;
   createForm(form: InsertForm): Promise<Form>;
   updateForm(id: number, updates: Partial<Form>): Promise<Form | undefined>;
   
@@ -605,6 +606,12 @@ export class MemStorage implements IStorage {
   
   async getForm(id: number): Promise<Form | undefined> {
     return this.forms.get(id);
+  }
+  
+  async getFormByShareableLink(shareableLink: string): Promise<Form | undefined> {
+    return Array.from(this.forms.values()).find(
+      form => form.shareableLink === shareableLink
+    );
   }
   
   async createForm(insertForm: InsertForm): Promise<Form> {

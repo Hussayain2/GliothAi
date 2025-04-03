@@ -385,12 +385,41 @@ export async function registerRoutes(app: Express): Promise<Server> {
     res.json(form);
   });
   
+  // Get form by shareable link
+  app.get('/api/forms/shared/:link', async (req: Request, res: Response) => {
+    try {
+      const shareableLink = req.params.link;
+      if (!shareableLink) {
+        return res.status(400).json({ message: 'Invalid form link' });
+      }
+      
+      const form = await storage.getFormByShareableLink(shareableLink);
+      if (!form) {
+        return res.status(404).json({ message: 'Form not found' });
+      }
+      
+      res.json(form);
+    } catch (error) {
+      console.error('Error fetching form by shareable link:', error);
+      res.status(500).json({ message: 'Failed to fetch form' });
+    }
+  });
+  
   app.post('/api/forms', async (req: Request, res: Response) => {
     try {
-      const validatedData = insertFormSchema.parse(req.body);
+      // Generate a unique shareable link if not provided
+      const formData = req.body;
+      if (!formData.shareableLink) {
+        // Create a unique ID for the form
+        const uniqueId = `form-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+        formData.shareableLink = uniqueId;
+      }
+      
+      const validatedData = insertFormSchema.parse(formData);
       const form = await storage.createForm(validatedData);
       res.status(201).json(form);
     } catch (error) {
+      console.error("Error creating form:", error);
       res.status(400).json({ message: 'Invalid form data' });
     }
   });
@@ -406,6 +435,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ message: 'Template not found' });
       }
       
+      // Create a unique ID for the form's shareable link
+      const uniqueId = `form-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+      
       // Create a new form based on the template
       const formData = {
         userId: userId,
@@ -415,7 +447,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         blocks: template.blocks,
         status: "draft",
         isTemplate: false,
-        templateId: template.id
+        templateId: template.id,
+        shareableLink: uniqueId
       };
       
       const newForm = await storage.createForm(formData);

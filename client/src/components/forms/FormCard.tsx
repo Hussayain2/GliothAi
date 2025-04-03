@@ -1,16 +1,18 @@
 import { Form } from "@shared/schema";
-import React, { useState } from "react";
+import React, { useState, useRef } from "react";
 import { 
   FileText, 
   FileEdit, 
   Download, 
   ExternalLink, 
   Copy,
+  Share2,
+  LinkIcon,
   X,
   Check
 } from "lucide-react";
 import { format, formatDistanceToNow } from "date-fns";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
@@ -21,6 +23,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { insertFormSchema } from "@shared/schema";
 import { z } from "zod";
 import { useForms } from "@/hooks/useForms";
+import { useToast } from "@/hooks/use-toast";
 
 interface FormCardProps {
   form: Form;
@@ -28,7 +31,10 @@ interface FormCardProps {
 
 export default function FormCard({ form }: FormCardProps) {
   const [isEditFormOpen, setIsEditFormOpen] = useState(false);
+  const [isShareDialogOpen, setIsShareDialogOpen] = useState(false);
   const { updateForm } = useForms();
+  const { toast } = useToast();
+  const shareableLinkRef = useRef<HTMLInputElement>(null);
   
   // Form validation schema with additional validation
   const formSchema = insertFormSchema.extend({
@@ -106,6 +112,18 @@ export default function FormCard({ form }: FormCardProps) {
     } catch (e) {
       return "recently";
     }
+  }
+  
+  const copyShareableLink = () => {
+    if (shareableLinkRef.current) {
+      shareableLinkRef.current.select();
+      document.execCommand('copy');
+      toast({
+        title: "Link copied!",
+        description: "The shareable link has been copied to your clipboard.",
+        duration: 3000,
+      });
+    }
   };
 
   return (
@@ -165,19 +183,41 @@ export default function FormCard({ form }: FormCardProps) {
           <button 
             className="p-1 text-white/40 hover:text-white/70 transition-colors"
             onClick={() => setIsEditFormOpen(true)}
+            title="Edit"
           >
             <FileEdit className="h-4 w-4" />
           </button>
+          
+          {/* Share button - always visible if form has a shareable link */}
+          {form.shareableLink && (
+            <button 
+              className="p-1 text-white/40 hover:text-white/70 transition-colors"
+              onClick={() => setIsShareDialogOpen(true)}
+              title="Share"
+            >
+              <Share2 className="h-4 w-4" />
+            </button>
+          )}
+          
           {form.type === "invoice" ? (
-            <button className="p-1 text-white/40 hover:text-white/70 transition-colors">
+            <button 
+              className="p-1 text-white/40 hover:text-white/70 transition-colors"
+              title="Download"
+            >
               <Download className="h-4 w-4" />
             </button>
           ) : form.isTemplate ? (
-            <button className="p-1 text-white/40 hover:text-white/70 transition-colors">
+            <button 
+              className="p-1 text-white/40 hover:text-white/70 transition-colors"
+              title="Clone"
+            >
               <Copy className="h-4 w-4" />
             </button>
           ) : (
-            <button className="p-1 text-white/40 hover:text-white/70 transition-colors">
+            <button 
+              className="p-1 text-white/40 hover:text-white/70 transition-colors"
+              title="Open"
+            >
               <ExternalLink className="h-4 w-4" />
             </button>
           )}
@@ -287,6 +327,71 @@ export default function FormCard({ form }: FormCardProps) {
               </DialogFooter>
             </form>
           </FormProvider>
+        </DialogContent>
+      </Dialog>
+      
+      {/* Share Dialog */}
+      <Dialog open={isShareDialogOpen} onOpenChange={setIsShareDialogOpen}>
+        <DialogContent className="bg-black border border-white/10 text-white max-w-md mx-auto">
+          <DialogHeader>
+            <DialogTitle className="text-white font-light text-xl">Share Document</DialogTitle>
+            <DialogDescription className="text-white/60">
+              Share this link with others to give them access to this document.
+            </DialogDescription>
+          </DialogHeader>
+          
+          <div className="py-4">
+            <div className="flex items-center space-x-2">
+              <div className="relative flex-1">
+                <Input
+                  ref={shareableLinkRef}
+                  value={`${window.location.origin}/shared/${form.shareableLink}`}
+                  readOnly
+                  className="bg-zinc-900 border-white/5 text-white/80 pr-10"
+                />
+                <LinkIcon className="absolute right-3 top-1/2 transform -translate-y-1/2 text-white/40 h-4 w-4" />
+              </div>
+              <Button
+                variant="outline"
+                className="bg-transparent border-white/10 text-white/70 hover:bg-zinc-900 hover:text-white"
+                onClick={copyShareableLink}
+              >
+                <Copy className="h-4 w-4 mr-2" />
+                Copy
+              </Button>
+            </div>
+            
+            <div className="mt-6 text-white/60 text-sm">
+              <p className="flex items-start">
+                <span className="bg-zinc-900 text-white/40 p-1 rounded-full inline-flex mr-2 mt-0.5">
+                  <Check className="h-3.5 w-3.5" />
+                </span>
+                <span>Anyone with this link can view the document</span>
+              </p>
+              <p className="flex items-start mt-2">
+                <span className="bg-zinc-900 text-white/40 p-1 rounded-full inline-flex mr-2 mt-0.5">
+                  <Check className="h-3.5 w-3.5" />
+                </span>
+                <span>No login required for recipients</span>
+              </p>
+              <p className="flex items-start mt-2">
+                <span className="bg-zinc-900 text-white/40 p-1 rounded-full inline-flex mr-2 mt-0.5">
+                  <Check className="h-3.5 w-3.5" />
+                </span>
+                <span>Link doesn't expire</span>
+              </p>
+            </div>
+          </div>
+          
+          <DialogFooter>
+            <Button 
+              type="button" 
+              className="bg-white/10 hover:bg-white/20 text-white border-0"
+              onClick={() => setIsShareDialogOpen(false)}
+            >
+              Done
+            </Button>
+          </DialogFooter>
         </DialogContent>
       </Dialog>
     </div>

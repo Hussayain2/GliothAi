@@ -194,6 +194,14 @@ export class PgStorage implements IStorage {
     return result[0];
   }
   
+  async getFormByShareableLink(shareableLink: string): Promise<Form | undefined> {
+    const result = await db.select()
+      .from(forms)
+      .where(eq(forms.shareableLink, shareableLink))
+      .execute();
+    return result[0];
+  }
+  
   async createForm(form: InsertForm): Promise<Form> {
     const now = new Date();
     const formWithDates = {
