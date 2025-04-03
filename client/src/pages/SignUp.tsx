@@ -9,6 +9,7 @@ import { z } from "zod";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import { Eye, EyeOff } from "lucide-react";
+import SuccessAnimation from "@/components/effects/SuccessAnimation";
 
 // Form validation schema
 const signUpSchema = z.object({
@@ -24,7 +25,7 @@ export default function SignUp() {
   const { toast } = useToast();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
-  // Only need to show/hide the password field
+  const [showSuccessAnimation, setShowSuccessAnimation] = useState(false);
   
 
   // Initialize form

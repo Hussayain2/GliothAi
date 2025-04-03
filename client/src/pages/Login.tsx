@@ -9,6 +9,7 @@ import { z } from "zod";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import { Eye, EyeOff } from "lucide-react";
+import HolographicBlocks from "@/components/effects/HolographicBlocks";
 
 // Form validation schema
 const loginSchema = z.object({
@@ -23,6 +24,7 @@ export default function Login() {
   const { toast } = useToast();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  const [showSuccessAnimation, setShowSuccessAnimation] = useState(false);
 
   // Initialize form
   const form = useForm<LoginFormValues>({
@@ -47,13 +49,9 @@ export default function Login() {
       });
       
       if (response.ok) {
-        toast({
-          title: "Success",
-          description: "You've been signed in successfully",
-        });
-        
-        // Redirect to assistant page after successful login
-        setLocation("/assistant");
+        // Show success animation instead of toast
+        setShowSuccessAnimation(true);
+        // We'll redirect in the onAnimationComplete callback
       } else {
         toast({
           title: "Login failed",
@@ -73,8 +71,20 @@ export default function Login() {
     }
   };
 
+  // Handle completion of success animation
+  const handleAnimationComplete = () => {
+    setLocation("/assistant");
+  };
+
   return (
     <div className="min-h-screen bg-black text-white flex flex-col font-sans antialiased">
+      {/* Success animation */}
+      <SuccessAnimation 
+        show={showSuccessAnimation} 
+        message="Welcome Back" 
+        onAnimationComplete={handleAnimationComplete} 
+      />
+      
       {/* Header with logo */}
       <header className="bg-black/80 backdrop-blur-xl border-b border-white/5 px-4 py-3">
         <div className="max-w-7xl mx-auto flex justify-between items-center">
