@@ -1,4 +1,4 @@
-import { pgTable, text, serial, integer, boolean, timestamp, jsonb } from "drizzle-orm/pg-core";
+import { pgTable, text, serial, integer, boolean, timestamp, jsonb, decimal } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
@@ -46,10 +46,15 @@ export const conversations = pgTable("conversations", {
   contactName: text("contact_name").notNull(),
   contactInitials: text("contact_initials").notNull(),
   contactBgColor: text("contact_bg_color").notNull(),
-  channelType: text("channel_type").notNull(), // 'email', 'sms', 'whatsapp', 'internal'
+  channelType: text("channel_type").notNull(), // 'email', 'sms', 'whatsapp', 'messenger', 'internal'
   lastMessage: text("last_message"),
   lastMessageTime: timestamp("last_message_time"),
   isUnread: boolean("is_unread").default(false),
+  // Added fields for conversation categorization
+  category: text("category").default("uncategorized"), // 'sales', 'support', 'finance', 'clinical', 'uncategorized'
+  source: text("source").default("internal"), // 'email', 'whatsapp', 'messenger', 'internal'
+  keywords: text("keywords").array(), // Keywords extracted from messages for AI categorization
+  aiConfidence: decimal("ai_confidence", { precision: 4, scale: 2 }).default("0.0"), // Confidence score of AI categorization
 });
 
 export const insertConversationSchema = createInsertSchema(conversations).pick({
@@ -61,6 +66,10 @@ export const insertConversationSchema = createInsertSchema(conversations).pick({
   lastMessage: true,
   lastMessageTime: true,
   isUnread: true,
+  category: true,
+  source: true,
+  keywords: true,
+  aiConfidence: true,
 });
 
 // FORM/INVOICE MODEL
@@ -156,4 +165,10 @@ export interface AssistantResponse {
     type: string;
     data: any;
   }[];
+}
+
+export interface ConversationAnalysisResponse {
+  category: string;
+  keywords: string[];
+  confidence: number;
 }

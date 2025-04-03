@@ -1,6 +1,12 @@
 import OpenAI from "openai";
 import { AssistantRequest, AssistantResponse } from "@shared/schema";
 
+interface ConversationAnalysisResponse {
+  category: string;
+  keywords: string[];
+  confidence: number;
+}
+
 // The newest OpenAI model is "gpt-4o" which was released May 13, 2024. Do not change this unless explicitly requested by the user
 const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY || "dummy-key-for-development" });
 
@@ -70,15 +76,16 @@ export async function generateConversationReply(
         Generate a professional, helpful response to the latest message based on the conversation history.`
       },
       ...conversationHistory.map(msg => ({
-        role: msg.sender === "user" ? "assistant" : "user" as "assistant" | "user",
+        role: msg.sender === "user" ? "assistant" as const : "user" as const,
         content: msg.content
       })),
-      { role: "user", content: `Please suggest a response to: "${userQuery}"` }
+      { role: "user" as const, content: `Please suggest a response to: "${userQuery}"` }
     ];
 
     const response = await openai.chat.completions.create({
       model: "gpt-4o",
-      messages,
+      // Type assertion to fix TypeScript error
+      messages: messages as any,
       max_tokens: 250
     });
 
@@ -86,5 +93,66 @@ export async function generateConversationReply(
   } catch (error) {
     console.error("Error generating conversation reply:", error);
     return "I couldn't generate a response. Please try again.";
+  }
+}
+
+/**
+ * Analyze a conversation and categorize it using AI
+ */
+export async function analyzeConversation(
+  messageContents: string[]
+): Promise<ConversationAnalysisResponse> {
+  try {
+    const joinedMessages = messageContents.join("\n\n");
+    
+    const response = await openai.chat.completions.create({
+      model: "gpt-4o",
+      // Type assertion to fix TypeScript error
+      messages: [
+        {
+          role: "system",
+          content: `You are an AI that specializes in categorizing conversations in a clinical setting.
+          
+          Analyze the provided conversation content and categorize it into one of these categories:
+          - support (technical issues, help requests)
+          - finance (billing, invoices, payments)
+          - clinical (patient care, medical information)
+          - sales (inquiries about services, new client requests)
+          - administrative (scheduling, general questions)
+          
+          Also extract 3-5 key keywords from the conversation that helped with categorization.
+          
+          Provide a confidence score from 0.0 to 1.0 for your categorization.
+          
+          Format your response as JSON with the following structure:
+          {
+            "category": "one of the above categories",
+            "keywords": ["keyword1", "keyword2", "keyword3"],
+            "confidence": 0.85 // a number between 0 and 1
+          }`
+        },
+        {
+          role: "user",
+          content: joinedMessages
+        }
+      ] as any,
+      response_format: { type: "json_object" }
+    });
+
+    const content = response.choices[0].message.content;
+    const parsedResponse = JSON.parse(content || "{}");
+    
+    return {
+      category: parsedResponse.category || "uncategorized",
+      keywords: parsedResponse.keywords || [],
+      confidence: parsedResponse.confidence || 0.0
+    };
+  } catch (error) {
+    console.error("Error analyzing conversation:", error);
+    return {
+      category: "uncategorized",
+      keywords: [],
+      confidence: 0.0
+    };
   }
 }

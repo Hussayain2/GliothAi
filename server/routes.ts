@@ -12,7 +12,7 @@ import {
   InsertTask,
   Task
 } from "@shared/schema";
-import { processAssistantMessage, generateConversationReply } from "./ai/openai";
+import { processAssistantMessage, generateConversationReply, analyzeConversation } from "./ai/openai";
 
 // Extend the Request interface to include session
 declare module "express" {
@@ -316,6 +316,40 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(201).json(message);
     } catch (error) {
       res.status(400).json({ message: 'Invalid message data' });
+    }
+  });
+  
+  // CONVERSATION ANALYSIS ENDPOINT
+  app.post('/api/conversations/:id/analyze', async (req: Request, res: Response) => {
+    try {
+      const conversationId = parseInt(req.params.id);
+      if (isNaN(conversationId)) {
+        return res.status(400).json({ message: 'Invalid conversation ID' });
+      }
+      
+      // Get all messages for this conversation
+      const messages = await storage.getMessages(conversationId);
+      if (messages.length === 0) {
+        return res.status(400).json({ message: 'Cannot analyze empty conversation' });
+      }
+      
+      // Extract the message contents for analysis
+      const messageContents = messages.map(msg => msg.content);
+      
+      // Use OpenAI to analyze the conversation
+      const analysis = await analyzeConversation(messageContents);
+      
+      // Update the conversation with the analysis results
+      await storage.updateConversation(conversationId, {
+        category: analysis.category,
+        keywords: analysis.keywords,
+        aiConfidence: analysis.confidence.toString() // Convert number to string
+      });
+      
+      res.json(analysis);
+    } catch (error) {
+      console.error('Error analyzing conversation:', error);
+      res.status(500).json({ message: 'Failed to analyze conversation' });
     }
   });
   
