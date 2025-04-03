@@ -23,8 +23,8 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useForm } from "react-hook-form";
 import { Switch } from "@/components/ui/switch";
-import { useState, useContext } from "react";
-import { AppContext } from "@/context/AppContext";
+import { useState } from "react";
+import { useAuth } from "@/context/AuthContext";
 import { User } from "@shared/schema";
 import * as chrono from 'chrono-node';
 
@@ -62,7 +62,7 @@ function parseDateTimeString(input: string): { dueDate?: Date, startTime?: Date,
 
 export default function Tasks() {
   const [isAddTaskOpen, setIsAddTaskOpen] = useState(false);
-  const { currentUser } = useContext(AppContext);
+  const { user } = useAuth();
   
   const {
     currentDate,
@@ -103,13 +103,13 @@ export default function Tasks() {
   
   // Handle form submission
   const onSubmit = (data: z.infer<typeof taskFormSchema>) => {
-    if (!currentUser || !currentUser.id) {
+    if (!user || !user.id) {
       console.error("User not authenticated");
       // Wait for user data to be available
       const checkUser = setInterval(() => {
-        if (currentUser && currentUser.id) {
+        if (user && user.id) {
           clearInterval(checkUser);
-          submitTaskWithUser(data, currentUser);
+          submitTaskWithUser(data, user);
         }
       }, 300);
       // Set a timeout to prevent infinite checking
@@ -117,7 +117,7 @@ export default function Tasks() {
       return;
     }
     
-    submitTaskWithUser(data, currentUser);
+    submitTaskWithUser(data, user);
   };
   
   // Helper function to submit task with a valid user

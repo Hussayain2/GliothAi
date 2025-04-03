@@ -8,8 +8,12 @@ import Forms from "@/pages/Forms";
 import Tasks from "@/pages/Tasks";
 import Settings from "@/pages/Settings";
 import Landing from "@/pages/Landing";
+import AuthPage from "@/pages/auth-page";
 import { MessageSquare, FileText, CalendarDays, Sparkles } from "lucide-react";
 import Sidebar from "@/components/layout/Sidebar";
+import { AuthProvider } from "@/context/AuthContext";
+import { AppProvider } from "@/context/AppContext";
+import { ProtectedRoute } from "@/lib/protected-route";
 
 type AgentTab = {
   name: string;
@@ -19,50 +23,55 @@ type AgentTab = {
 };
 
 function Router() {
-  const [location, setLocation] = useLocation();
-  
-  // Check if we're on a landing/marketing page or an app page
-  const isAppPage = !["/", "/landing"].includes(location);
-
   return (
-    <>
-      {isAppPage ? (
-        // App layout with sidebar for authenticated pages
-        <div className="h-screen overflow-hidden bg-black text-white flex">
-          {/* Sidebar component */}
-          <Sidebar />
+    <Switch>
+      {/* Public routes */}
+      <Route path="/auth" component={AuthPage} />
+      <Route path="/landing" component={Landing} />
+      
+      {/* Default route - redirects to app home */}
+      <Route path="/">
+        <AppLayout />
+      </Route>
+      
+      {/* 404 fallback */}
+      <Route component={NotFound} />
+    </Switch>
+  );
+}
 
-          {/* Main content - ChatGPT style content area */}
-          <main className="flex-1 overflow-hidden flex flex-col bg-black">
-            <div className="flex-1 overflow-hidden">
-              <Switch>
-                <Route path="/assistant" component={AIAssistant} />
-                <Route path="/conversations" component={Conversations} />
-                <Route path="/forms" component={Forms} />
-                <Route path="/tasks" component={Tasks} />
-                <Route path="/settings" component={Settings} />
-                <Route component={NotFound} />
-              </Switch>
-            </div>
-          </main>
+// Layout for authenticated app routes
+function AppLayout() {
+  return (
+    <div className="h-screen overflow-hidden bg-black text-white flex">
+      {/* Sidebar component */}
+      <Sidebar />
+
+      {/* Main content - ChatGPT style content area */}
+      <main className="flex-1 overflow-hidden flex flex-col bg-black">
+        <div className="flex-1 overflow-hidden">
+          <Switch>
+            <ProtectedRoute path="/" component={AIAssistant} />
+            <ProtectedRoute path="/assistant" component={AIAssistant} />
+            <ProtectedRoute path="/conversations" component={Conversations} />
+            <ProtectedRoute path="/forms" component={Forms} />
+            <ProtectedRoute path="/tasks" component={Tasks} />
+            <ProtectedRoute path="/settings" component={Settings} />
+          </Switch>
         </div>
-      ) : (
-        // Landing page layout (no sidebar)
-        <Switch>
-          <Route path="/" component={Landing} />
-          <Route path="/landing" component={Landing} />
-        </Switch>
-      )}
-    </>
+      </main>
+    </div>
   );
 }
 
 function App() {
   return (
-    <>
-      <Router />
-      <Toaster />
-    </>
+    <AuthProvider>
+      <AppProvider>
+        <Router />
+        <Toaster />
+      </AppProvider>
+    </AuthProvider>
   );
 }
 
