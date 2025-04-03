@@ -38,8 +38,11 @@ export default function Login() {
     setIsSubmitting(true);
     
     try {
+      // Extract username from email, matching the signup flow
+      const username = values.email.split('@')[0];
+      
       const response = await apiRequest("POST", "/api/auth/login", {
-        username: values.email, // Server still expects username field, but we use email
+        username: username, // Use the extracted username
         password: values.password,
       });
       
@@ -108,6 +111,7 @@ export default function Login() {
                           {...field} 
                         />
                       </FormControl>
+                      <p className="text-xs text-white/40 mt-1">We'll use the part before @ as your username</p>
                       <FormMessage className="text-red-400" />
                     </FormItem>
                   )}
