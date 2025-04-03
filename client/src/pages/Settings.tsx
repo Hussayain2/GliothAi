@@ -398,9 +398,9 @@ export default function Settings() {
           {activeTab === 'conversations' && (
             <div className="max-w-2xl mx-auto space-y-6">
               <div className="space-y-4">
-                <h3 className="text-base font-light text-white">Email Integration</h3>
+                <h3 className="text-base font-light text-white">Conversations</h3>
                 <p className="text-sm text-white/60 font-light mb-4">
-                  Sync your email accounts to manage all communications
+                  Connect your communication channels
                 </p>
                 
                 <div className="space-y-4 max-w-md">
@@ -574,9 +574,9 @@ export default function Settings() {
           {activeTab === 'forms' && (
             <div className="max-w-2xl mx-auto space-y-6">
               <div className="space-y-4">
-                <h3 className="text-base font-light text-white">Payment Integrations</h3>
+                <h3 className="text-base font-light text-white">Forms</h3>
                 <p className="text-sm text-white/60 font-light mb-4">
-                  Connect payment processors for invoices and forms
+                  Connect payment processors for forms
                 </p>
                 
                 <div className="space-y-4 max-w-md">
@@ -618,9 +618,9 @@ export default function Settings() {
           {activeTab === 'tasks' && (
             <div className="max-w-2xl mx-auto space-y-6">
               <div className="space-y-4">
-                <h3 className="text-base font-light text-white">Calendar & Meeting Tools</h3>
+                <h3 className="text-base font-light text-white">Tasks</h3>
                 <p className="text-sm text-white/60 font-light mb-4">
-                  Sync with external calendars and communication tools
+                  Sync with external calendars and meeting tools
                 </p>
                 
                 <div className="space-y-4 max-w-md">
