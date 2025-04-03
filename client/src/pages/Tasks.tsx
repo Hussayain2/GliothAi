@@ -25,6 +25,7 @@ import { useForm } from "react-hook-form";
 import { Switch } from "@/components/ui/switch";
 import { useState, useContext } from "react";
 import { AppContext } from "@/context/AppContext";
+import { User } from "@shared/schema";
 import * as chrono from 'chrono-node';
 
 // Parse natural language date/time strings like "12mar 2-4pm" or "tomorrow 9am"
@@ -102,11 +103,25 @@ export default function Tasks() {
   
   // Handle form submission
   const onSubmit = (data: z.infer<typeof taskFormSchema>) => {
-    if (!currentUser) {
+    if (!currentUser || !currentUser.id) {
       console.error("User not authenticated");
+      // Wait for user data to be available
+      const checkUser = setInterval(() => {
+        if (currentUser && currentUser.id) {
+          clearInterval(checkUser);
+          submitTaskWithUser(data, currentUser);
+        }
+      }, 300);
+      // Set a timeout to prevent infinite checking
+      setTimeout(() => clearInterval(checkUser), 5000);
       return;
     }
     
+    submitTaskWithUser(data, currentUser);
+  };
+  
+  // Helper function to submit task with a valid user
+  const submitTaskWithUser = (data: z.infer<typeof taskFormSchema>, user: User) => {
     // Prepare task data
     let dueDate: Date | undefined = undefined;
     let startTime: Date | undefined = undefined;
@@ -130,7 +145,7 @@ export default function Tasks() {
       dueDate: dueDate,
       meetingPlatform: data.meetingPlatform,
       meetingLink: data.meetingLink,
-      userId: currentUser.id,
+      userId: user.id,
       startTime,
       endTime,
     };
