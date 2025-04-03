@@ -4,7 +4,9 @@ import {
   messages, type Message, type InsertMessage,
   conversations, type Conversation, type InsertConversation,
   forms, type Form, type InsertForm,
-  tasks, type Task, type InsertTask
+  tasks, type Task, type InsertTask,
+  whatsappAccounts, type WhatsappAccount, type InsertWhatsappAccount,
+  messengerAccounts, type MessengerAccount, type InsertMessengerAccount
 } from "@shared/schema";
 import { IStorage } from "./storage";
 import { db } from "./db";
@@ -315,6 +317,150 @@ export class PgStorage implements IStorage {
     const result = await db.update(tasks)
       .set(updates)
       .where(eq(tasks.id, id))
+      .returning()
+      .execute();
+    return result[0];
+  }
+
+  // WHATSAPP ACCOUNT METHODS
+  async getWhatsappAccounts(userId: number): Promise<WhatsappAccount[]> {
+    return await db.select()
+      .from(whatsappAccounts)
+      .where(eq(whatsappAccounts.userId, userId))
+      .orderBy(desc(whatsappAccounts.updatedAt))
+      .execute();
+  }
+  
+  async getWhatsappAccount(id: number): Promise<WhatsappAccount | undefined> {
+    const result = await db.select()
+      .from(whatsappAccounts)
+      .where(eq(whatsappAccounts.id, id))
+      .execute();
+    return result[0];
+  }
+  
+  async createWhatsappAccount(account: InsertWhatsappAccount): Promise<WhatsappAccount> {
+    const now = new Date();
+    const accountWithDates = {
+      ...account,
+      createdAt: now,
+      updatedAt: now,
+      connectionStatus: 'disconnected',
+      lastSyncTime: null,
+      error: null
+    };
+    
+    const result = await db.insert(whatsappAccounts)
+      .values(accountWithDates)
+      .returning()
+      .execute();
+    return result[0];
+  }
+  
+  async updateWhatsappAccount(id: number, updates: Partial<WhatsappAccount>): Promise<WhatsappAccount | undefined> {
+    const updatesWithTimestamp = {
+      ...updates,
+      updatedAt: new Date()
+    };
+    
+    const result = await db.update(whatsappAccounts)
+      .set(updatesWithTimestamp)
+      .where(eq(whatsappAccounts.id, id))
+      .returning()
+      .execute();
+    return result[0];
+  }
+  
+  async deleteWhatsappAccount(id: number): Promise<boolean> {
+    const result = await db.delete(whatsappAccounts)
+      .where(eq(whatsappAccounts.id, id))
+      .execute();
+    // Check if any rows were affected by the delete operation
+    return result && Array.isArray(result) && result.length > 0;
+  }
+  
+  async updateWhatsappConnectionStatus(id: number, status: string, error?: string): Promise<WhatsappAccount | undefined> {
+    const updates = {
+      connectionStatus: status,
+      error: error || null,
+      updatedAt: new Date()
+    };
+    
+    const result = await db.update(whatsappAccounts)
+      .set(updates)
+      .where(eq(whatsappAccounts.id, id))
+      .returning()
+      .execute();
+    return result[0];
+  }
+
+  // MESSENGER ACCOUNT METHODS
+  async getMessengerAccounts(userId: number): Promise<MessengerAccount[]> {
+    return await db.select()
+      .from(messengerAccounts)
+      .where(eq(messengerAccounts.userId, userId))
+      .orderBy(desc(messengerAccounts.updatedAt))
+      .execute();
+  }
+  
+  async getMessengerAccount(id: number): Promise<MessengerAccount | undefined> {
+    const result = await db.select()
+      .from(messengerAccounts)
+      .where(eq(messengerAccounts.id, id))
+      .execute();
+    return result[0];
+  }
+  
+  async createMessengerAccount(account: InsertMessengerAccount): Promise<MessengerAccount> {
+    const now = new Date();
+    const accountWithDates = {
+      ...account,
+      createdAt: now,
+      updatedAt: now,
+      connectionStatus: 'disconnected',
+      lastSyncTime: null,
+      error: null
+    };
+    
+    const result = await db.insert(messengerAccounts)
+      .values(accountWithDates)
+      .returning()
+      .execute();
+    return result[0];
+  }
+  
+  async updateMessengerAccount(id: number, updates: Partial<MessengerAccount>): Promise<MessengerAccount | undefined> {
+    const updatesWithTimestamp = {
+      ...updates,
+      updatedAt: new Date()
+    };
+    
+    const result = await db.update(messengerAccounts)
+      .set(updatesWithTimestamp)
+      .where(eq(messengerAccounts.id, id))
+      .returning()
+      .execute();
+    return result[0];
+  }
+  
+  async deleteMessengerAccount(id: number): Promise<boolean> {
+    const result = await db.delete(messengerAccounts)
+      .where(eq(messengerAccounts.id, id))
+      .execute();
+    // Check if any rows were affected by the delete operation
+    return result && Array.isArray(result) && result.length > 0;
+  }
+  
+  async updateMessengerConnectionStatus(id: number, status: string, error?: string): Promise<MessengerAccount | undefined> {
+    const updates = {
+      connectionStatus: status,
+      error: error || null,
+      updatedAt: new Date()
+    };
+    
+    const result = await db.update(messengerAccounts)
+      .set(updates)
+      .where(eq(messengerAccounts.id, id))
       .returning()
       .execute();
     return result[0];

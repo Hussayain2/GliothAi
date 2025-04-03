@@ -18,14 +18,16 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
+import { z } from "zod";
+import { insertEmailAccountSchema, insertWhatsappAccountSchema, insertMessengerAccountSchema } from "@shared/schema";
 import {
   Dialog,
   DialogContent,
   DialogDescription,
+  DialogFooter,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-  DialogFooter
 } from "@/components/ui/dialog";
 import {
   Form,
@@ -34,438 +36,361 @@ import {
   FormField,
   FormItem,
   FormLabel,
-  FormMessage
+  FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import * as z from "zod";
 
-// Define form schema
-const emailAccountSchema = z.object({
-  email: z.string().email({ message: "Please enter a valid email address" }),
-  host: z.string().min(1, { message: "Host is required" }),
-  port: z.coerce.number().int().positive({ message: "Port must be a positive number" }),
-  username: z.string().min(1, { message: "Username is required" }),
-  password: z.string().min(1, { message: "Password is required" }),
+// Define form validation schemas
+const emailAccountSchema = insertEmailAccountSchema.omit({ userId: true }).extend({
   displayName: z.string().optional(),
-  useSSL: z.boolean().default(true)
 });
 
-// WhatsApp account schema
-const whatsappAccountSchema = z.object({
-  phoneNumber: z.string().min(1, { message: "Phone number is required" }),
-  apiKey: z.string().min(1, { message: "API key is required" }),
-  displayName: z.string().optional()
+const whatsappAccountSchema = insertWhatsappAccountSchema.omit({ userId: true }).extend({
+  displayName: z.string().optional(),
 });
 
-// Messenger account schema
-const messengerAccountSchema = z.object({
-  pageId: z.string().min(1, { message: "Page ID is required" }),
-  accessToken: z.string().min(1, { message: "Access token is required" }),
-  displayName: z.string().optional()
+const messengerAccountSchema = insertMessengerAccountSchema.omit({ userId: true }).extend({
+  displayName: z.string().optional(),
 });
 
+// Define types for form values
 type EmailAccountFormValues = z.infer<typeof emailAccountSchema>;
 type WhatsappAccountFormValues = z.infer<typeof whatsappAccountSchema>;
 type MessengerAccountFormValues = z.infer<typeof messengerAccountSchema>;
 
 export default function Conversations() {
-  const [isEmailDialogOpen, setIsEmailDialogOpen] = useState(false);
-  const [isWhatsappDialogOpen, setIsWhatsappDialogOpen] = useState(false);
-  const [isMessengerDialogOpen, setIsMessengerDialogOpen] = useState(false);
-  const [selectedEmailAccount, setSelectedEmailAccount] = useState<EmailAccount | null>(null);
-  const [selectedWhatsappAccount, setSelectedWhatsappAccount] = useState<WhatsappAccount | null>(null);
-  const [selectedMessengerAccount, setSelectedMessengerAccount] = useState<MessengerAccount | null>(null);
-  const { toast } = useToast();
+  const { conversations, isLoading: isLoadingConversations } = useConversations();
+  const [activeChannel, setActiveChannel] = useState<'all' | 'email' | 'sms' | 'whatsapp' | 'internal'>('all');
+  const [activeConversation, setActiveConversation] = useState<Conversation | null>(null);
   const queryClient = useQueryClient();
-  const [_location, setLocation] = useLocation();
+  const { toast } = useToast();
   
-  // Get URL parameters
-  const params = new URLSearchParams(window.location.search);
-  const channelParam = params.get('channel');
+  // Email account state and dialog
+  const [isEmailDialogOpen, setIsEmailDialogOpen] = useState(false);
+  const [selectedEmailAccount, setSelectedEmailAccount] = useState<EmailAccount | null>(null);
   
-  const {
-    conversations,
-    messages,
-    activeConversation,
-    activeChannel,
-    isLoadingConversations,
-    isLoadingMessages,
-    selectConversation,
-    setActiveChannel,
-    sendMessage,
-    isSendingMessage,
-    suggestedReply,
-    getSuggestedReply,
-    isSuggestingReply
-  } = useConversations();
+  // WhatsApp account state and dialog
+  const [isWhatsappDialogOpen, setIsWhatsappDialogOpen] = useState(false);
+  const [selectedWhatsappAccount, setSelectedWhatsappAccount] = useState<WhatsappAccount | null>(null);
   
-  // Set active channel based on URL parameter if present
-  useEffect(() => {
-    if (channelParam && ['all', 'email', 'sms', 'whatsapp', 'internal'].includes(channelParam)) {
-      setActiveChannel(channelParam);
-      
-      // Clear the URL parameter to avoid maintaining state in URL
-      // This prevents the channel from being re-selected on page refresh
-      setLocation('/conversations');
-    }
-  }, [channelParam, setActiveChannel, setLocation]);
+  // Messenger account state and dialog
+  const [isMessengerDialogOpen, setIsMessengerDialogOpen] = useState(false);
+  const [selectedMessengerAccount, setSelectedMessengerAccount] = useState<MessengerAccount | null>(null);
   
-  // Fetch email accounts
-  const { data: emailAccounts, isLoading: isLoadingEmailAccounts } = useQuery({
-    queryKey: ['/api/email-accounts'],
-    queryFn: async () => {
-      try {
-        const res = await apiRequest('GET', '/api/email-accounts');
-        return await res.json();
-      } catch (error) {
-        // Show no error toast here - just return empty array
-        // This is expected if the user hasn't set up email yet
-        return [];
-      }
-    }
-  });
-  
-  // Fetch WhatsApp accounts
-  const { data: whatsappAccounts, isLoading: isLoadingWhatsappAccounts } = useQuery({
-    queryKey: ['/api/whatsapp-accounts'],
-    queryFn: async () => {
-      try {
-        const res = await apiRequest('GET', '/api/whatsapp-accounts');
-        return await res.json();
-      } catch (error) {
-        // Show no error toast here - just return empty array
-        return [];
-      }
-    }
-  });
-  
-  // Fetch Messenger accounts
-  const { data: messengerAccounts, isLoading: isLoadingMessengerAccounts } = useQuery({
-    queryKey: ['/api/messenger-accounts'],
-    queryFn: async () => {
-      try {
-        const res = await apiRequest('GET', '/api/messenger-accounts');
-        return await res.json();
-      } catch (error) {
-        // Show no error toast here - just return empty array
-        return [];
-      }
-    }
-  });
-  
-  // Add or update email account
-  const emailAccountMutation = useMutation({
-    mutationFn: async (data: EmailAccountFormValues & { id?: number }) => {
-      const { id, ...accountData } = data;
-      
-      // If id exists, update the account; otherwise create a new one
-      if (id) {
-        const res = await apiRequest('PATCH', `/api/email-accounts/${id}`, accountData);
-        if (!res.ok) {
-          const error = await res.json();
-          throw new Error(error.message || 'Failed to update email account');
-        }
-        return await res.json();
-      } else {
-        const res = await apiRequest('POST', '/api/email-accounts', accountData);
-        if (!res.ok) {
-          const error = await res.json();
-          throw new Error(error.message || 'Failed to add email account');
-        }
-        return await res.json();
-      }
-    },
-    onSuccess: (data) => {
-      queryClient.invalidateQueries({ queryKey: ['/api/email-accounts'] });
-      setIsEmailDialogOpen(false);
-      setSelectedEmailAccount(null);
-      toast({
-        title: selectedEmailAccount ? "Email account updated" : "Email account connected",
-        description: selectedEmailAccount 
-          ? "Your email account has been updated successfully." 
-          : "Your email account has been connected successfully.",
-      });
-    },
-    onError: (error) => {
-      toast({
-        title: selectedEmailAccount ? "Failed to update email account" : "Failed to connect email account",
-        description: error.message,
-        variant: "destructive",
-      });
-    }
-  });
-  
-  // Import emails
-  const importEmailsMutation = useMutation({
-    mutationFn: async (id: number) => {
-      const res = await apiRequest('POST', `/api/email-accounts/${id}/import`);
-      if (!res.ok) {
-        // Try to get a more detailed error message from the response
-        try {
-          const errorData = await res.json();
-          throw new Error(errorData.message || 'Failed to import emails');
-        } catch (e) {
-          // If we can't parse the response, use a generic error
-          throw new Error('Failed to import emails');
-        }
-      }
-      return await res.json();
-    },
-    onSuccess: (data) => {
-      toast({
-        title: "Emails imported",
-        description: data.message || `Successfully imported ${data.count} conversation(s)`,
-      });
-      queryClient.invalidateQueries({ queryKey: ['/api/conversations'] });
-    },
-    onError: (error) => {
-      // Format specific error messages to be more user-friendly
-      let errorMessage = error.message;
-      
-      if (errorMessage.includes('Invalid credentials')) {
-        errorMessage = 'Invalid email credentials. For Gmail, try using an app password.';
-      } else if (errorMessage.includes('self-signed certificate')) {
-        errorMessage = 'Server uses an untrusted certificate. Try a different email provider.';
-      }
-      
-      toast({
-        title: "Failed to import emails",
-        description: errorMessage,
-        variant: "destructive",
-      });
-      
-      // Refresh email accounts to show the updated error status
-      queryClient.invalidateQueries({ queryKey: ['/api/email-accounts'] });
-    }
-  });
-  
-  // Add or update WhatsApp account
-  const whatsappAccountMutation = useMutation({
-    mutationFn: async (data: WhatsappAccountFormValues & { id?: number }) => {
-      const { id, ...accountData } = data;
-      
-      // If id exists, update the account; otherwise create a new one
-      if (id) {
-        const res = await apiRequest('PATCH', `/api/whatsapp-accounts/${id}`, accountData);
-        if (!res.ok) {
-          const error = await res.json();
-          throw new Error(error.message || 'Failed to update WhatsApp account');
-        }
-        return await res.json();
-      } else {
-        const res = await apiRequest('POST', '/api/whatsapp-accounts', accountData);
-        if (!res.ok) {
-          const error = await res.json();
-          throw new Error(error.message || 'Failed to add WhatsApp account');
-        }
-        return await res.json();
-      }
-    },
-    onSuccess: (data) => {
-      queryClient.invalidateQueries({ queryKey: ['/api/whatsapp-accounts'] });
-      setIsWhatsappDialogOpen(false);
-      setSelectedWhatsappAccount(null);
-      toast({
-        title: selectedWhatsappAccount ? "WhatsApp account updated" : "WhatsApp account connected",
-        description: selectedWhatsappAccount 
-          ? "Your WhatsApp account has been updated successfully." 
-          : "Your WhatsApp account has been connected successfully.",
-      });
-    },
-    onError: (error) => {
-      toast({
-        title: selectedWhatsappAccount ? "Failed to update WhatsApp account" : "Failed to connect WhatsApp account",
-        description: error.message,
-        variant: "destructive",
-      });
-    }
-  });
-  
-  // Test WhatsApp connection
-  const testWhatsappMutation = useMutation({
-    mutationFn: async (id: number) => {
-      const res = await apiRequest('POST', `/api/whatsapp-accounts/${id}/test`);
-      if (!res.ok) {
-        try {
-          const errorData = await res.json();
-          throw new Error(errorData.message || 'Failed to test WhatsApp connection');
-        } catch (e) {
-          throw new Error('Failed to test WhatsApp connection');
-        }
-      }
-      return await res.json();
-    },
-    onSuccess: (data) => {
-      toast({
-        title: "WhatsApp connection tested",
-        description: data.message || "WhatsApp connection is working properly.",
-      });
-      queryClient.invalidateQueries({ queryKey: ['/api/whatsapp-accounts'] });
-    },
-    onError: (error) => {
-      toast({
-        title: "Failed to test WhatsApp connection",
-        description: error.message,
-        variant: "destructive",
-      });
-      queryClient.invalidateQueries({ queryKey: ['/api/whatsapp-accounts'] });
-    }
-  });
-  
-  // Add or update Messenger account
-  const messengerAccountMutation = useMutation({
-    mutationFn: async (data: MessengerAccountFormValues & { id?: number }) => {
-      const { id, ...accountData } = data;
-      
-      // If id exists, update the account; otherwise create a new one
-      if (id) {
-        const res = await apiRequest('PATCH', `/api/messenger-accounts/${id}`, accountData);
-        if (!res.ok) {
-          const error = await res.json();
-          throw new Error(error.message || 'Failed to update Messenger account');
-        }
-        return await res.json();
-      } else {
-        const res = await apiRequest('POST', '/api/messenger-accounts', accountData);
-        if (!res.ok) {
-          const error = await res.json();
-          throw new Error(error.message || 'Failed to add Messenger account');
-        }
-        return await res.json();
-      }
-    },
-    onSuccess: (data) => {
-      queryClient.invalidateQueries({ queryKey: ['/api/messenger-accounts'] });
-      setIsMessengerDialogOpen(false);
-      setSelectedMessengerAccount(null);
-      toast({
-        title: selectedMessengerAccount ? "Messenger account updated" : "Messenger account connected",
-        description: selectedMessengerAccount 
-          ? "Your Messenger account has been updated successfully." 
-          : "Your Messenger account has been connected successfully.",
-      });
-    },
-    onError: (error) => {
-      toast({
-        title: selectedMessengerAccount ? "Failed to update Messenger account" : "Failed to connect Messenger account",
-        description: error.message,
-        variant: "destructive",
-      });
-    }
-  });
-  
-  // Test Messenger connection
-  const testMessengerMutation = useMutation({
-    mutationFn: async (id: number) => {
-      const res = await apiRequest('POST', `/api/messenger-accounts/${id}/test`);
-      if (!res.ok) {
-        try {
-          const errorData = await res.json();
-          throw new Error(errorData.message || 'Failed to test Messenger connection');
-        } catch (e) {
-          throw new Error('Failed to test Messenger connection');
-        }
-      }
-      return await res.json();
-    },
-    onSuccess: (data) => {
-      toast({
-        title: "Messenger connection tested",
-        description: data.message || "Messenger connection is working properly.",
-      });
-      queryClient.invalidateQueries({ queryKey: ['/api/messenger-accounts'] });
-    },
-    onError: (error) => {
-      toast({
-        title: "Failed to test Messenger connection",
-        description: error.message,
-        variant: "destructive",
-      });
-      queryClient.invalidateQueries({ queryKey: ['/api/messenger-accounts'] });
-    }
-  });
-
-  // Setup email form
+  // Form hooks
   const emailForm = useForm<EmailAccountFormValues>({
     resolver: zodResolver(emailAccountSchema),
     defaultValues: {
-      email: '',
-      host: '',
+      email: "",
+      host: "",
       port: 993,
-      username: '',
-      password: '',
-      displayName: '',
-      useSSL: true
-    }
+      username: "",
+      password: "",
+      displayName: "",
+      useSSL: true,
+    },
   });
-
-  // Handle email form submission
-  const onEmailSubmit = (data: EmailAccountFormValues) => {
-    const submissionData = selectedEmailAccount 
-      ? { ...data, id: selectedEmailAccount.id } 
-      : data;
-    
-    emailAccountMutation.mutate(submissionData);
-  };
   
-  // Setup WhatsApp form
   const whatsappForm = useForm<WhatsappAccountFormValues>({
     resolver: zodResolver(whatsappAccountSchema),
     defaultValues: {
-      phoneNumber: '',
-      apiKey: '',
-      displayName: ''
-    }
+      phoneNumber: "",
+      apiKey: "",
+      accountSid: "",
+      displayName: "",
+    },
   });
   
-  // Handle WhatsApp form submission
-  const onWhatsappSubmit = (data: WhatsappAccountFormValues) => {
-    const submissionData = selectedWhatsappAccount
-      ? { ...data, id: selectedWhatsappAccount.id }
-      : data;
-      
-    whatsappAccountMutation.mutate(submissionData);
-  };
-  
-  // Setup Messenger form
   const messengerForm = useForm<MessengerAccountFormValues>({
     resolver: zodResolver(messengerAccountSchema),
     defaultValues: {
-      pageId: '',
-      accessToken: '',
-      displayName: ''
-    }
+      pageId: "",
+      accessToken: "",
+      pageName: "",
+      displayName: "",
+    },
+  });
+
+  // Fetch email accounts
+  const { 
+    data: emailAccounts, 
+    isLoading: isLoadingEmailAccounts, 
+    refetch: refetchEmailAccounts
+  } = useQuery({
+    queryKey: ['/api/email-accounts'],
+    enabled: activeChannel === 'email',
   });
   
-  // Handle Messenger form submission
-  const onMessengerSubmit = (data: MessengerAccountFormValues) => {
-    const submissionData = selectedMessengerAccount
-      ? { ...data, id: selectedMessengerAccount.id }
+  // Fetch WhatsApp accounts
+  const { 
+    data: whatsappAccounts, 
+    isLoading: isLoadingWhatsappAccounts, 
+    refetch: refetchWhatsappAccounts
+  } = useQuery({
+    queryKey: ['/api/whatsapp-accounts'],
+    enabled: activeChannel === 'whatsapp',
+  });
+  
+  // Fetch Messenger accounts
+  const { 
+    data: messengerAccounts, 
+    isLoading: isLoadingMessengerAccounts, 
+    refetch: refetchMessengerAccounts
+  } = useQuery({
+    queryKey: ['/api/messenger-accounts'],
+    enabled: activeChannel === 'messenger',
+  });
+  
+  // Fetch messages for selected conversation
+  const { 
+    data: messages, 
+    isLoading: isLoadingMessages, 
+    refetch: refetchMessages 
+  } = useQuery({
+    queryKey: ['/api/conversations', activeConversation?.id, 'messages'],
+    enabled: !!activeConversation?.id,
+  });
+  
+  // Mutations
+  const emailAccountMutation = useMutation({
+    mutationFn: async (data: EmailAccountFormValues & { id?: number }) => {
+      const { id, ...formData } = data;
+      if (id) {
+        // Update existing account
+        return apiRequest('PATCH', `/api/email-accounts/${id}`, formData);
+      } else {
+        // Create new account
+        return apiRequest('POST', '/api/email-accounts', formData);
+      }
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/email-accounts'] });
+      setIsEmailDialogOpen(false);
+      setSelectedEmailAccount(null);
+      emailForm.reset();
+      toast({
+        title: selectedEmailAccount ? "Email account updated" : "Email account connected",
+        description: selectedEmailAccount 
+          ? "Your email account has been successfully updated." 
+          : "Your email account has been successfully connected.",
+      });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Failed to save email account",
+        description: error.message || "An error occurred while saving your email account. Please try again.",
+        variant: "destructive",
+      });
+    },
+  });
+  
+  const whatsappAccountMutation = useMutation({
+    mutationFn: async (data: WhatsappAccountFormValues & { id?: number }) => {
+      const { id, ...formData } = data;
+      if (id) {
+        // Update existing account
+        return apiRequest('PATCH', `/api/whatsapp-accounts/${id}`, formData);
+      } else {
+        // Create new account
+        return apiRequest('POST', '/api/whatsapp-accounts', formData);
+      }
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/whatsapp-accounts'] });
+      setIsWhatsappDialogOpen(false);
+      setSelectedWhatsappAccount(null);
+      whatsappForm.reset();
+      toast({
+        title: selectedWhatsappAccount ? "WhatsApp account updated" : "WhatsApp account connected",
+        description: selectedWhatsappAccount 
+          ? "Your WhatsApp account has been successfully updated." 
+          : "Your WhatsApp account has been successfully connected.",
+      });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Failed to save WhatsApp account",
+        description: error.message || "An error occurred while saving your WhatsApp account. Please try again.",
+        variant: "destructive",
+      });
+    },
+  });
+  
+  const messengerAccountMutation = useMutation({
+    mutationFn: async (data: MessengerAccountFormValues & { id?: number }) => {
+      const { id, ...formData } = data;
+      if (id) {
+        // Update existing account
+        return apiRequest('PATCH', `/api/messenger-accounts/${id}`, formData);
+      } else {
+        // Create new account
+        return apiRequest('POST', '/api/messenger-accounts', formData);
+      }
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/messenger-accounts'] });
+      setIsMessengerDialogOpen(false);
+      setSelectedMessengerAccount(null);
+      messengerForm.reset();
+      toast({
+        title: selectedMessengerAccount ? "Messenger account updated" : "Messenger account connected",
+        description: selectedMessengerAccount 
+          ? "Your Messenger account has been successfully updated." 
+          : "Your Messenger account has been successfully connected.",
+      });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Failed to save Messenger account",
+        description: error.message || "An error occurred while saving your Messenger account. Please try again.",
+        variant: "destructive",
+      });
+    },
+  });
+  
+  // Import emails from account
+  const importEmailsMutation = useMutation({
+    mutationFn: (accountId: number) => {
+      return apiRequest('POST', `/api/email-accounts/${accountId}/import`);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/conversations'] });
+      toast({
+        title: "Emails imported successfully",
+        description: "Your emails have been imported and are now available in your conversations.",
+      });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Failed to import emails",
+        description: error.message || "An error occurred while importing your emails. Please try again.",
+        variant: "destructive",
+      });
+    },
+  });
+  
+  // Message sending mutation
+  const sendMessageMutation = useMutation({
+    mutationFn: (content: string) => {
+      if (!activeConversation) throw new Error("No conversation selected");
+      return apiRequest('POST', '/api/messages', {
+        content,
+        conversationId: activeConversation.id,
+        sender: 'user'
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/conversations', activeConversation?.id, 'messages'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/conversations'] });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Failed to send message",
+        description: error.message || "An error occurred while sending your message. Please try again.",
+        variant: "destructive",
+      });
+    },
+  });
+  
+  // AI suggested reply mutation
+  const suggestReplyMutation = useMutation({
+    mutationFn: (conversationId: number) => {
+      return apiRequest('POST', `/api/assistant/suggest-reply`, { conversationId });
+    },
+    onSuccess: (data) => {
+      setSuggestedReply(data.reply);
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Failed to generate reply suggestion",
+        description: error.message || "An error occurred while generating a reply suggestion. Please try again.",
+        variant: "destructive",
+      });
+    },
+  });
+  
+  // State for suggested reply
+  const [suggestedReply, setSuggestedReply] = useState<string | null>(null);
+  
+  // Form submission handlers
+  const onEmailSubmit = (data: EmailAccountFormValues) => {
+    const payload = selectedEmailAccount 
+      ? { ...data, id: selectedEmailAccount.id } 
       : data;
-      
-    messengerAccountMutation.mutate(submissionData);
+    emailAccountMutation.mutate(payload);
   };
+  
+  const onWhatsappSubmit = (data: WhatsappAccountFormValues) => {
+    const payload = selectedWhatsappAccount 
+      ? { ...data, id: selectedWhatsappAccount.id } 
+      : data;
+    whatsappAccountMutation.mutate(payload);
+  };
+  
+  const onMessengerSubmit = (data: MessengerAccountFormValues) => {
+    const payload = selectedMessengerAccount 
+      ? { ...data, id: selectedMessengerAccount.id } 
+      : data;
+    messengerAccountMutation.mutate(payload);
+  };
+  
+  // Conversation selection
+  const selectConversation = (conversation: Conversation) => {
+    setActiveConversation(conversation);
+  };
+  
+  // Message sending
+  const sendMessage = (content: string) => {
+    sendMessageMutation.mutate(content);
+  };
+  
+  // Get AI-suggested reply
+  const getSuggestedReply = () => {
+    if (activeConversation) {
+      suggestReplyMutation.mutate(activeConversation.id);
+    }
+  };
+  
+  // Clear suggested reply when changing conversations
+  useEffect(() => {
+    setSuggestedReply(null);
+  }, [activeConversation]);
+  
+  // Reset form when dialog is closed
+  useEffect(() => {
+    if (!isEmailDialogOpen) {
+      emailForm.reset();
+      setSelectedEmailAccount(null);
+    }
+  }, [isEmailDialogOpen, emailForm]);
+  
+  useEffect(() => {
+    if (!isWhatsappDialogOpen) {
+      whatsappForm.reset();
+      setSelectedWhatsappAccount(null);
+    }
+  }, [isWhatsappDialogOpen, whatsappForm]);
+  
+  useEffect(() => {
+    if (!isMessengerDialogOpen) {
+      messengerForm.reset();
+      setSelectedMessengerAccount(null);
+    }
+  }, [isMessengerDialogOpen, messengerForm]);
 
   return (
-    <div className="h-full flex flex-col">
-      <div className="h-full flex flex-col bg-black text-white">
-        <div className="p-4 border-b border-white/5 flex justify-between items-center">
-          <h2 className="text-lg font-light text-white/90">Conversations</h2>
-          <div className="flex space-x-2">
-            <button 
-              className="flex items-center gap-1.5 py-1.5 px-3 bg-zinc-950 border border-white/5 hover:bg-zinc-900 text-white/40 hover:text-white/70 transition-colors duration-200 rounded-md text-xs font-light"
-            >
-              <Filter className="h-3.5 w-3.5" />
-              Filter
-            </button>
+    <div className="h-screen flex flex-col">
+      <div className="flex-1 flex flex-col overflow-hidden">
+        <div className="bg-zinc-950 border-b border-white/5 p-3 flex items-center justify-between">
+          <h1 className="text-xl font-light text-white">Conversations</h1>
+          <div className="flex items-center gap-3">
+            {/* Email account dialog */}
             <Dialog open={isEmailDialogOpen} onOpenChange={setIsEmailDialogOpen}>
               <DialogTrigger asChild>
-                <button 
-                  className="flex items-center gap-1.5 py-1.5 px-3 bg-zinc-950 border border-white/5 hover:bg-zinc-900 text-white/40 hover:text-white/70 transition-colors duration-200 rounded-md text-xs font-light"
-                >
+                <button className="flex items-center gap-1.5 py-1.5 px-3 bg-zinc-950 border border-white/5 hover:bg-zinc-900 transition-colors duration-200 rounded-md text-white/40 hover:text-white/70 text-xs font-light">
                   <Mail className="h-3.5 w-3.5" />
                   Connect Email
                 </button>
@@ -645,6 +570,255 @@ export default function Conversations() {
                 </Form>
               </DialogContent>
             </Dialog>
+            
+            {/* WhatsApp account dialog */}
+            <Dialog open={isWhatsappDialogOpen} onOpenChange={setIsWhatsappDialogOpen}>
+              <DialogTrigger asChild>
+                <button className="flex items-center gap-1.5 py-1.5 px-3 bg-zinc-950 border border-white/5 hover:bg-zinc-900 transition-colors duration-200 rounded-md text-white/40 hover:text-white/70 text-xs font-light">
+                  <MessageCircle className="h-3.5 w-3.5" />
+                  Connect WhatsApp
+                </button>
+              </DialogTrigger>
+              <DialogContent className="sm:max-w-[500px] bg-zinc-950 border-white/5 text-white">
+                <DialogHeader>
+                  <DialogTitle className="text-white">
+                    {selectedWhatsappAccount ? "Edit WhatsApp Account" : "Connect WhatsApp Account"}
+                  </DialogTitle>
+                  <DialogDescription className="text-white/60">
+                    {selectedWhatsappAccount 
+                      ? "Update your WhatsApp account settings to fix connection issues."
+                      : "Connect your WhatsApp Business account to integrate messages. We use the WhatsApp Business API to access your messages."}
+                    <div className="mt-2 p-2 bg-zinc-900 rounded border border-white/10 text-xs">
+                      <p className="font-medium mb-1 text-amber-300">Tips for connecting WhatsApp:</p>
+                      <ul className="list-disc list-inside space-y-1">
+                        <li>You'll need your WhatsApp Business API credentials</li>
+                        <li>The phone number must include country code (e.g., +14155552671)</li>
+                        <li>API Key and Account SID are from your WhatsApp Business provider</li>
+                      </ul>
+                    </div>
+                  </DialogDescription>
+                </DialogHeader>
+                <Form {...whatsappForm}>
+                  <form onSubmit={whatsappForm.handleSubmit(onWhatsappSubmit)} className="space-y-4">
+                    <FormField
+                      control={whatsappForm.control}
+                      name="phoneNumber"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel className="text-white/80">Phone Number</FormLabel>
+                          <FormControl>
+                            <Input 
+                              placeholder="+14155552671" 
+                              {...field} 
+                              className="bg-zinc-900 border-white/10 text-white"
+                            />
+                          </FormControl>
+                          <FormDescription className="text-white/40">
+                            Your WhatsApp business number with country code
+                          </FormDescription>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={whatsappForm.control}
+                      name="displayName"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel className="text-white/80">Display Name (Optional)</FormLabel>
+                          <FormControl>
+                            <Input 
+                              placeholder="Business WhatsApp" 
+                              {...field} 
+                              className="bg-zinc-900 border-white/10 text-white"
+                            />
+                          </FormControl>
+                          <FormDescription className="text-white/40">
+                            A friendly name to identify this account
+                          </FormDescription>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={whatsappForm.control}
+                      name="accountSid"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel className="text-white/80">Account SID</FormLabel>
+                          <FormControl>
+                            <Input 
+                              placeholder="ACxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" 
+                              {...field} 
+                              className="bg-zinc-900 border-white/10 text-white"
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={whatsappForm.control}
+                      name="apiKey"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel className="text-white/80">API Key</FormLabel>
+                          <FormControl>
+                            <Input 
+                              type="password" 
+                              {...field} 
+                              className="bg-zinc-900 border-white/10 text-white"
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <DialogFooter>
+                      <Button 
+                        type="submit" 
+                        disabled={whatsappAccountMutation.isPending}
+                        className="bg-white text-black hover:bg-white/90"
+                      >
+                        {whatsappAccountMutation.isPending ? (
+                          <>
+                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                            {selectedWhatsappAccount ? "Updating..." : "Connecting..."}
+                          </>
+                        ) : (
+                          <>{selectedWhatsappAccount ? "Update Account" : "Connect Account"}</>
+                        )}
+                      </Button>
+                    </DialogFooter>
+                  </form>
+                </Form>
+              </DialogContent>
+            </Dialog>
+            
+            {/* Messenger account dialog */}
+            <Dialog open={isMessengerDialogOpen} onOpenChange={setIsMessengerDialogOpen}>
+              <DialogTrigger asChild>
+                <button className="flex items-center gap-1.5 py-1.5 px-3 bg-zinc-950 border border-white/5 hover:bg-zinc-900 transition-colors duration-200 rounded-md text-white/40 hover:text-white/70 text-xs font-light">
+                  <Facebook className="h-3.5 w-3.5" />
+                  Connect Messenger
+                </button>
+              </DialogTrigger>
+              <DialogContent className="sm:max-w-[500px] bg-zinc-950 border-white/5 text-white">
+                <DialogHeader>
+                  <DialogTitle className="text-white">
+                    {selectedMessengerAccount ? "Edit Messenger Account" : "Connect Messenger Account"}
+                  </DialogTitle>
+                  <DialogDescription className="text-white/60">
+                    {selectedMessengerAccount 
+                      ? "Update your Messenger account settings to fix connection issues."
+                      : "Connect your Facebook page to integrate Messenger conversations. We use the Facebook Graph API to access your messages."}
+                    <div className="mt-2 p-2 bg-zinc-900 rounded border border-white/10 text-xs">
+                      <p className="font-medium mb-1 text-amber-300">Tips for connecting Messenger:</p>
+                      <ul className="list-disc list-inside space-y-1">
+                        <li>You'll need a Facebook Page and Messenger setup for that page</li>
+                        <li>Access Token must have 'pages_messaging' permission</li>
+                        <li>Find your Page ID in your Facebook Page settings</li>
+                      </ul>
+                    </div>
+                  </DialogDescription>
+                </DialogHeader>
+                <Form {...messengerForm}>
+                  <form onSubmit={messengerForm.handleSubmit(onMessengerSubmit)} className="space-y-4">
+                    <FormField
+                      control={messengerForm.control}
+                      name="pageName"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel className="text-white/80">Page Name</FormLabel>
+                          <FormControl>
+                            <Input 
+                              placeholder="My Business Page" 
+                              {...field} 
+                              className="bg-zinc-900 border-white/10 text-white"
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={messengerForm.control}
+                      name="pageId"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel className="text-white/80">Page ID</FormLabel>
+                          <FormControl>
+                            <Input 
+                              placeholder="123456789012345" 
+                              {...field} 
+                              className="bg-zinc-900 border-white/10 text-white"
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={messengerForm.control}
+                      name="displayName"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel className="text-white/80">Display Name (Optional)</FormLabel>
+                          <FormControl>
+                            <Input 
+                              placeholder="Business Messenger" 
+                              {...field} 
+                              className="bg-zinc-900 border-white/10 text-white"
+                            />
+                          </FormControl>
+                          <FormDescription className="text-white/40">
+                            A friendly name to identify this account
+                          </FormDescription>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={messengerForm.control}
+                      name="accessToken"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel className="text-white/80">Access Token</FormLabel>
+                          <FormControl>
+                            <Input 
+                              type="password" 
+                              {...field} 
+                              className="bg-zinc-900 border-white/10 text-white"
+                            />
+                          </FormControl>
+                          <FormDescription className="text-white/40">
+                            Your page access token with 'pages_messaging' permission
+                          </FormDescription>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <DialogFooter>
+                      <Button 
+                        type="submit" 
+                        disabled={messengerAccountMutation.isPending}
+                        className="bg-white text-black hover:bg-white/90"
+                      >
+                        {messengerAccountMutation.isPending ? (
+                          <>
+                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                            {selectedMessengerAccount ? "Updating..." : "Connecting..."}
+                          </>
+                        ) : (
+                          <>{selectedMessengerAccount ? "Update Account" : "Connect Account"}</>
+                        )}
+                      </Button>
+                    </DialogFooter>
+                  </form>
+                </Form>
+              </DialogContent>
+            </Dialog>
+            
             <button className="flex items-center gap-1.5 py-1.5 px-3 bg-zinc-950 border border-white/5 hover:bg-zinc-900 transition-colors duration-200 rounded-md text-white/40 hover:text-white/70 text-xs font-light">
               <Plus className="h-3.5 w-3.5" />
               New Message
@@ -830,6 +1004,94 @@ export default function Conversations() {
               </div>
             )}
             
+            {/* WhatsApp Accounts (shown only when WhatsApp channel is selected) */}
+            {activeChannel === 'whatsapp' && (
+              <div className="border-b border-white/5">
+                <div className="p-3">
+                  <div className="text-xs text-white/40 font-light mb-2">Connected WhatsApp Accounts</div>
+                  {isLoadingWhatsappAccounts ? (
+                    <div className="space-y-2">
+                      {[1, 2].map(i => (
+                        <div key={i} className="flex items-center space-x-2 p-2">
+                          <Skeleton className="h-8 w-8 rounded-full bg-zinc-900" />
+                          <div className="space-y-1 flex-1">
+                            <Skeleton className="h-3 w-24 bg-zinc-900" />
+                            <Skeleton className="h-2 w-36 bg-zinc-900" />
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  ) : whatsappAccounts && whatsappAccounts.length > 0 ? (
+                    <div className="space-y-1">
+                      {whatsappAccounts.map((account: WhatsappAccount) => (
+                        <div 
+                          key={account.id}
+                          className="flex items-center justify-between p-2 rounded-md hover:bg-zinc-900 transition-colors duration-200"
+                        >
+                          <div className="flex items-center space-x-2">
+                            <div className="h-8 w-8 rounded-full bg-zinc-800 flex items-center justify-center text-white/70 text-xs">
+                              {account.displayName ? account.displayName.substring(0, 1).toUpperCase() : account.phoneNumber.substring(0, 1).toUpperCase()}
+                            </div>
+                            <div>
+                              <div className="text-sm font-light text-white/80">
+                                {account.displayName || account.phoneNumber}
+                              </div>
+                              <div className="text-xs text-white/40">
+                                {account.connectionStatus === 'connected' ? (
+                                  <span className="text-green-400/80">Connected</span>
+                                ) : account.connectionStatus === 'error' ? (
+                                  <div>
+                                    <span className="text-red-400/80">Connection error</span>
+                                    {account.error && (
+                                      <div className="text-xs text-red-400/70 mt-1 max-w-[200px] truncate" title={account.error}>
+                                        {account.error}
+                                      </div>
+                                    )}
+                                  </div>
+                                ) : (
+                                  <span className="text-white/30">Disconnected</span>
+                                )}
+                              </div>
+                            </div>
+                          </div>
+                          <div className="flex space-x-1">
+                            <button
+                              className="text-xs text-white/60 hover:text-white/90 px-2 py-1 rounded hover:bg-zinc-800"
+                              onClick={() => {
+                                // Populate form with existing account data
+                                whatsappForm.reset({
+                                  phoneNumber: account.phoneNumber,
+                                  apiKey: account.apiKey,
+                                  accountSid: account.accountSid,
+                                  displayName: account.displayName || '',
+                                });
+                                setSelectedWhatsappAccount(account);
+                                setIsWhatsappDialogOpen(true);
+                              }}
+                            >
+                              Edit
+                            </button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="text-center p-4">
+                      <p className="text-sm text-white/40 font-light">
+                        No WhatsApp accounts connected yet
+                      </p>
+                      <button
+                        onClick={() => setIsWhatsappDialogOpen(true)}
+                        className="mt-2 text-xs font-light text-white/60 hover:text-white/90 underline"
+                      >
+                        Connect your first WhatsApp account
+                      </button>
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
+            
             {/* Conversation list */}
             {isLoadingConversations ? (
               <div className="p-3 space-y-3">
@@ -862,10 +1124,10 @@ export default function Conversations() {
                 messages={messages || []}
                 isLoading={isLoadingMessages}
                 onSendMessage={sendMessage}
-                isSending={isSendingMessage}
+                isSending={sendMessageMutation.isPending}
                 suggestedReply={suggestedReply}
                 onGetSuggestion={getSuggestedReply}
-                isSuggesting={isSuggestingReply}
+                isSuggesting={suggestReplyMutation.isPending}
               />
             ) : (
               <div className="flex-1 flex items-center justify-center bg-black">

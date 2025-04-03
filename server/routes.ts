@@ -920,11 +920,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
     } catch (err) {
       console.error('Error testing WhatsApp connection:', err);
-      await storage.updateWhatsappConnectionStatus(parseInt(req.params.id), 'error', err.message);
+      const errorMessage = err instanceof Error ? err.message : 'Unknown error occurred';
+      await storage.updateWhatsappConnectionStatus(parseInt(req.params.id), 'error', errorMessage);
       res.status(500).json({ 
         success: false, 
         status: 'error', 
-        message: `Connection error: ${err.message}`
+        message: `Connection error: ${errorMessage}`
       });
     }
   });
@@ -1053,12 +1054,188 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
     } catch (err) {
       console.error('Error testing Messenger connection:', err);
-      await storage.updateMessengerConnectionStatus(parseInt(req.params.id), 'error', err.message);
+      const errorMessage = err instanceof Error ? err.message : 'Unknown error occurred';
+      await storage.updateMessengerConnectionStatus(parseInt(req.params.id), 'error', errorMessage);
       res.status(500).json({ 
         success: false, 
         status: 'error', 
-        message: `Connection error: ${err.message}`
+        message: `Connection error: ${errorMessage}`
       });
+    }
+  });
+  
+  // WhatsApp Webhook
+  app.post('/api/webhooks/whatsapp', async (req: Request, res: Response) => {
+    try {
+      const { body } = req;
+      
+      // Verify webhook with Meta (WhatsApp Business API uses Meta's verification mechanism)
+      if (body.object === 'whatsapp_business_account') {
+        if (req.query['hub.mode'] === 'subscribe' && 
+            req.query['hub.verify_token'] === process.env.WHATSAPP_VERIFY_TOKEN) {
+          res.status(200).send(req.query['hub.challenge']);
+          return;
+        }
+        
+        // Process incoming message
+        if (body.entry && Array.isArray(body.entry)) {
+          for (const entry of body.entry) {
+            const changes = entry.changes || [];
+            for (const change of changes) {
+              if (change.field === 'messages') {
+                const messages = change.value?.messages || [];
+                for (const message of messages) {
+                  // Extract WhatsApp account ID from metadata
+                  const whatsappAccountId = change.value?.metadata?.phone_number_id;
+                  if (!whatsappAccountId) continue;
+                  
+                  // Find the WhatsApp account in our system - using a temporary approach
+                  // since the actual implementations are not complete
+                  const whatsappAccounts = await storage.getWhatsappAccounts(0); // Getting all accounts
+                  const whatsappAccount = whatsappAccounts.find(a => a.id === Number(whatsappAccountId));
+                  if (!whatsappAccount) continue;
+                  
+                  // Extract message data
+                  const messageId = message.id;
+                  const from = message.from; // Phone number of sender
+                  const text = message.text?.body;
+                  const messageTimestamp = new Date(message.timestamp);
+                  
+                  // Find or create conversation
+                  // We need to add a 'source' property to our stored conversation source model
+                  let conversation = (await storage.getConversations(whatsappAccount.userId))
+                    .find(c => c.channelType === 'whatsapp' && c.source === from);
+                  
+                  if (!conversation) {
+                    // Create new conversation
+                    const contactName = from; // Use phone number as default name
+                    const contactInitials = from.substring(0, 2);
+                    
+                    conversation = await storage.createConversation({
+                      userId: whatsappAccount.userId,
+                      contactName,
+                      contactInitials,
+                      contactBgColor: 'green-100', // Default color for WhatsApp
+                      channelType: 'whatsapp',
+                      source: 'whatsapp',
+                      lastMessage: text,
+                      lastMessageTime: messageTimestamp,
+                      isUnread: true
+                    });
+                  } else {
+                    // Update existing conversation
+                    await storage.updateConversation(conversation.id, {
+                      lastMessage: text,
+                      lastMessageTime: messageTimestamp,
+                      isUnread: true
+                    });
+                  }
+                  
+                  // Create message record
+                  if (text) {
+                    await storage.createMessage({
+                      userId: whatsappAccount.userId,
+                      conversationId: conversation.id,
+                      content: text,
+                      sender: 'contact'
+                    });
+                  }
+                }
+              }
+            }
+          }
+        }
+        
+        res.status(200).send('EVENT_RECEIVED');
+      } else {
+        res.sendStatus(404);
+      }
+    } catch (error) {
+      console.error("WhatsApp webhook error:", error);
+      res.sendStatus(500);
+    }
+  });
+  
+  // Messenger Webhook
+  app.post('/api/webhooks/messenger', async (req: Request, res: Response) => {
+    try {
+      const { body } = req;
+      
+      // Verify webhook with Facebook Messenger
+      if (req.query['hub.mode'] === 'subscribe' && 
+          req.query['hub.verify_token'] === process.env.MESSENGER_VERIFY_TOKEN) {
+        res.status(200).send(req.query['hub.challenge']);
+        return;
+      }
+      
+      // Process incoming messages
+      if (body.object === 'page') {
+        for (const entry of body.entry) {
+          const pageId = entry.id;
+          
+          // Find the Messenger account in our system - using a temporary approach
+          // since the actual implementations are not complete
+          const messengerAccounts = await storage.getMessengerAccounts(0);
+          const messengerAccount = messengerAccounts.find(a => a.pageId === pageId);
+          
+          if (!messengerAccount) continue;
+          
+          for (const messaging of entry.messaging || []) {
+            if (messaging.message) {
+              const senderId = messaging.sender.id;
+              const messageText = messaging.message.text;
+              const messageTimestamp = new Date(messaging.timestamp);
+              const messageId = messaging.message.mid;
+              
+              // Find or create conversation
+              let conversation = (await storage.getConversations(messengerAccount.userId))
+                .find(c => c.channelType === 'messenger' && c.source === senderId);
+              
+              if (!conversation) {
+                // Create new conversation
+                const contactName = senderId; // Use ID as default name
+                const contactInitials = "FB"; // Default initials for Facebook
+                
+                conversation = await storage.createConversation({
+                  userId: messengerAccount.userId,
+                  contactName,
+                  contactInitials,
+                  contactBgColor: 'blue-100', // Default color for Messenger
+                  channelType: 'messenger',
+                  source: 'messenger',
+                  lastMessage: messageText,
+                  lastMessageTime: messageTimestamp,
+                  isUnread: true
+                });
+              } else {
+                // Update existing conversation
+                await storage.updateConversation(conversation.id, {
+                  lastMessage: messageText,
+                  lastMessageTime: messageTimestamp,
+                  isUnread: true
+                });
+              }
+              
+              // Create message record
+              if (messageText) {
+                await storage.createMessage({
+                  userId: messengerAccount.userId,
+                  conversationId: conversation.id,
+                  content: messageText,
+                  sender: 'contact'
+                });
+              }
+            }
+          }
+        }
+        
+        res.status(200).send('EVENT_RECEIVED');
+      } else {
+        res.sendStatus(404);
+      }
+    } catch (error) {
+      console.error("Messenger webhook error:", error);
+      res.sendStatus(500);
     }
   });
 
