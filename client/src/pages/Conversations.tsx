@@ -1023,27 +1023,7 @@ export default function Conversations() {
                           )}
                         />
                         
-                        <FormField
-                          control={customViewForm.control}
-                          name="isDefault"
-                          render={({ field }) => (
-                            <FormItem className="flex flex-row items-center justify-between rounded-lg border border-white/10 p-3">
-                              <div className="space-y-0.5">
-                                <FormLabel className="text-white/80">Default View</FormLabel>
-                                <FormDescription className="text-white/40">
-                                  Make this your default view when opening conversations
-                                </FormDescription>
-                              </div>
-                              <FormControl>
-                                <Switch
-                                  checked={field.value}
-                                  onCheckedChange={field.onChange}
-                                />
-                              </FormControl>
-                            </FormItem>
-                          )}
-                        />
-                        
+
                         <DialogFooter>
                           <Button 
                             type="submit" 
