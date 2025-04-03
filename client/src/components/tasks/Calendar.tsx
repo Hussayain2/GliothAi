@@ -1,8 +1,14 @@
 import { useState, useEffect } from "react";
 import { Task } from "@shared/schema";
 import { Skeleton } from "@/components/ui/skeleton";
-import { startOfMonth, endOfMonth, startOfWeek, endOfWeek, eachDayOfInterval, format, isSameMonth, isToday, isPast, isFuture } from "date-fns";
-import { Video, Link, Calendar as CalendarIcon } from "lucide-react";
+import { 
+  startOfMonth, endOfMonth, startOfWeek, endOfWeek, eachDayOfInterval, 
+  format, isSameMonth, isToday, isPast, isFuture, 
+  addHours, startOfDay, endOfDay, isSameDay, 
+  differenceInMinutes, getHours, getMinutes, setHours, setMinutes,
+  getDay
+} from "date-fns";
+import { Video, Link, Calendar as CalendarIcon, Clock } from "lucide-react";
 
 interface CalendarProps {
   currentDate: Date;
@@ -59,7 +65,7 @@ export default function Calendar({ currentDate, view, getTasksForDate, isLoading
   };
   
   // Render a single calendar event
-  const renderEvent = (task: Task, colorClass: string = "bg-zinc-900 border-white/10") => {
+  const renderEvent = (task: Task, colorClass: string = "bg-zinc-900 border-white/10", compact: boolean = false) => {
     let timeDisplay = "";
     
     if (task.startTime && task.endTime) {
@@ -80,6 +86,34 @@ export default function Calendar({ currentDate, view, getTasksForDate, isLoading
       'teams': 'Teams',
       'other': 'Meeting'
     };
+    
+    if (compact) {
+      // Compact version for daily/weekly view
+      return (
+        <div key={task.id} className={`px-1.5 py-0.5 mb-1 text-xs rounded border-l-2 ${colorClass}`}>
+          <div className="flex items-center justify-between truncate">
+            <div className="truncate">
+              <span className="text-white/90">{task.title}</span>
+            </div>
+            
+            {task.taskType === 'event' && task.meetingPlatform && task.meetingLink && (
+              <a 
+                href={task.meetingLink}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="ml-1 flex-shrink-0 flex items-center gap-1 text-white/50 hover:text-white/90 transition-colors"
+                onClick={(e) => e.stopPropagation()}
+              >
+                {meetingStatus && (
+                  <div className={`w-1.5 h-1.5 rounded-full ${meetingStatus.color} ${meetingStatus.isLive ? 'animate-pulse' : ''}`}></div>
+                )}
+                <Video className="h-3 w-3" />
+              </a>
+            )}
+          </div>
+        </div>
+      );
+    }
     
     return (
       <div key={task.id} className={`px-1.5 py-0.5 mb-1 text-xs rounded border-l-2 ${colorClass}`}>
@@ -111,6 +145,53 @@ export default function Calendar({ currentDate, view, getTasksForDate, isLoading
     );
   };
   
+  // Generate time slots for day view
+  const generateTimeSlots = () => {
+    const slots = [];
+    const dayStart = setHours(setMinutes(new Date(currentDate), 0), 7); // Start at 7 AM
+    
+    for (let i = 0; i < 14; i++) { // Show 14 hours (7 AM to 9 PM)
+      slots.push(addHours(dayStart, i));
+    }
+    
+    return slots;
+  };
+  
+  // Position an event in the day timeline
+  const getEventPosition = (task: Task, startHour: number = 7): { top: number, height: number } => {
+    if (!task.startTime) {
+      return { top: 0, height: 30 };
+    }
+    
+    const startTime = new Date(task.startTime);
+    const endTime = task.endTime ? new Date(task.endTime) : addHours(startTime, 1);
+    
+    // Calculate position relative to day start (7 AM)
+    const dayStart = setHours(setMinutes(new Date(currentDate), 0), startHour);
+    const startMinutes = differenceInMinutes(startTime, dayStart);
+    const durationMinutes = differenceInMinutes(endTime, startTime);
+    
+    // Convert to percentage for positioning (1 minute = 1px in a 60px hour)
+    const top = Math.max(0, startMinutes);
+    const height = Math.max(30, durationMinutes); // Minimum height of 30px
+    
+    return { top, height };
+  };
+  
+  // Generate tasks grouped by time slots (for day view)
+  const getTasksByHour = (date: Date) => {
+    const dayTasks = getTasksForDate(date);
+    
+    // Sort tasks by start time
+    return dayTasks.sort((a, b) => {
+      if (!a.startTime && !b.startTime) return 0;
+      if (!a.startTime) return 1;
+      if (!b.startTime) return -1;
+      
+      return new Date(a.startTime).getTime() - new Date(b.startTime).getTime();
+    });
+  };
+
   // Render days of the week header
   const daysOfWeek = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
   
@@ -127,6 +208,179 @@ export default function Calendar({ currentDate, view, getTasksForDate, isLoading
     );
   }
 
+  // Render day view (hourly timeline)
+  if (view === "day") {
+    const timeSlots = generateTimeSlots();
+    const dayTasks = getTasksByHour(currentDate);
+    
+    return (
+      <div className="relative">
+        <div className="text-center mb-3 font-light text-white/80">
+          {format(currentDate, "EEEE, MMMM d, yyyy")}
+        </div>
+        
+        {/* Time slots */}
+        <div className="relative border rounded-lg overflow-hidden border-white/5 bg-zinc-950 min-h-[600px]">
+          <div className="absolute top-0 left-0 w-16 h-full border-r border-white/5 bg-black/20 flex flex-col text-xs">
+            {timeSlots.map((time, index) => (
+              <div 
+                key={index} 
+                className="h-16 flex items-start justify-center pt-1 border-b border-white/5 text-white/50"
+              >
+                {format(time, "h a")}
+              </div>
+            ))}
+          </div>
+          
+          {/* Hour lines */}
+          <div className="absolute left-16 right-0 top-0 h-full">
+            {timeSlots.map((time, index) => (
+              <div 
+                key={index} 
+                className="h-16 border-b border-white/5"
+              />
+            ))}
+            
+            {/* Current time indicator */}
+            {isSameDay(currentDate, new Date()) && (
+              <div 
+                className="absolute left-0 right-0 border-t border-red-500 z-10"
+                style={{ 
+                  top: `${Math.max(0, (getHours(new Date()) - 7) * 64 + getMinutes(new Date()) * (64/60))}px` 
+                }}
+              >
+                <div className="absolute -top-1.5 -left-2 w-3 h-3 rounded-full bg-red-500" />
+                <div className="absolute -top-3.5 left-2 text-xs text-red-400">
+                  {format(new Date(), "h:mm a")}
+                </div>
+              </div>
+            )}
+            
+            {/* Events */}
+            {dayTasks.map(task => {
+              if (!task.startTime) {
+                // Tasks without times go at the top
+                return (
+                  <div 
+                    key={task.id} 
+                    className="absolute left-4 right-4 top-2 z-10"
+                  >
+                    {renderEvent(task)}
+                  </div>
+                );
+              }
+              
+              // Calculate position based on time
+              const { top, height } = getEventPosition(task);
+              
+              // Determine color based on priority
+              let colorClass = "bg-zinc-800 border-white/10 text-white/80";
+              if (task.priority === "high") {
+                colorClass = "bg-zinc-800 border-yellow-500/50 text-white/90";
+              } else if (task.priority === "low") {
+                colorClass = "bg-zinc-800 border-blue-500/30 text-white/70";
+              }
+              
+              return (
+                <div 
+                  key={task.id} 
+                  className="absolute left-4 right-4 z-10"
+                  style={{ 
+                    top: `${top * (64/60)}px`,
+                    height: `${Math.min(height * (64/60), 300)}px`
+                  }}
+                >
+                  {renderEvent(task, colorClass)}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+    );
+  }
+  
+  // Render week view
+  if (view === "week") {
+    const weekDays = calendarDays;
+
+    return (
+      <div>
+        {/* Week header */}
+        <div className="grid grid-cols-7 gap-px mb-2">
+          {weekDays.map((day, index) => (
+            <div 
+              key={index} 
+              className={`text-center text-sm py-1 ${
+                isToday(day) ? 'text-white bg-zinc-900 rounded-md' : 'text-white/70'
+              }`}
+            >
+              <div className="text-xs font-medium">{daysOfWeek[getDay(day)]}</div>
+              <div className="text-lg font-light">{format(day, "d")}</div>
+            </div>
+          ))}
+        </div>
+        
+        {/* Week days grid */}
+        <div className="grid grid-cols-7 gap-2 rounded-lg overflow-hidden">
+          {weekDays.map((day, index) => {
+            const dayTasks = getTasksForDate(day);
+            const isTodayDate = isToday(day);
+            
+            return (
+              <div 
+                key={day.toString()} 
+                className={`rounded-md border border-white/5 p-2 overflow-y-auto h-48
+                  ${isTodayDate ? 'bg-zinc-900 border-white/10' : 'bg-zinc-950'}`}
+              >
+                {/* Events for this day */}
+                {dayTasks.length === 0 ? (
+                  <div className="h-full flex items-center justify-center text-xs text-white/30">
+                    No events
+                  </div>
+                ) : (
+                  <div className="space-y-1">
+                    {dayTasks.map(task => {
+                      // Show compact times
+                      let timeLabel = "";
+                      if (task.startTime) {
+                        timeLabel = format(new Date(task.startTime), "h:mm a");
+                        if (task.endTime) {
+                          timeLabel += ` - ${format(new Date(task.endTime), "h:mm a")}`;
+                        }
+                      }
+                      
+                      // Determine color based on priority
+                      let colorClass = "bg-zinc-900 border-white/10 text-white/80";
+                      if (task.priority === "high") {
+                        colorClass = "bg-zinc-900 border-yellow-500/30 text-white/90";
+                      } else if (task.priority === "low") {
+                        colorClass = "bg-zinc-900 border-blue-500/20 text-white/70";
+                      }
+                      
+                      return (
+                        <div key={task.id} className={`px-1.5 py-1 rounded border-l-2 text-xs ${colorClass}`}>
+                          <div className="truncate text-white/90">{task.title}</div>
+                          {timeLabel && (
+                            <div className="flex items-center text-white/60 text-[10px] mt-0.5">
+                              <Clock className="h-2.5 w-2.5 mr-1" />
+                              {timeLabel}
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    );
+  }
+
+  // Render month view (default grid calendar)
   return (
     <div>
       {/* Days of week */}
@@ -171,7 +425,7 @@ export default function Calendar({ currentDate, view, getTasksForDate, isLoading
                   colorClass = "bg-zinc-900 border-blue-500/20 text-white/70";
                 }
                 
-                return renderEvent(task, colorClass);
+                return renderEvent(task, colorClass, true);
               })}
             </div>
           );
