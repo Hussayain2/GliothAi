@@ -27,6 +27,7 @@ export interface IStorage {
   // WhatsApp account methods
   getWhatsappAccounts(userId: number): Promise<WhatsappAccount[]>;
   getWhatsappAccount(id: number): Promise<WhatsappAccount | undefined>;
+  getWhatsappAccountByPhoneNumber(phoneNumber: string): Promise<WhatsappAccount | undefined>;
   createWhatsappAccount(whatsappAccount: InsertWhatsappAccount): Promise<WhatsappAccount>;
   updateWhatsappAccount(id: number, updates: Partial<WhatsappAccount>): Promise<WhatsappAccount | undefined>;
   deleteWhatsappAccount(id: number): Promise<boolean>;
@@ -35,6 +36,7 @@ export interface IStorage {
   // Messenger account methods
   getMessengerAccounts(userId: number): Promise<MessengerAccount[]>;
   getMessengerAccount(id: number): Promise<MessengerAccount | undefined>;
+  getMessengerAccountByPageId(pageId: string): Promise<MessengerAccount | undefined>;
   createMessengerAccount(messengerAccount: InsertMessengerAccount): Promise<MessengerAccount>;
   updateMessengerAccount(id: number, updates: Partial<MessengerAccount>): Promise<MessengerAccount | undefined>;
   deleteMessengerAccount(id: number): Promise<boolean>;
@@ -338,6 +340,12 @@ export class MemStorage implements IStorage {
     return this.whatsappAccounts.get(id);
   }
   
+  async getWhatsappAccountByPhoneNumber(phoneNumber: string): Promise<WhatsappAccount | undefined> {
+    return Array.from(this.whatsappAccounts.values()).find(
+      account => account.phoneNumber === phoneNumber
+    );
+  }
+  
   async createWhatsappAccount(insertWhatsappAccount: InsertWhatsappAccount): Promise<WhatsappAccount> {
     const id = this.currentWhatsappAccountId++;
     const now = new Date();
@@ -404,6 +412,12 @@ export class MemStorage implements IStorage {
   
   async getMessengerAccount(id: number): Promise<MessengerAccount | undefined> {
     return this.messengerAccounts.get(id);
+  }
+  
+  async getMessengerAccountByPageId(pageId: string): Promise<MessengerAccount | undefined> {
+    return Array.from(this.messengerAccounts.values()).find(
+      account => account.pageId === pageId
+    );
   }
   
   async createMessengerAccount(insertMessengerAccount: InsertMessengerAccount): Promise<MessengerAccount> {

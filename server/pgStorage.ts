@@ -339,6 +339,14 @@ export class PgStorage implements IStorage {
     return result[0];
   }
   
+  async getWhatsappAccountByPhoneNumber(phoneNumber: string): Promise<WhatsappAccount | undefined> {
+    const result = await db.select()
+      .from(whatsappAccounts)
+      .where(eq(whatsappAccounts.phoneNumber, phoneNumber))
+      .execute();
+    return result[0];
+  }
+  
   async createWhatsappAccount(account: InsertWhatsappAccount): Promise<WhatsappAccount> {
     const now = new Date();
     const accountWithDates = {
@@ -407,6 +415,14 @@ export class PgStorage implements IStorage {
     const result = await db.select()
       .from(messengerAccounts)
       .where(eq(messengerAccounts.id, id))
+      .execute();
+    return result[0];
+  }
+  
+  async getMessengerAccountByPageId(pageId: string): Promise<MessengerAccount | undefined> {
+    const result = await db.select()
+      .from(messengerAccounts)
+      .where(eq(messengerAccounts.pageId, pageId))
       .execute();
     return result[0];
   }
