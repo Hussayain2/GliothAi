@@ -1,17 +1,63 @@
 import { useState } from "react";
 import ConversationList from "../components/conversations/ConversationList";
 import ConversationDetail from "../components/conversations/ConversationDetail";
-import { Conversation } from "@shared/schema";
+import { Conversation, EmailAccount } from "@shared/schema";
 import { useConversations } from "@/hooks/useConversations";
 import { 
   Filter, 
   Plus,
-  Search
+  Search,
+  Mail,
+  Loader2
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { apiRequest } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+  DialogFooter
+} from "@/components/ui/dialog";
+import {
+  Form,
+  FormControl,
+  FormDescription,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage
+} from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+import { Switch } from "@/components/ui/switch";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import * as z from "zod";
+
+// Define form schema
+const emailAccountSchema = z.object({
+  email: z.string().email({ message: "Please enter a valid email address" }),
+  host: z.string().min(1, { message: "Host is required" }),
+  port: z.coerce.number().int().positive({ message: "Port must be a positive number" }),
+  username: z.string().min(1, { message: "Username is required" }),
+  password: z.string().min(1, { message: "Password is required" }),
+  displayName: z.string().optional(),
+  useSSL: z.boolean().default(true)
+});
+
+type EmailAccountFormValues = z.infer<typeof emailAccountSchema>;
 
 export default function Conversations() {
+  const [isEmailDialogOpen, setIsEmailDialogOpen] = useState(false);
+  const [selectedEmailAccount, setSelectedEmailAccount] = useState<EmailAccount | null>(null);
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+  
   const {
     conversations,
     messages,
@@ -27,6 +73,90 @@ export default function Conversations() {
     getSuggestedReply,
     isSuggestingReply
   } = useConversations();
+  
+  // Fetch email accounts
+  const { data: emailAccounts, isLoading: isLoadingEmailAccounts } = useQuery({
+    queryKey: ['/api/email-accounts'],
+    queryFn: async () => {
+      try {
+        const res = await apiRequest('GET', '/api/email-accounts');
+        return await res.json();
+      } catch (error) {
+        // Show no error toast here - just return empty array
+        // This is expected if the user hasn't set up email yet
+        return [];
+      }
+    }
+  });
+  
+  // Add email account
+  const addEmailAccountMutation = useMutation({
+    mutationFn: async (data: EmailAccountFormValues) => {
+      const res = await apiRequest('POST', '/api/email-accounts', data);
+      if (!res.ok) {
+        const error = await res.json();
+        throw new Error(error.message || 'Failed to add email account');
+      }
+      return await res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/email-accounts'] });
+      setIsEmailDialogOpen(false);
+      toast({
+        title: "Email account connected",
+        description: "Your email account has been connected successfully.",
+      });
+    },
+    onError: (error) => {
+      toast({
+        title: "Failed to connect email account",
+        description: error.message,
+        variant: "destructive",
+      });
+    }
+  });
+  
+  // Import emails
+  const importEmailsMutation = useMutation({
+    mutationFn: async (id: number) => {
+      const res = await apiRequest('POST', `/api/email-accounts/${id}/import`);
+      if (!res.ok) throw new Error('Failed to import emails');
+      return await res.json();
+    },
+    onSuccess: (data) => {
+      toast({
+        title: "Emails imported",
+        description: data.message || `Successfully imported ${data.count} conversation(s)`,
+      });
+      queryClient.invalidateQueries({ queryKey: ['/api/conversations'] });
+    },
+    onError: (error) => {
+      toast({
+        title: "Failed to import emails",
+        description: error.message,
+        variant: "destructive",
+      });
+    }
+  });
+
+  // Setup form for adding new account
+  const form = useForm<EmailAccountFormValues>({
+    resolver: zodResolver(emailAccountSchema),
+    defaultValues: {
+      email: '',
+      host: '',
+      port: 993,
+      username: '',
+      password: '',
+      displayName: '',
+      useSSL: true
+    }
+  });
+
+  // Handle form submission
+  const onSubmit = (data: EmailAccountFormValues) => {
+    addEmailAccountMutation.mutate(data);
+  };
 
   return (
     <div className="h-full flex flex-col">
@@ -40,6 +170,176 @@ export default function Conversations() {
               <Filter className="h-3.5 w-3.5" />
               Filter
             </button>
+            <Dialog open={isEmailDialogOpen} onOpenChange={setIsEmailDialogOpen}>
+              <DialogTrigger asChild>
+                <button 
+                  className="flex items-center gap-1.5 py-1.5 px-3 bg-zinc-950 border border-white/5 hover:bg-zinc-900 text-white/40 hover:text-white/70 transition-colors duration-200 rounded-md text-xs font-light"
+                >
+                  <Mail className="h-3.5 w-3.5" />
+                  Connect Email
+                </button>
+              </DialogTrigger>
+              <DialogContent className="sm:max-w-[500px] bg-zinc-950 border-white/5 text-white">
+                <DialogHeader>
+                  <DialogTitle className="text-white">Connect Email Account</DialogTitle>
+                  <DialogDescription className="text-white/60">
+                    Connect your email account to import conversations. We use IMAP to access your emails without storing them permanently.
+                  </DialogDescription>
+                </DialogHeader>
+                <Form {...form}>
+                  <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+                    <FormField
+                      control={form.control}
+                      name="email"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel className="text-white/80">Email Address</FormLabel>
+                          <FormControl>
+                            <Input 
+                              placeholder="you@example.com" 
+                              {...field} 
+                              className="bg-zinc-900 border-white/10 text-white"
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={form.control}
+                      name="displayName"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel className="text-white/80">Display Name (Optional)</FormLabel>
+                          <FormControl>
+                            <Input 
+                              placeholder="Work Email" 
+                              {...field} 
+                              className="bg-zinc-900 border-white/10 text-white"
+                            />
+                          </FormControl>
+                          <FormDescription className="text-white/40">
+                            A friendly name to identify this account
+                          </FormDescription>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <div className="grid grid-cols-2 gap-4">
+                      <FormField
+                        control={form.control}
+                        name="host"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel className="text-white/80">IMAP Host</FormLabel>
+                            <FormControl>
+                              <Input 
+                                placeholder="imap.example.com" 
+                                {...field} 
+                                className="bg-zinc-900 border-white/10 text-white"
+                              />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                      <FormField
+                        control={form.control}
+                        name="port"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel className="text-white/80">Port</FormLabel>
+                            <FormControl>
+                              <Input 
+                                type="number" 
+                                {...field} 
+                                className="bg-zinc-900 border-white/10 text-white"
+                              />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                    </div>
+                    <FormField
+                      control={form.control}
+                      name="username"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel className="text-white/80">Username</FormLabel>
+                          <FormControl>
+                            <Input 
+                              {...field} 
+                              className="bg-zinc-900 border-white/10 text-white"
+                            />
+                          </FormControl>
+                          <FormDescription className="text-white/40">
+                            Usually your full email address
+                          </FormDescription>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={form.control}
+                      name="password"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel className="text-white/80">Password</FormLabel>
+                          <FormControl>
+                            <Input 
+                              type="password" 
+                              {...field} 
+                              className="bg-zinc-900 border-white/10 text-white"
+                            />
+                          </FormControl>
+                          <FormDescription className="text-white/40">
+                            For Gmail, you may need an app password
+                          </FormDescription>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={form.control}
+                      name="useSSL"
+                      render={({ field }) => (
+                        <FormItem className="flex flex-row items-center justify-between rounded-lg border border-white/10 p-3">
+                          <div className="space-y-0.5">
+                            <FormLabel className="text-white/80">Use SSL</FormLabel>
+                            <FormDescription className="text-white/40">
+                              Secure connection to your email server
+                            </FormDescription>
+                          </div>
+                          <FormControl>
+                            <Switch
+                              checked={field.value}
+                              onCheckedChange={field.onChange}
+                            />
+                          </FormControl>
+                        </FormItem>
+                      )}
+                    />
+                    <DialogFooter>
+                      <Button 
+                        type="submit" 
+                        disabled={addEmailAccountMutation.isPending}
+                        className="bg-white text-black hover:bg-white/90"
+                      >
+                        {addEmailAccountMutation.isPending ? (
+                          <>
+                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                            Connecting...
+                          </>
+                        ) : (
+                          <>Connect Account</>
+                        )}
+                      </Button>
+                    </DialogFooter>
+                  </form>
+                </Form>
+              </DialogContent>
+            </Dialog>
             <button className="flex items-center gap-1.5 py-1.5 px-3 bg-zinc-950 border border-white/5 hover:bg-zinc-900 transition-colors duration-200 rounded-md text-white/40 hover:text-white/70 text-xs font-light">
               <Plus className="h-3.5 w-3.5" />
               New Message
@@ -120,6 +420,80 @@ export default function Conversations() {
                 </button>
               </div>
             </div>
+            
+            {/* Email Accounts (shown only when Email channel is selected) */}
+            {activeChannel === 'email' && (
+              <div className="border-b border-white/5">
+                <div className="p-3">
+                  <div className="text-xs text-white/40 font-light mb-2">Connected Email Accounts</div>
+                  {isLoadingEmailAccounts ? (
+                    <div className="space-y-2">
+                      {[1, 2].map(i => (
+                        <div key={i} className="flex items-center space-x-2 p-2">
+                          <Skeleton className="h-8 w-8 rounded-full bg-zinc-900" />
+                          <div className="space-y-1 flex-1">
+                            <Skeleton className="h-3 w-24 bg-zinc-900" />
+                            <Skeleton className="h-2 w-36 bg-zinc-900" />
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  ) : emailAccounts && emailAccounts.length > 0 ? (
+                    <div className="space-y-1">
+                      {emailAccounts.map((account: EmailAccount) => (
+                        <div 
+                          key={account.id}
+                          className="flex items-center justify-between p-2 rounded-md hover:bg-zinc-900 transition-colors duration-200"
+                        >
+                          <div className="flex items-center space-x-2">
+                            <div className="h-8 w-8 rounded-full bg-zinc-800 flex items-center justify-center text-white/70 text-xs">
+                              {account.displayName ? account.displayName.substring(0, 1).toUpperCase() : account.email.substring(0, 1).toUpperCase()}
+                            </div>
+                            <div>
+                              <div className="text-sm font-light text-white/80">
+                                {account.displayName || account.email}
+                              </div>
+                              <div className="text-xs text-white/40">
+                                {account.connectionStatus === 'connected' ? (
+                                  <span className="text-green-400/80">Connected</span>
+                                ) : account.connectionStatus === 'error' ? (
+                                  <span className="text-red-400/80">Connection error</span>
+                                ) : (
+                                  <span className="text-white/30">Disconnected</span>
+                                )}
+                              </div>
+                            </div>
+                          </div>
+                          <button
+                            className="text-xs text-white/60 hover:text-white/90 px-2 py-1 rounded hover:bg-zinc-800"
+                            onClick={() => importEmailsMutation.mutate(account.id)}
+                            disabled={importEmailsMutation.isPending}
+                          >
+                            {importEmailsMutation.isPending ? (
+                              <Loader2 className="h-3 w-3 animate-spin" />
+                            ) : (
+                              "Import"
+                            )}
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="text-center p-4">
+                      <p className="text-sm text-white/40 font-light">
+                        No email accounts connected yet
+                      </p>
+                      <button
+                        onClick={() => setIsEmailDialogOpen(true)}
+                        className="mt-2 text-xs font-light text-white/60 hover:text-white/90 underline"
+                      >
+                        Connect your first email account
+                      </button>
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
             
             {/* Conversation list */}
             {isLoadingConversations ? (

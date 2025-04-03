@@ -6,8 +6,7 @@ import {
   FileText, 
   Calendar, 
   Settings,
-  Sparkles,
-  Mail
+  Sparkles
 } from "lucide-react";
 
 export default function Sidebar() {
@@ -71,17 +70,6 @@ export default function Sidebar() {
             } transition-colors duration-200 rounded-md`}>
             <Calendar className="h-4 w-4 mr-2.5 opacity-70" />
             <span>Tasks</span>
-          </div>
-        </Link>
-        
-        <Link href="/email-accounts">
-          <div className={`flex items-center px-3 py-2 text-sm ${
-            isActive('/email-accounts') 
-              ? 'bg-white/10 text-white font-light' 
-              : 'text-white/60 hover:bg-white/5 hover:text-white/80'
-            } transition-colors duration-200 rounded-md`}>
-            <Mail className="h-4 w-4 mr-2.5 opacity-70" />
-            <span>Email Accounts</span>
           </div>
         </Link>
         
