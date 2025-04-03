@@ -1066,6 +1066,154 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
   
+  // CUSTOM VIEWS ENDPOINTS
+  app.get('/api/custom-views', async (req: Request, res: Response) => {
+    if (!req.session.userId) return res.sendStatus(401);
+    
+    try {
+      const views = await storage.getCustomViews(req.session.userId);
+      res.json(views);
+    } catch (error) {
+      console.error('Error getting custom views:', error);
+      res.status(500).json({ error: 'Failed to get custom views' });
+    }
+  });
+  
+  app.get('/api/custom-views/:id', async (req: Request, res: Response) => {
+    if (!req.session.userId) return res.sendStatus(401);
+    
+    try {
+      const viewId = parseInt(req.params.id);
+      if (isNaN(viewId)) return res.status(400).json({ error: 'Invalid view ID' });
+      
+      const view = await storage.getCustomView(viewId);
+      if (!view) return res.status(404).json({ error: 'Custom view not found' });
+      
+      // Verify that the user has access to this view
+      if (view.userId !== req.session.userId) {
+        return res.status(403).json({ error: 'Access denied' });
+      }
+      
+      res.json(view);
+    } catch (error) {
+      console.error('Error getting custom view:', error);
+      res.status(500).json({ error: 'Failed to get custom view' });
+    }
+  });
+  
+  app.post('/api/custom-views', async (req: Request, res: Response) => {
+    if (!req.session.userId) return res.sendStatus(401);
+    
+    try {
+      // Validate and create the custom view
+      const validatedData = insertCustomViewSchema.parse({
+        ...req.body,
+        userId: req.session.userId // Ensure the view is associated with the logged-in user
+      });
+      
+      const view = await storage.createCustomView(validatedData);
+      res.status(201).json(view);
+    } catch (error) {
+      console.error('Error creating custom view:', error);
+      res.status(400).json({ error: 'Invalid custom view data' });
+    }
+  });
+  
+  app.patch('/api/custom-views/:id', async (req: Request, res: Response) => {
+    if (!req.session.userId) return res.sendStatus(401);
+    
+    try {
+      const viewId = parseInt(req.params.id);
+      if (isNaN(viewId)) return res.status(400).json({ error: 'Invalid view ID' });
+      
+      // First, get the custom view to make sure it exists and belongs to the user
+      const existingView = await storage.getCustomView(viewId);
+      if (!existingView) return res.status(404).json({ error: 'Custom view not found' });
+      
+      // Verify that the user has access to this view
+      if (existingView.userId !== req.session.userId) {
+        return res.status(403).json({ error: 'Access denied' });
+      }
+      
+      // Update the view with the new data
+      const updatedView = await storage.updateCustomView(viewId, req.body);
+      if (!updatedView) return res.status(404).json({ error: 'Failed to update custom view' });
+      
+      res.json(updatedView);
+    } catch (error) {
+      console.error('Error updating custom view:', error);
+      res.status(400).json({ error: 'Invalid custom view data' });
+    }
+  });
+  
+  app.delete('/api/custom-views/:id', async (req: Request, res: Response) => {
+    if (!req.session.userId) return res.sendStatus(401);
+    
+    try {
+      const viewId = parseInt(req.params.id);
+      if (isNaN(viewId)) return res.status(400).json({ error: 'Invalid view ID' });
+      
+      // First, get the custom view to make sure it exists and belongs to the user
+      const existingView = await storage.getCustomView(viewId);
+      if (!existingView) return res.status(404).json({ error: 'Custom view not found' });
+      
+      // Verify that the user has access to this view
+      if (existingView.userId !== req.session.userId) {
+        return res.status(403).json({ error: 'Access denied' });
+      }
+      
+      // Delete the view
+      const success = await storage.deleteCustomView(viewId);
+      if (!success) return res.status(500).json({ error: 'Failed to delete custom view' });
+      
+      res.status(204).end();
+    } catch (error) {
+      console.error('Error deleting custom view:', error);
+      res.status(500).json({ error: 'Failed to delete custom view' });
+    }
+  });
+  
+  // Special endpoint to reclassify a conversation into a different view
+  app.post('/api/custom-views/:id/add-conversation/:conversationId', async (req: Request, res: Response) => {
+    if (!req.session.userId) return res.sendStatus(401);
+    
+    try {
+      const viewId = parseInt(req.params.id);
+      const conversationId = parseInt(req.params.conversationId);
+      
+      if (isNaN(viewId) || isNaN(conversationId)) {
+        return res.status(400).json({ error: 'Invalid ID parameters' });
+      }
+      
+      // Verify the view exists and belongs to the user
+      const view = await storage.getCustomView(viewId);
+      if (!view) return res.status(404).json({ error: 'Custom view not found' });
+      if (view.userId !== req.session.userId) return res.status(403).json({ error: 'Access denied' });
+      
+      // Verify the conversation exists and belongs to the user
+      const conversation = await storage.getConversation(conversationId);
+      if (!conversation) return res.status(404).json({ error: 'Conversation not found' });
+      if (conversation.userId !== req.session.userId) return res.status(403).json({ error: 'Access denied' });
+      
+      // Update the conversation with the new view ID
+      // This is a user-initiated action that would help train the AI for future classification
+      const updatedConversation = await storage.updateConversation(conversationId, {
+        // Use any to temporarily fix type issues with the new fields
+        // This should be addressed by updating the updateConversation function signature
+        ...(({ customViewId: viewId, classifiedBy: 'user' }) as any)
+      });
+      
+      if (!updatedConversation) {
+        return res.status(500).json({ error: 'Failed to update conversation' });
+      }
+      
+      res.json(updatedConversation);
+    } catch (error) {
+      console.error('Error adding conversation to view:', error);
+      res.status(500).json({ error: 'Failed to add conversation to view' });
+    }
+  });
+  
   // WhatsApp Webhook
   app.post('/api/webhooks/whatsapp', async (req: Request, res: Response) => {
     try {

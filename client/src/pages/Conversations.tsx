@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import ConversationList from "../components/conversations/ConversationList";
 import ConversationDetail from "../components/conversations/ConversationDetail";
-import { Conversation, EmailAccount, WhatsappAccount, MessengerAccount } from "@shared/schema";
+import { Conversation, EmailAccount, WhatsappAccount, MessengerAccount, CustomView } from "@shared/schema";
 import { useConversations } from "@/hooks/useConversations";
 import { useLocation } from "wouter";
 import { 
@@ -11,7 +11,12 @@ import {
   Mail,
   Loader2,
   MessageCircle,
-  Facebook
+  Facebook,
+  FolderPlus,
+  Folder,
+  Edit,
+  Trash2,
+  MoreHorizontal
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -19,7 +24,12 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { z } from "zod";
-import { insertEmailAccountSchema, insertWhatsappAccountSchema, insertMessengerAccountSchema } from "@shared/schema";
+import { 
+  insertEmailAccountSchema, 
+  insertWhatsappAccountSchema, 
+  insertMessengerAccountSchema,
+  insertCustomViewSchema
+} from "@shared/schema";
 import {
   Dialog,
   DialogContent,
@@ -42,6 +52,9 @@ import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { Badge } from "@/components/ui/badge";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Label } from "@/components/ui/label";
 
 // Define form validation schemas
 const emailAccountSchema = insertEmailAccountSchema.omit({ userId: true }).extend({
@@ -56,10 +69,25 @@ const messengerAccountSchema = insertMessengerAccountSchema.omit({ userId: true 
   displayName: z.string().optional(),
 });
 
+// Define custom view schema
+const customViewSchema = insertCustomViewSchema.omit({ userId: true }).extend({
+  name: z.string().min(1, "Name is required"),
+  icon: z.string().default("folder"),
+  color: z.string().default("#FFFFFF"),
+  filters: z.object({
+    category: z.string().optional(),
+    keywords: z.array(z.string()).optional(),
+    channelType: z.string().optional(),
+  }).optional().default({}),
+  isDefault: z.boolean().default(false),
+  sortOrder: z.number().default(0),
+});
+
 // Define types for form values
 type EmailAccountFormValues = z.infer<typeof emailAccountSchema>;
 type WhatsappAccountFormValues = z.infer<typeof whatsappAccountSchema>;
 type MessengerAccountFormValues = z.infer<typeof messengerAccountSchema>;
+type CustomViewFormValues = z.infer<typeof customViewSchema>;
 
 export default function Conversations() {
   const { conversations, isLoading: isLoadingConversations } = useConversations();
@@ -79,6 +107,11 @@ export default function Conversations() {
   // Messenger account state and dialog
   const [isMessengerDialogOpen, setIsMessengerDialogOpen] = useState(false);
   const [selectedMessengerAccount, setSelectedMessengerAccount] = useState<MessengerAccount | null>(null);
+  
+  // Custom view state and dialog
+  const [isCustomViewDialogOpen, setIsCustomViewDialogOpen] = useState(false);
+  const [selectedCustomView, setSelectedCustomView] = useState<CustomView | null>(null);
+  const [activeCustomView, setActiveCustomView] = useState<number | null>(null);
   
   // Form hooks
   const emailForm = useForm<EmailAccountFormValues>({
@@ -113,6 +146,22 @@ export default function Conversations() {
       displayName: "",
     },
   });
+  
+  const customViewForm = useForm<CustomViewFormValues>({
+    resolver: zodResolver(customViewSchema),
+    defaultValues: {
+      name: "",
+      icon: "folder",
+      color: "#FFFFFF",
+      filters: {
+        category: "",
+        keywords: [],
+        channelType: "",
+      },
+      isDefault: false,
+      sortOrder: 0,
+    },
+  });
 
   // Fetch email accounts
   const { 
@@ -142,6 +191,15 @@ export default function Conversations() {
   } = useQuery({
     queryKey: ['/api/messenger-accounts'],
     enabled: activeChannel === 'messenger',
+  });
+  
+  // Fetch Custom Views
+  const { 
+    data: customViews, 
+    isLoading: isLoadingCustomViews, 
+    refetch: refetchCustomViews
+  } = useQuery({
+    queryKey: ['/api/custom-views'],
   });
   
   // Fetch messages for selected conversation
@@ -272,6 +330,62 @@ export default function Conversations() {
     },
   });
   
+  // Custom view mutation
+  const customViewMutation = useMutation({
+    mutationFn: async (data: CustomViewFormValues & { id?: number }) => {
+      const { id, ...formData } = data;
+      if (id) {
+        // Update existing view
+        return apiRequest('PATCH', `/api/custom-views/${id}`, formData);
+      } else {
+        // Create new view
+        return apiRequest('POST', '/api/custom-views', formData);
+      }
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/custom-views'] });
+      setIsCustomViewDialogOpen(false);
+      setSelectedCustomView(null);
+      customViewForm.reset();
+      toast({
+        title: selectedCustomView ? "View updated" : "View created",
+        description: selectedCustomView 
+          ? "Your custom view has been successfully updated." 
+          : "Your custom view has been successfully created.",
+      });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Failed to save view",
+        description: error.message || "An error occurred while saving your custom view. Please try again.",
+        variant: "destructive",
+      });
+    },
+  });
+  
+  // Delete custom view mutation
+  const deleteCustomViewMutation = useMutation({
+    mutationFn: (id: number) => {
+      return apiRequest('DELETE', `/api/custom-views/${id}`);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/custom-views'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/conversations'] });
+      setActiveCustomView(null);
+      toast({
+        title: "View deleted",
+        description: "Your custom view has been successfully deleted.",
+      });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Failed to delete view",
+        description: error.message || "An error occurred while deleting your custom view. Please try again.",
+        variant: "destructive",
+      });
+    },
+  });
+  
   // Message sending mutation
   const sendMessageMutation = useMutation({
     mutationFn: (content: string) => {
@@ -337,6 +451,13 @@ export default function Conversations() {
     messengerAccountMutation.mutate(payload);
   };
   
+  const onCustomViewSubmit = (data: CustomViewFormValues) => {
+    const payload = selectedCustomView 
+      ? { ...data, id: selectedCustomView.id } 
+      : data;
+    customViewMutation.mutate(payload);
+  };
+  
   // Conversation selection
   const selectConversation = (conversation: Conversation) => {
     setActiveConversation(conversation);
@@ -380,6 +501,13 @@ export default function Conversations() {
       setSelectedMessengerAccount(null);
     }
   }, [isMessengerDialogOpen, messengerForm]);
+  
+  useEffect(() => {
+    if (!isCustomViewDialogOpen) {
+      customViewForm.reset();
+      setSelectedCustomView(null);
+    }
+  }, [isCustomViewDialogOpen, customViewForm]);
 
   return (
     <div className="h-screen flex flex-col">
@@ -820,60 +948,273 @@ export default function Conversations() {
               </div>
             </div>
             
-            {/* Channels */}
+            {/* Views */}
             <div className="p-3 border-b border-white/5">
-              <div className="text-xs text-white/40 font-light mb-2">Views</div>
+              <div className="flex justify-between items-center mb-2">
+                <div className="text-xs text-white/40 font-light">Views</div>
+                <Dialog open={isCustomViewDialogOpen} onOpenChange={setIsCustomViewDialogOpen}>
+                  <DialogTrigger asChild>
+                    <Button 
+                      variant="ghost" 
+                      size="icon" 
+                      className="h-5 w-5 rounded-full"
+                      onClick={() => {
+                        setSelectedCustomView(null);
+                        customViewForm.reset({
+                          name: "",
+                          icon: "folder",
+                          color: "#FFFFFF",
+                          filters: {
+                            category: "",
+                            keywords: [],
+                            channelType: "",
+                          },
+                          isDefault: false,
+                          sortOrder: 0,
+                        });
+                      }}
+                    >
+                      <FolderPlus className="h-3.5 w-3.5 text-white/40" />
+                    </Button>
+                  </DialogTrigger>
+                  <DialogContent className="sm:max-w-[500px] bg-zinc-950 border-white/5 text-white">
+                    <DialogHeader>
+                      <DialogTitle className="text-white">
+                        {selectedCustomView ? "Edit View" : "Create New View"}
+                      </DialogTitle>
+                      <DialogDescription className="text-white/60">
+                        {selectedCustomView 
+                          ? "Update your view settings." 
+                          : "Create a custom view to organize conversations. Views filter conversations based on keywords, channel types, or other criteria."}
+                      </DialogDescription>
+                    </DialogHeader>
+                    <Form {...customViewForm}>
+                      <form onSubmit={customViewForm.handleSubmit(onCustomViewSubmit)} className="space-y-4">
+                        <FormField
+                          control={customViewForm.control}
+                          name="name"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel className="text-white/80">View Name</FormLabel>
+                              <FormControl>
+                                <Input 
+                                  placeholder="e.g., Patient Inquiries" 
+                                  {...field} 
+                                  className="bg-zinc-900 border-white/10 text-white"
+                                />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                        
+                        <FormField
+                          control={customViewForm.control}
+                          name="filters.category"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel className="text-white/80">Category Filter (Optional)</FormLabel>
+                              <FormControl>
+                                <Input 
+                                  placeholder="e.g., patient, billing, appointment" 
+                                  {...field} 
+                                  className="bg-zinc-900 border-white/10 text-white"
+                                />
+                              </FormControl>
+                              <FormDescription className="text-white/40">
+                                Enter a category to filter conversations by
+                              </FormDescription>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                        
+                        <FormField
+                          control={customViewForm.control}
+                          name="filters.channelType"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel className="text-white/80">Channel Type (Optional)</FormLabel>
+                              <FormControl>
+                                <Input 
+                                  placeholder="e.g., email, whatsapp, sms" 
+                                  {...field} 
+                                  className="bg-zinc-900 border-white/10 text-white"
+                                />
+                              </FormControl>
+                              <FormDescription className="text-white/40">
+                                Filter by communication channel
+                              </FormDescription>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                        
+                        <FormField
+                          control={customViewForm.control}
+                          name="isDefault"
+                          render={({ field }) => (
+                            <FormItem className="flex flex-row items-center justify-between rounded-lg border border-white/10 p-3">
+                              <div className="space-y-0.5">
+                                <FormLabel className="text-white/80">Default View</FormLabel>
+                                <FormDescription className="text-white/40">
+                                  Make this your default view when opening conversations
+                                </FormDescription>
+                              </div>
+                              <FormControl>
+                                <Switch
+                                  checked={field.value}
+                                  onCheckedChange={field.onChange}
+                                />
+                              </FormControl>
+                            </FormItem>
+                          )}
+                        />
+                        
+                        <DialogFooter>
+                          <Button 
+                            type="submit" 
+                            disabled={customViewMutation.isPending}
+                            className="bg-white text-black hover:bg-white/90"
+                          >
+                            {customViewMutation.isPending ? (
+                              <>
+                                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                                {selectedCustomView ? "Updating..." : "Creating..."}
+                              </>
+                            ) : (
+                              <>{selectedCustomView ? "Update View" : "Create View"}</>
+                            )}
+                          </Button>
+                        </DialogFooter>
+                      </form>
+                    </Form>
+                  </DialogContent>
+                </Dialog>
+              </div>
+              
               <div className="flex overflow-x-auto space-x-2 py-1">
+                {/* Default channels/views */}
                 <button 
                   className={`px-2.5 py-1 rounded-md text-xs font-light whitespace-nowrap transition-colors duration-200 ${
-                    activeChannel === 'all' 
+                    activeChannel === 'all' && activeCustomView === null
                       ? 'bg-zinc-900 text-white/90 border border-white/10' 
                       : 'bg-zinc-950 text-white/40 hover:text-white/70 border border-white/5'
                   }`}
-                  onClick={() => setActiveChannel('all')}
+                  onClick={() => {
+                    setActiveChannel('all');
+                    setActiveCustomView(null);
+                  }}
                 >
                   All
                 </button>
                 <button 
                   className={`px-2.5 py-1 rounded-md text-xs font-light whitespace-nowrap transition-colors duration-200 ${
-                    activeChannel === 'email' 
+                    activeChannel === 'email' && activeCustomView === null
                       ? 'bg-zinc-900 text-white/90 border border-white/10' 
                       : 'bg-zinc-950 text-white/40 hover:text-white/70 border border-white/5'
                   }`}
-                  onClick={() => setActiveChannel('email')}
+                  onClick={() => {
+                    setActiveChannel('email');
+                    setActiveCustomView(null);
+                  }}
                 >
                   Email
                 </button>
                 <button 
                   className={`px-2.5 py-1 rounded-md text-xs font-light whitespace-nowrap transition-colors duration-200 ${
-                    activeChannel === 'sms' 
+                    activeChannel === 'sms' && activeCustomView === null
                       ? 'bg-zinc-900 text-white/90 border border-white/10' 
                       : 'bg-zinc-950 text-white/40 hover:text-white/70 border border-white/5'
                   }`}
-                  onClick={() => setActiveChannel('sms')}
+                  onClick={() => {
+                    setActiveChannel('sms');
+                    setActiveCustomView(null);
+                  }}
                 >
                   SMS
                 </button>
                 <button 
                   className={`px-2.5 py-1 rounded-md text-xs font-light whitespace-nowrap transition-colors duration-200 ${
-                    activeChannel === 'whatsapp' 
+                    activeChannel === 'whatsapp' && activeCustomView === null
                       ? 'bg-zinc-900 text-white/90 border border-white/10' 
                       : 'bg-zinc-950 text-white/40 hover:text-white/70 border border-white/5'
                   }`}
-                  onClick={() => setActiveChannel('whatsapp')}
+                  onClick={() => {
+                    setActiveChannel('whatsapp');
+                    setActiveCustomView(null);
+                  }}
                 >
                   WhatsApp
                 </button>
-                <button 
-                  className={`px-2.5 py-1 rounded-md text-xs font-light whitespace-nowrap transition-colors duration-200 ${
-                    activeChannel === 'internal' 
-                      ? 'bg-zinc-900 text-white/90 border border-white/10' 
-                      : 'bg-zinc-950 text-white/40 hover:text-white/70 border border-white/5'
-                  }`}
-                  onClick={() => setActiveChannel('internal')}
-                >
-                  Internal
-                </button>
+                
+                {/* Custom views */}
+                {customViews && customViews.length > 0 && customViews.map((view) => (
+                  <div key={view.id} className="relative group">
+                    <button 
+                      className={`px-2.5 py-1 rounded-md text-xs font-light whitespace-nowrap transition-colors duration-200 flex items-center gap-1 ${
+                        activeCustomView === view.id
+                          ? 'bg-zinc-900 text-white/90 border border-white/10' 
+                          : 'bg-zinc-950 text-white/40 hover:text-white/70 border border-white/5'
+                      }`}
+                      onClick={() => {
+                        setActiveCustomView(view.id);
+                        setActiveChannel('all'); // Reset channel filter when using custom view
+                      }}
+                    >
+                      <Folder className="h-3 w-3" />
+                      <span>{view.name}</span>
+                    </button>
+                    <div className="absolute -right-1 -top-1 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+                      <Popover>
+                        <PopoverTrigger asChild>
+                          <Button variant="ghost" size="icon" className="h-4 w-4 rounded-full bg-zinc-900">
+                            <MoreHorizontal className="h-2.5 w-2.5 text-white/60" />
+                          </Button>
+                        </PopoverTrigger>
+                        <PopoverContent className="w-32 p-1 bg-zinc-900 border-white/10">
+                          <div className="flex flex-col space-y-1">
+                            <Button 
+                              variant="ghost" 
+                              size="sm" 
+                              className="justify-start h-7 px-2 text-xs font-light text-white/70 hover:text-white"
+                              onClick={() => {
+                                setSelectedCustomView(view);
+                                customViewForm.reset({
+                                  name: view.name,
+                                  icon: view.icon || "folder",
+                                  color: view.color || "#FFFFFF",
+                                  filters: {
+                                    category: view.filters?.category || "",
+                                    keywords: view.filters?.keywords || [],
+                                    channelType: view.filters?.channelType || "",
+                                  },
+                                  isDefault: view.isDefault || false,
+                                  sortOrder: view.sortOrder || 0,
+                                });
+                                setIsCustomViewDialogOpen(true);
+                              }}
+                            >
+                              <Edit className="h-3 w-3 mr-1.5" /> Edit
+                            </Button>
+                            <Button 
+                              variant="ghost" 
+                              size="sm" 
+                              className="justify-start h-7 px-2 text-xs font-light text-rose-400 hover:text-rose-300 hover:bg-rose-500/10"
+                              onClick={() => {
+                                if (confirm(`Are you sure you want to delete "${view.name}" view?`)) {
+                                  deleteCustomViewMutation.mutate(view.id);
+                                }
+                              }}
+                            >
+                              <Trash2 className="h-3 w-3 mr-1.5" /> Delete
+                            </Button>
+                          </div>
+                        </PopoverContent>
+                      </Popover>
+                    </div>
+                  </div>
+                ))}
               </div>
             </div>
             

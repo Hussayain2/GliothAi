@@ -86,6 +86,8 @@ export const conversations = pgTable("conversations", {
   source: text("source").default("internal"), // 'email', 'whatsapp', 'messenger', 'internal'
   keywords: text("keywords").array(), // Keywords extracted from messages for AI categorization
   aiConfidence: decimal("ai_confidence", { precision: 4, scale: 2 }).default("0.0"), // Confidence score of AI categorization
+  customViewId: integer("custom_view_id").references(() => customViews.id), // Reference to user-defined view
+  classifiedBy: text("classified_by").default("ai") // 'ai', 'user', 'rule' - who/what classified this conversation
 });
 
 export const insertConversationSchema = createInsertSchema(conversations).pick({
@@ -101,6 +103,8 @@ export const insertConversationSchema = createInsertSchema(conversations).pick({
   source: true,
   keywords: true,
   aiConfidence: true,
+  customViewId: true,
+  classifiedBy: true,
 });
 
 // FORM/INVOICE MODEL
