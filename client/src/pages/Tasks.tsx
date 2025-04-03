@@ -470,17 +470,14 @@ export default function Tasks() {
           <div className="flex space-x-2">
             <button 
               className="px-3 py-1.5 text-xs rounded-md bg-zinc-900 border border-white/5 hover:bg-zinc-800 transition-colors duration-200 text-white/60 hover:text-white/80"
-              onClick={goToToday}
+              onClick={() => {
+                goToToday();
+                setCalendarView('day');
+              }}
             >
               Today
             </button>
             <div className="border-r border-white/5 mx-1"></div>
-            <button 
-              className={`px-3 py-1.5 text-xs rounded-md transition-colors ${calendarView === 'day' ? 'bg-white/10 text-white' : 'text-white/60 hover:bg-zinc-900 hover:text-white/80'}`}
-              onClick={() => setCalendarView('day')}
-            >
-              Day
-            </button>
             <button 
               className={`px-3 py-1.5 text-xs rounded-md transition-colors ${calendarView === 'week' ? 'bg-white/10 text-white' : 'text-white/60 hover:bg-zinc-900 hover:text-white/80'}`}
               onClick={() => setCalendarView('week')}
