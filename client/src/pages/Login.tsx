@@ -111,7 +111,6 @@ export default function Login() {
                           {...field} 
                         />
                       </FormControl>
-                      <p className="text-xs text-white/40 mt-1">We'll use the part before @ as your username</p>
                       <FormMessage className="text-red-400" />
                     </FormItem>
                   )}
