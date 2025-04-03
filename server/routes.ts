@@ -9,10 +9,14 @@ import {
   insertFormSchema, 
   insertTaskSchema,
   insertEmailAccountSchema,
+  insertWhatsappAccountSchema,
+  insertMessengerAccountSchema,
   AssistantRequest,
   InsertTask,
   Task,
-  EmailAccount
+  EmailAccount,
+  WhatsappAccount,
+  MessengerAccount
 } from "@shared/schema";
 import { processAssistantMessage, generateConversationReply, analyzeConversation } from "./ai/openai";
 
@@ -789,6 +793,272 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error('Error importing emails:', error);
       res.status(500).json({ message: 'Failed to import emails as conversations' });
+    }
+  });
+  
+  // WhatsApp account routes
+  app.get('/api/whatsapp-accounts', async (req: Request, res: Response) => {
+    if (!req.session.userId) return res.sendStatus(401);
+    
+    try {
+      const accounts = await storage.getWhatsappAccounts(req.session.userId);
+      res.json(accounts);
+    } catch (err) {
+      console.error('Error fetching WhatsApp accounts:', err);
+      res.status(500).json({ error: 'Failed to fetch WhatsApp accounts' });
+    }
+  });
+
+  app.get('/api/whatsapp-accounts/:id', async (req: Request, res: Response) => {
+    if (!req.session.userId) return res.sendStatus(401);
+    
+    try {
+      const accountId = parseInt(req.params.id);
+      if (isNaN(accountId)) return res.status(400).json({ error: 'Invalid account ID' });
+      
+      const account = await storage.getWhatsappAccount(accountId);
+      if (!account) return res.status(404).json({ error: 'WhatsApp account not found' });
+      if (account.userId !== req.session.userId) return res.sendStatus(403);
+      
+      res.json(account);
+    } catch (err) {
+      console.error('Error fetching WhatsApp account:', err);
+      res.status(500).json({ error: 'Failed to fetch WhatsApp account' });
+    }
+  });
+
+  app.post('/api/whatsapp-accounts', async (req: Request, res: Response) => {
+    if (!req.session.userId) return res.sendStatus(401);
+    
+    try {
+      const data = insertWhatsappAccountSchema.parse({
+        ...req.body,
+        userId: req.session.userId
+      });
+      
+      const account = await storage.createWhatsappAccount(data);
+      res.status(201).json(account);
+    } catch (err) {
+      if (err instanceof z.ZodError) {
+        return res.status(400).json({ errors: err.errors });
+      }
+      console.error('Error creating WhatsApp account:', err);
+      res.status(500).json({ error: 'Failed to create WhatsApp account' });
+    }
+  });
+
+  app.patch('/api/whatsapp-accounts/:id', async (req: Request, res: Response) => {
+    if (!req.session.userId) return res.sendStatus(401);
+    
+    try {
+      const accountId = parseInt(req.params.id);
+      if (isNaN(accountId)) return res.status(400).json({ error: 'Invalid account ID' });
+      
+      const account = await storage.getWhatsappAccount(accountId);
+      if (!account) return res.status(404).json({ error: 'WhatsApp account not found' });
+      if (account.userId !== req.session.userId) return res.sendStatus(403);
+      
+      const updatedAccount = await storage.updateWhatsappAccount(accountId, req.body);
+      res.json(updatedAccount);
+    } catch (err) {
+      console.error('Error updating WhatsApp account:', err);
+      res.status(500).json({ error: 'Failed to update WhatsApp account' });
+    }
+  });
+
+  app.delete('/api/whatsapp-accounts/:id', async (req: Request, res: Response) => {
+    if (!req.session.userId) return res.sendStatus(401);
+    
+    try {
+      const accountId = parseInt(req.params.id);
+      if (isNaN(accountId)) return res.status(400).json({ error: 'Invalid account ID' });
+      
+      const account = await storage.getWhatsappAccount(accountId);
+      if (!account) return res.status(404).json({ error: 'WhatsApp account not found' });
+      if (account.userId !== req.session.userId) return res.sendStatus(403);
+      
+      const success = await storage.deleteWhatsappAccount(accountId);
+      if (success) {
+        res.sendStatus(204);
+      } else {
+        res.status(500).json({ error: 'Failed to delete WhatsApp account' });
+      }
+    } catch (err) {
+      console.error('Error deleting WhatsApp account:', err);
+      res.status(500).json({ error: 'Failed to delete WhatsApp account' });
+    }
+  });
+
+  app.post('/api/whatsapp-accounts/:id/test', async (req: Request, res: Response) => {
+    if (!req.session.userId) return res.sendStatus(401);
+    
+    try {
+      const accountId = parseInt(req.params.id);
+      if (isNaN(accountId)) return res.status(400).json({ error: 'Invalid account ID' });
+      
+      const account = await storage.getWhatsappAccount(accountId);
+      if (!account) return res.status(404).json({ error: 'WhatsApp account not found' });
+      if (account.userId !== req.session.userId) return res.sendStatus(403);
+      
+      // Start connection test
+      await storage.updateWhatsappConnectionStatus(accountId, 'testing');
+      
+      // Placeholder for actual WhatsApp API connection test
+      // This would be implemented when the WhatsApp service is created
+      const isConnected = true; // Simulate successful connection for now
+      
+      if (isConnected) {
+        await storage.updateWhatsappConnectionStatus(accountId, 'connected');
+        res.json({ success: true, status: 'connected' });
+      } else {
+        await storage.updateWhatsappConnectionStatus(accountId, 'error', 'Failed to connect to WhatsApp');
+        res.status(400).json({ 
+          success: false, 
+          status: 'error', 
+          message: 'Failed to connect to WhatsApp. Please check your credentials.'
+        });
+      }
+    } catch (err) {
+      console.error('Error testing WhatsApp connection:', err);
+      await storage.updateWhatsappConnectionStatus(parseInt(req.params.id), 'error', err.message);
+      res.status(500).json({ 
+        success: false, 
+        status: 'error', 
+        message: `Connection error: ${err.message}`
+      });
+    }
+  });
+
+  // Messenger account routes
+  app.get('/api/messenger-accounts', async (req: Request, res: Response) => {
+    if (!req.session.userId) return res.sendStatus(401);
+    
+    try {
+      const accounts = await storage.getMessengerAccounts(req.session.userId);
+      res.json(accounts);
+    } catch (err) {
+      console.error('Error fetching Messenger accounts:', err);
+      res.status(500).json({ error: 'Failed to fetch Messenger accounts' });
+    }
+  });
+
+  app.get('/api/messenger-accounts/:id', async (req: Request, res: Response) => {
+    if (!req.session.userId) return res.sendStatus(401);
+    
+    try {
+      const accountId = parseInt(req.params.id);
+      if (isNaN(accountId)) return res.status(400).json({ error: 'Invalid account ID' });
+      
+      const account = await storage.getMessengerAccount(accountId);
+      if (!account) return res.status(404).json({ error: 'Messenger account not found' });
+      if (account.userId !== req.session.userId) return res.sendStatus(403);
+      
+      res.json(account);
+    } catch (err) {
+      console.error('Error fetching Messenger account:', err);
+      res.status(500).json({ error: 'Failed to fetch Messenger account' });
+    }
+  });
+
+  app.post('/api/messenger-accounts', async (req: Request, res: Response) => {
+    if (!req.session.userId) return res.sendStatus(401);
+    
+    try {
+      const data = insertMessengerAccountSchema.parse({
+        ...req.body,
+        userId: req.session.userId
+      });
+      
+      const account = await storage.createMessengerAccount(data);
+      res.status(201).json(account);
+    } catch (err) {
+      if (err instanceof z.ZodError) {
+        return res.status(400).json({ errors: err.errors });
+      }
+      console.error('Error creating Messenger account:', err);
+      res.status(500).json({ error: 'Failed to create Messenger account' });
+    }
+  });
+
+  app.patch('/api/messenger-accounts/:id', async (req: Request, res: Response) => {
+    if (!req.session.userId) return res.sendStatus(401);
+    
+    try {
+      const accountId = parseInt(req.params.id);
+      if (isNaN(accountId)) return res.status(400).json({ error: 'Invalid account ID' });
+      
+      const account = await storage.getMessengerAccount(accountId);
+      if (!account) return res.status(404).json({ error: 'Messenger account not found' });
+      if (account.userId !== req.session.userId) return res.sendStatus(403);
+      
+      const updatedAccount = await storage.updateMessengerAccount(accountId, req.body);
+      res.json(updatedAccount);
+    } catch (err) {
+      console.error('Error updating Messenger account:', err);
+      res.status(500).json({ error: 'Failed to update Messenger account' });
+    }
+  });
+
+  app.delete('/api/messenger-accounts/:id', async (req: Request, res: Response) => {
+    if (!req.session.userId) return res.sendStatus(401);
+    
+    try {
+      const accountId = parseInt(req.params.id);
+      if (isNaN(accountId)) return res.status(400).json({ error: 'Invalid account ID' });
+      
+      const account = await storage.getMessengerAccount(accountId);
+      if (!account) return res.status(404).json({ error: 'Messenger account not found' });
+      if (account.userId !== req.session.userId) return res.sendStatus(403);
+      
+      const success = await storage.deleteMessengerAccount(accountId);
+      if (success) {
+        res.sendStatus(204);
+      } else {
+        res.status(500).json({ error: 'Failed to delete Messenger account' });
+      }
+    } catch (err) {
+      console.error('Error deleting Messenger account:', err);
+      res.status(500).json({ error: 'Failed to delete Messenger account' });
+    }
+  });
+
+  app.post('/api/messenger-accounts/:id/test', async (req: Request, res: Response) => {
+    if (!req.session.userId) return res.sendStatus(401);
+    
+    try {
+      const accountId = parseInt(req.params.id);
+      if (isNaN(accountId)) return res.status(400).json({ error: 'Invalid account ID' });
+      
+      const account = await storage.getMessengerAccount(accountId);
+      if (!account) return res.status(404).json({ error: 'Messenger account not found' });
+      if (account.userId !== req.session.userId) return res.sendStatus(403);
+      
+      // Start connection test
+      await storage.updateMessengerConnectionStatus(accountId, 'testing');
+      
+      // Placeholder for actual Messenger API connection test
+      // This would be implemented when the Messenger service is created
+      const isConnected = true; // Simulate successful connection for now
+      
+      if (isConnected) {
+        await storage.updateMessengerConnectionStatus(accountId, 'connected');
+        res.json({ success: true, status: 'connected' });
+      } else {
+        await storage.updateMessengerConnectionStatus(accountId, 'error', 'Failed to connect to Messenger');
+        res.status(400).json({ 
+          success: false, 
+          status: 'error', 
+          message: 'Failed to connect to Messenger. Please check your credentials.'
+        });
+      }
+    } catch (err) {
+      console.error('Error testing Messenger connection:', err);
+      await storage.updateMessengerConnectionStatus(parseInt(req.params.id), 'error', err.message);
+      res.status(500).json({ 
+        success: false, 
+        status: 'error', 
+        message: `Connection error: ${err.message}`
+      });
     }
   });
 

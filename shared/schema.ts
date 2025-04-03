@@ -175,6 +175,56 @@ export type InsertUser = z.infer<typeof insertUserSchema>;
 export type EmailAccount = typeof emailAccounts.$inferSelect;
 export type InsertEmailAccount = z.infer<typeof insertEmailAccountSchema>;
 
+// WHATSAPP ACCOUNT MODEL
+export const whatsappAccounts = pgTable("whatsapp_accounts", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").notNull().references(() => users.id),
+  phoneNumber: text("phone_number").notNull(),
+  apiKey: text("api_key").notNull(),
+  accountSid: text("account_sid").notNull(),
+  displayName: text("display_name"),
+  active: boolean("active").default(true),
+  connectionStatus: text("connection_status").default("disconnected"), // 'connected', 'disconnected', 'error'
+  error: text("error"),
+  lastSyncTime: timestamp("last_sync_time"),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
+export const insertWhatsappAccountSchema = createInsertSchema(whatsappAccounts).pick({
+  userId: true,
+  phoneNumber: true,
+  apiKey: true,
+  accountSid: true,
+  displayName: true,
+  active: true,
+});
+
+// MESSENGER ACCOUNT MODEL
+export const messengerAccounts = pgTable("messenger_accounts", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").notNull().references(() => users.id),
+  pageId: text("page_id").notNull(),
+  accessToken: text("access_token").notNull(),
+  displayName: text("display_name"),
+  pageName: text("page_name").notNull(),
+  active: boolean("active").default(true),
+  connectionStatus: text("connection_status").default("disconnected"), // 'connected', 'disconnected', 'error'
+  error: text("error"),
+  lastSyncTime: timestamp("last_sync_time"),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
+export const insertMessengerAccountSchema = createInsertSchema(messengerAccounts).pick({
+  userId: true,
+  pageId: true,
+  accessToken: true,
+  pageName: true,
+  displayName: true,
+  active: true,
+});
+
 export type Message = typeof messages.$inferSelect;
 export type InsertMessage = z.infer<typeof insertMessageSchema>;
 
@@ -186,6 +236,12 @@ export type InsertForm = z.infer<typeof insertFormSchema>;
 
 export type Task = typeof tasks.$inferSelect;
 export type InsertTask = z.infer<typeof insertTaskSchema>;
+
+export type WhatsappAccount = typeof whatsappAccounts.$inferSelect;
+export type InsertWhatsappAccount = z.infer<typeof insertWhatsappAccountSchema>;
+
+export type MessengerAccount = typeof messengerAccounts.$inferSelect;
+export type InsertMessengerAccount = z.infer<typeof insertMessengerAccountSchema>;
 
 // Request and Response types for AI
 export interface AssistantRequest {

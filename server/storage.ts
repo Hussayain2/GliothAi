@@ -1,6 +1,8 @@
 import { 
   users, type User, type InsertUser,
   emailAccounts, type EmailAccount, type InsertEmailAccount,
+  whatsappAccounts, type WhatsappAccount, type InsertWhatsappAccount,
+  messengerAccounts, type MessengerAccount, type InsertMessengerAccount,
   messages, type Message, type InsertMessage,
   conversations, type Conversation, type InsertConversation,
   forms, type Form, type InsertForm,
@@ -21,6 +23,22 @@ export interface IStorage {
   updateEmailAccount(id: number, updates: Partial<EmailAccount>): Promise<EmailAccount | undefined>;
   deleteEmailAccount(id: number): Promise<boolean>;
   updateEmailConnectionStatus(id: number, status: string, error?: string): Promise<EmailAccount | undefined>;
+  
+  // WhatsApp account methods
+  getWhatsappAccounts(userId: number): Promise<WhatsappAccount[]>;
+  getWhatsappAccount(id: number): Promise<WhatsappAccount | undefined>;
+  createWhatsappAccount(whatsappAccount: InsertWhatsappAccount): Promise<WhatsappAccount>;
+  updateWhatsappAccount(id: number, updates: Partial<WhatsappAccount>): Promise<WhatsappAccount | undefined>;
+  deleteWhatsappAccount(id: number): Promise<boolean>;
+  updateWhatsappConnectionStatus(id: number, status: string, error?: string): Promise<WhatsappAccount | undefined>;
+  
+  // Messenger account methods
+  getMessengerAccounts(userId: number): Promise<MessengerAccount[]>;
+  getMessengerAccount(id: number): Promise<MessengerAccount | undefined>;
+  createMessengerAccount(messengerAccount: InsertMessengerAccount): Promise<MessengerAccount>;
+  updateMessengerAccount(id: number, updates: Partial<MessengerAccount>): Promise<MessengerAccount | undefined>;
+  deleteMessengerAccount(id: number): Promise<boolean>;
+  updateMessengerConnectionStatus(id: number, status: string, error?: string): Promise<MessengerAccount | undefined>;
   
   // Conversation methods
   getConversations(userId: number): Promise<Conversation[]>;
@@ -49,6 +67,8 @@ export interface IStorage {
 export class MemStorage implements IStorage {
   private users: Map<number, User>;
   private emailAccounts: Map<number, EmailAccount>;
+  private whatsappAccounts: Map<number, WhatsappAccount>;
+  private messengerAccounts: Map<number, MessengerAccount>;
   private conversations: Map<number, Conversation>;
   private messages: Map<number, Message>;
   private forms: Map<number, Form>;
@@ -56,6 +76,8 @@ export class MemStorage implements IStorage {
   
   private currentUserId: number;
   private currentEmailAccountId: number;
+  private currentWhatsappAccountId: number;
+  private currentMessengerAccountId: number;
   private currentConversationId: number;
   private currentMessageId: number;
   private currentFormId: number;
@@ -64,6 +86,8 @@ export class MemStorage implements IStorage {
   constructor() {
     this.users = new Map();
     this.emailAccounts = new Map();
+    this.whatsappAccounts = new Map();
+    this.messengerAccounts = new Map();
     this.conversations = new Map();
     this.messages = new Map();
     this.forms = new Map();
@@ -71,6 +95,8 @@ export class MemStorage implements IStorage {
     
     this.currentUserId = 1;
     this.currentEmailAccountId = 1;
+    this.currentWhatsappAccountId = 1;
+    this.currentMessengerAccountId = 1;
     this.currentConversationId = 1;
     this.currentMessageId = 1;
     this.currentFormId = 1;
@@ -295,6 +321,142 @@ export class MemStorage implements IStorage {
     
     this.emailAccounts.set(id, updatedEmailAccount);
     return updatedEmailAccount;
+  }
+  
+  // WHATSAPP ACCOUNT METHODS
+  async getWhatsappAccounts(userId: number): Promise<WhatsappAccount[]> {
+    return Array.from(this.whatsappAccounts.values())
+      .filter(account => account.userId === userId)
+      .sort((a, b) => {
+        const dateA = a.updatedAt ? new Date(a.updatedAt).getTime() : 0;
+        const dateB = b.updatedAt ? new Date(b.updatedAt).getTime() : 0;
+        return dateB - dateA;
+      });
+  }
+  
+  async getWhatsappAccount(id: number): Promise<WhatsappAccount | undefined> {
+    return this.whatsappAccounts.get(id);
+  }
+  
+  async createWhatsappAccount(insertWhatsappAccount: InsertWhatsappAccount): Promise<WhatsappAccount> {
+    const id = this.currentWhatsappAccountId++;
+    const now = new Date();
+    
+    const whatsappAccount: WhatsappAccount = {
+      ...insertWhatsappAccount,
+      id,
+      lastSyncTime: null,
+      connectionStatus: 'disconnected',
+      error: null,
+      createdAt: now,
+      updatedAt: now,
+      displayName: insertWhatsappAccount.displayName || insertWhatsappAccount.phoneNumber,
+      active: insertWhatsappAccount.active ?? true
+    };
+    
+    this.whatsappAccounts.set(id, whatsappAccount);
+    return whatsappAccount;
+  }
+  
+  async updateWhatsappAccount(id: number, updates: Partial<WhatsappAccount>): Promise<WhatsappAccount | undefined> {
+    const whatsappAccount = this.whatsappAccounts.get(id);
+    if (!whatsappAccount) return undefined;
+    
+    const updatedWhatsappAccount = {
+      ...whatsappAccount,
+      ...updates,
+      updatedAt: new Date()
+    };
+    
+    this.whatsappAccounts.set(id, updatedWhatsappAccount);
+    return updatedWhatsappAccount;
+  }
+  
+  async deleteWhatsappAccount(id: number): Promise<boolean> {
+    return this.whatsappAccounts.delete(id);
+  }
+  
+  async updateWhatsappConnectionStatus(id: number, status: string, error?: string): Promise<WhatsappAccount | undefined> {
+    const whatsappAccount = this.whatsappAccounts.get(id);
+    if (!whatsappAccount) return undefined;
+    
+    const updatedWhatsappAccount = {
+      ...whatsappAccount,
+      connectionStatus: status,
+      error: error || null,
+      updatedAt: new Date()
+    };
+    
+    this.whatsappAccounts.set(id, updatedWhatsappAccount);
+    return updatedWhatsappAccount;
+  }
+  
+  // MESSENGER ACCOUNT METHODS
+  async getMessengerAccounts(userId: number): Promise<MessengerAccount[]> {
+    return Array.from(this.messengerAccounts.values())
+      .filter(account => account.userId === userId)
+      .sort((a, b) => {
+        const dateA = a.updatedAt ? new Date(a.updatedAt).getTime() : 0;
+        const dateB = b.updatedAt ? new Date(b.updatedAt).getTime() : 0;
+        return dateB - dateA;
+      });
+  }
+  
+  async getMessengerAccount(id: number): Promise<MessengerAccount | undefined> {
+    return this.messengerAccounts.get(id);
+  }
+  
+  async createMessengerAccount(insertMessengerAccount: InsertMessengerAccount): Promise<MessengerAccount> {
+    const id = this.currentMessengerAccountId++;
+    const now = new Date();
+    
+    const messengerAccount: MessengerAccount = {
+      ...insertMessengerAccount,
+      id,
+      lastSyncTime: null,
+      connectionStatus: 'disconnected',
+      error: null,
+      createdAt: now,
+      updatedAt: now,
+      displayName: insertMessengerAccount.displayName || insertMessengerAccount.pageId,
+      active: insertMessengerAccount.active ?? true
+    };
+    
+    this.messengerAccounts.set(id, messengerAccount);
+    return messengerAccount;
+  }
+  
+  async updateMessengerAccount(id: number, updates: Partial<MessengerAccount>): Promise<MessengerAccount | undefined> {
+    const messengerAccount = this.messengerAccounts.get(id);
+    if (!messengerAccount) return undefined;
+    
+    const updatedMessengerAccount = {
+      ...messengerAccount,
+      ...updates,
+      updatedAt: new Date()
+    };
+    
+    this.messengerAccounts.set(id, updatedMessengerAccount);
+    return updatedMessengerAccount;
+  }
+  
+  async deleteMessengerAccount(id: number): Promise<boolean> {
+    return this.messengerAccounts.delete(id);
+  }
+  
+  async updateMessengerConnectionStatus(id: number, status: string, error?: string): Promise<MessengerAccount | undefined> {
+    const messengerAccount = this.messengerAccounts.get(id);
+    if (!messengerAccount) return undefined;
+    
+    const updatedMessengerAccount = {
+      ...messengerAccount,
+      connectionStatus: status,
+      error: error || null,
+      updatedAt: new Date()
+    };
+    
+    this.messengerAccounts.set(id, updatedMessengerAccount);
+    return updatedMessengerAccount;
   }
   
   // CONVERSATION METHODS
