@@ -106,27 +106,42 @@ export default function Conversations() {
     }
   });
   
-  // Add email account
-  const addEmailAccountMutation = useMutation({
-    mutationFn: async (data: EmailAccountFormValues) => {
-      const res = await apiRequest('POST', '/api/email-accounts', data);
-      if (!res.ok) {
-        const error = await res.json();
-        throw new Error(error.message || 'Failed to add email account');
+  // Add or update email account
+  const emailAccountMutation = useMutation({
+    mutationFn: async (data: EmailAccountFormValues & { id?: number }) => {
+      const { id, ...accountData } = data;
+      
+      // If id exists, update the account; otherwise create a new one
+      if (id) {
+        const res = await apiRequest('PATCH', `/api/email-accounts/${id}`, accountData);
+        if (!res.ok) {
+          const error = await res.json();
+          throw new Error(error.message || 'Failed to update email account');
+        }
+        return await res.json();
+      } else {
+        const res = await apiRequest('POST', '/api/email-accounts', accountData);
+        if (!res.ok) {
+          const error = await res.json();
+          throw new Error(error.message || 'Failed to add email account');
+        }
+        return await res.json();
       }
-      return await res.json();
     },
-    onSuccess: () => {
+    onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ['/api/email-accounts'] });
       setIsEmailDialogOpen(false);
+      setSelectedEmailAccount(null);
       toast({
-        title: "Email account connected",
-        description: "Your email account has been connected successfully.",
+        title: selectedEmailAccount ? "Email account updated" : "Email account connected",
+        description: selectedEmailAccount 
+          ? "Your email account has been updated successfully." 
+          : "Your email account has been connected successfully.",
       });
     },
     onError: (error) => {
       toast({
-        title: "Failed to connect email account",
+        title: selectedEmailAccount ? "Failed to update email account" : "Failed to connect email account",
         description: error.message,
         variant: "destructive",
       });
@@ -193,7 +208,11 @@ export default function Conversations() {
 
   // Handle form submission
   const onSubmit = (data: EmailAccountFormValues) => {
-    addEmailAccountMutation.mutate(data);
+    const submissionData = selectedEmailAccount 
+      ? { ...data, id: selectedEmailAccount.id } 
+      : data;
+    
+    emailAccountMutation.mutate(submissionData);
   };
 
   return (
@@ -219,9 +238,13 @@ export default function Conversations() {
               </DialogTrigger>
               <DialogContent className="sm:max-w-[500px] bg-zinc-950 border-white/5 text-white">
                 <DialogHeader>
-                  <DialogTitle className="text-white">Connect Email Account</DialogTitle>
+                  <DialogTitle className="text-white">
+                    {selectedEmailAccount ? "Edit Email Account" : "Connect Email Account"}
+                  </DialogTitle>
                   <DialogDescription className="text-white/60">
-                    Connect your email account to import conversations. We use IMAP to access your emails without storing them permanently.
+                    {selectedEmailAccount 
+                      ? "Update your email account settings to fix connection issues."
+                      : "Connect your email account to import conversations. We use IMAP to access your emails without storing them permanently."}
                     <div className="mt-2 p-2 bg-zinc-900 rounded border border-white/10 text-xs">
                       <p className="font-medium mb-1 text-amber-300">Tips for connecting email:</p>
                       <ul className="list-disc list-inside space-y-1">
@@ -371,16 +394,16 @@ export default function Conversations() {
                     <DialogFooter>
                       <Button 
                         type="submit" 
-                        disabled={addEmailAccountMutation.isPending}
+                        disabled={emailAccountMutation.isPending}
                         className="bg-white text-black hover:bg-white/90"
                       >
-                        {addEmailAccountMutation.isPending ? (
+                        {emailAccountMutation.isPending ? (
                           <>
                             <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                            Connecting...
+                            {selectedEmailAccount ? "Updating..." : "Connecting..."}
                           </>
                         ) : (
-                          <>Connect Account</>
+                          <>{selectedEmailAccount ? "Update Account" : "Connect Account"}</>
                         )}
                       </Button>
                     </DialogFooter>
@@ -521,17 +544,38 @@ export default function Conversations() {
                               </div>
                             </div>
                           </div>
-                          <button
-                            className="text-xs text-white/60 hover:text-white/90 px-2 py-1 rounded hover:bg-zinc-800"
-                            onClick={() => importEmailsMutation.mutate(account.id)}
-                            disabled={importEmailsMutation.isPending}
-                          >
-                            {importEmailsMutation.isPending ? (
-                              <Loader2 className="h-3 w-3 animate-spin" />
-                            ) : (
-                              "Import"
-                            )}
-                          </button>
+                          <div className="flex space-x-1">
+                            <button
+                              className="text-xs text-white/60 hover:text-white/90 px-2 py-1 rounded hover:bg-zinc-800"
+                              onClick={() => {
+                                // Populate form with existing account data
+                                form.reset({
+                                  email: account.email,
+                                  host: account.host,
+                                  port: account.port,
+                                  username: account.username,
+                                  password: account.password,
+                                  displayName: account.displayName || '',
+                                  useSSL: account.useSSL || true,
+                                });
+                                setSelectedEmailAccount(account);
+                                setIsEmailDialogOpen(true);
+                              }}
+                            >
+                              Edit
+                            </button>
+                            <button
+                              className="text-xs text-white/60 hover:text-white/90 px-2 py-1 rounded hover:bg-zinc-800"
+                              onClick={() => importEmailsMutation.mutate(account.id)}
+                              disabled={importEmailsMutation.isPending}
+                            >
+                              {importEmailsMutation.isPending ? (
+                                <Loader2 className="h-3 w-3 animate-spin" />
+                              ) : (
+                                "Import"
+                              )}
+                            </button>
+                          </div>
                         </div>
                       ))}
                     </div>
