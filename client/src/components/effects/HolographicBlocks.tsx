@@ -65,8 +65,8 @@ export default function HolographicBlocks({
       const geometry = new THREE.BoxGeometry(size, size, size);
       const cube = new THREE.Mesh(geometry, cubeMaterial);
       
-      // Position in a sphere-like distribution
-      const radius = 2 + Math.random();
+      // Position in a wider sphere-like distribution
+      const radius = 3 + Math.random() * 2; // Increased radius range for more spacing
       const theta = Math.random() * Math.PI * 2;
       const phi = Math.random() * Math.PI;
       
@@ -148,10 +148,10 @@ export default function HolographicBlocks({
       
       const { scene, camera, renderer, cubes, frameId } = sceneRef.current;
       
-      // Rotate each cube slightly
+      // Rotate each cube slightly - slower rotation speed
       cubes.forEach(cube => {
-        cube.rotation.x += 0.005;
-        cube.rotation.y += 0.01;
+        cube.rotation.x += 0.002; // Reduced from 0.005
+        cube.rotation.y += 0.004; // Reduced from 0.01
       });
       
       renderer.render(scene, camera);
