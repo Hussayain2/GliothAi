@@ -112,8 +112,9 @@ export const forms = pgTable("forms", {
   id: serial("id").primaryKey(),
   userId: integer("user_id").notNull().references(() => users.id),
   title: text("title").notNull(),
-  type: text("type").notNull(), // 'invoice', 'form', 'template'
+  type: text("type").notNull(), // 'invoice', 'form', 'template', 'contract', 'medical', 'consent'
   content: jsonb("content").notNull(),
+  blocks: jsonb("blocks").default("[]"), // Array of form blocks (sections)
   status: text("status"), // 'draft', 'sent', 'paid', 'completed', etc.
   recipient: text("recipient"),
   amount: text("amount"),
@@ -121,6 +122,7 @@ export const forms = pgTable("forms", {
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
   isTemplate: boolean("is_template").default(false),
   createdBy: text("created_by").default("user"), // 'user' or 'ai'
+  templateId: integer("template_id").references(() => forms.id), // For forms created from a template
 });
 
 export const insertFormSchema = createInsertSchema(forms).pick({
@@ -128,11 +130,13 @@ export const insertFormSchema = createInsertSchema(forms).pick({
   title: true,
   type: true,
   content: true,
+  blocks: true,
   status: true,
   recipient: true,
   amount: true,
   isTemplate: true,
   createdBy: true,
+  templateId: true,
 });
 
 // TASK MODEL

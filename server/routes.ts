@@ -395,6 +395,37 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
   
+  app.post('/api/forms/create-from-template', async (req: Request, res: Response) => {
+    try {
+      const { templateId, ...customizations } = req.body;
+      const userId = (req.session && req.session.userId) ? req.session.userId : 1;
+      
+      // First, get the template
+      const template = await storage.getForm(parseInt(templateId));
+      if (!template) {
+        return res.status(404).json({ message: 'Template not found' });
+      }
+      
+      // Create a new form based on the template
+      const formData = {
+        userId: userId,
+        title: customizations.title || `Copy of ${template.title}`,
+        type: template.type,
+        content: template.content,
+        blocks: template.blocks,
+        status: "draft",
+        isTemplate: false,
+        templateId: template.id
+      };
+      
+      const newForm = await storage.createForm(formData);
+      res.status(201).json(newForm);
+    } catch (error) {
+      console.error("Error creating form from template:", error);
+      res.status(500).json({ message: 'Failed to create form from template' });
+    }
+  });
+  
   app.patch('/api/forms/:id', async (req: Request, res: Response) => {
     const id = parseInt(req.params.id);
     if (isNaN(id)) {

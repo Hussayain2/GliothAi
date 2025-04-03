@@ -1,15 +1,18 @@
 import { useState } from "react";
 import FormCard from "../components/forms/FormCard";
 import FormTabs from "../components/forms/FormTabs";
+import FormBuilder from "../components/forms/FormBuilder";
+import TemplateGallery from "../components/forms/TemplateGallery";
 import { useForms, FormType } from "@/hooks/useForms";
-import { InsertForm } from "@shared/schema";
+import { Form, InsertForm } from "@shared/schema";
 import { 
   Filter, 
   Plus, 
   FileText,
   File,
   FileSpreadsheet,
-  Layout
+  Layout,
+  ArrowLeft
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -34,6 +37,9 @@ export default function Forms() {
   } = useForms();
   
   const [isCreateFormOpen, setIsCreateFormOpen] = useState(false);
+  const [formBuilderVisible, setFormBuilderVisible] = useState(false);
+  const [formTemplateVisible, setFormTemplateVisible] = useState(false);
+  const [selectedTemplate, setSelectedTemplate] = useState<Form | null>(null);
   
   // Form validation schema with additional validation
   const formSchema = insertFormSchema.extend({
@@ -77,7 +83,75 @@ export default function Forms() {
         return <File className="h-4 w-4" />;
     }
   };
+  
+  const handleCreateTemplate = () => {
+    setFormTemplateVisible(false);
+    setFormBuilderVisible(true);
+    setSelectedTemplate(null);
+  };
+  
+  const handleUseTemplate = (template: Form) => {
+    setFormTemplateVisible(false);
+    setFormBuilderVisible(true);
+    setSelectedTemplate(template);
+  };
+  
+  const handleCreateNew = () => {
+    if (activeType === "template") {
+      // Go straight to form builder for template
+      setFormBuilderVisible(true);
+    } else {
+      // Use template gallery for other form types
+      setFormTemplateVisible(true);
+    }
+  };
+  
+  const handleFormSave = (formData: any) => {
+    setFormBuilderVisible(false);
+    // Refresh form list would happen automatically via react-query
+  };
 
+  // Render different views based on state
+  if (formBuilderVisible) {
+    return (
+      <FormBuilder 
+        initialForm={selectedTemplate} 
+        onSave={handleFormSave}
+        onCancel={() => setFormBuilderVisible(false)}
+      />
+    );
+  }
+  
+  if (formTemplateVisible) {
+    return (
+      <div className="h-full flex flex-col bg-black text-white">
+        <div className="p-4 border-b border-white/5 flex justify-between items-center">
+          <div className="flex items-center">
+            <Button 
+              variant="ghost" 
+              size="icon" 
+              className="text-white/60 hover:text-white/90 mr-2"
+              onClick={() => setFormTemplateVisible(false)}
+            >
+              <ArrowLeft className="h-5 w-5" />
+            </Button>
+            <h2 className="text-lg font-light text-white/90">Choose Template</h2>
+          </div>
+        </div>
+        
+        <div className="flex-1 overflow-y-auto p-4">
+          <TemplateGallery 
+            forms={forms} 
+            isLoading={isLoading} 
+            onUseTemplate={handleUseTemplate} 
+            onCreateTemplate={handleCreateTemplate}
+          />
+        </div>
+      </div>
+    );
+  }
+
+  // Default forms list view
   return (
     <div className="h-full flex flex-col">
       <div className="h-full flex flex-col bg-black text-white">
@@ -92,7 +166,7 @@ export default function Forms() {
             </button>
             <button 
               className="flex items-center gap-1.5 py-1.5 px-3 bg-zinc-950 border border-white/5 hover:bg-zinc-900 transition-colors duration-200 rounded-md text-white/40 hover:text-white/70 text-xs font-light"
-              onClick={() => setIsCreateFormOpen(true)}
+              onClick={handleCreateNew}
             >
               <Plus className="h-3.5 w-3.5" />
               Create New
@@ -144,9 +218,17 @@ export default function Forms() {
             </div>
           ) : forms && forms.length > 0 ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              {forms.map(form => (
-                <FormCard key={form.id} form={form} />
-              ))}
+              {forms
+                .filter(form => {
+                  // Filter based on activeType
+                  if (activeType === 'all') return true;
+                  if (activeType === 'template') return form.isTemplate;
+                  return form.type === activeType;
+                })
+                .map(form => (
+                  <FormCard key={form.id} form={form} />
+                ))
+              }
             </div>
           ) : (
             <div className="flex items-center justify-center h-full">
@@ -163,7 +245,7 @@ export default function Forms() {
                 </p>
                 <button 
                   className="inline-flex items-center gap-1.5 py-1.5 px-3 bg-zinc-950 border border-white/5 hover:bg-zinc-900 transition-colors duration-200 rounded-md text-white/40 hover:text-white/70 text-xs font-light"
-                  onClick={() => setIsCreateFormOpen(true)}
+                  onClick={handleCreateNew}
                 >
                   <Plus className="h-3.5 w-3.5 mr-1" />
                   Create Document
@@ -174,7 +256,7 @@ export default function Forms() {
         </div>
       </div>
       
-      {/* Create Form Dialog */}
+      {/* Legacy Create Form Dialog - kept for compatibility */}
       <Dialog open={isCreateFormOpen} onOpenChange={setIsCreateFormOpen}>
         <DialogContent className="bg-black border border-white/10 text-white max-w-md mx-auto">
           <DialogHeader>
