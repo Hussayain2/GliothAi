@@ -46,13 +46,16 @@ export async function testEmailConnection(accountId: number): Promise<boolean> {
       throw new Error('Email account not found');
     }
 
-    // Create IMAP connection
+    // Create IMAP connection with options to accept self-signed certificates
     const imap = new Imap({
       user: account.username,
       password: account.password,
       host: account.host,
       port: account.port,
-      tls: account.useSSL
+      tls: account.useSSL,
+      tlsOptions: { 
+        rejectUnauthorized: false  // Accept self-signed certificates
+      }
     });
 
     // Test connection
@@ -91,13 +94,16 @@ export async function fetchInboxMessages(accountId: number, limit = 50): Promise
   // Update status to connecting
   await storage.updateEmailConnectionStatus(accountId, 'connecting');
 
-  // Create IMAP connection
+  // Create IMAP connection with options to accept self-signed certificates
   const imap = new Imap({
     user: account.username,
     password: account.password,
     host: account.host,
     port: account.port,
-    tls: account.useSSL
+    tls: account.useSSL,
+    tlsOptions: { 
+      rejectUnauthorized: false  // Accept self-signed certificates
+    }
   });
 
   try {
