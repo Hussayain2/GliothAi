@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { TypeAnimation } from 'react-type-animation';
+import HolographicBlocks from "@/components/effects/HolographicBlocks";
 import { 
   ArrowRight, 
   MessageSquare, 
@@ -83,46 +84,9 @@ export default function Landing() {
           </div>
         </div>
         
-        {/* First 3D Cube - upper left */}
-        <div className="absolute left-[10%] top-[20%] opacity-[0.3] float-animation" style={{animationDuration: '25s'}}>
-          <svg width="200" height="200" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-              <filter id="cubeShadow">
-                <feDropShadow dx="3" dy="5" stdDeviation="4" floodOpacity="0.3" />
-              </filter>
-              <pattern id="gridPattern" width="10" height="10" patternUnits="userSpaceOnUse">
-                <rect width="10" height="10" fill="none" />
-                <path d="M 2,5 L 8,5 M 5,2 L 5,8" stroke="rgba(255,255,255,0.12)" strokeWidth="0.5" />
-              </pattern>
-            </defs>
-            
-            <g className="spin-animation" style={{transformOrigin: 'center', animationDuration: '30s'}}>
-              {/* Front face of cube */}
-              <polygon points="50,50 150,50 150,150 50,150" fill="url(#gridPattern)" stroke="rgba(255,255,255,0.25)" strokeWidth="1" filter="url(#cubeShadow)" />
-              
-              {/* Top face of cube */}
-              <polygon points="30,30 130,30 150,50 50,50" fill="rgba(255,255,255,0.05)" stroke="rgba(255,255,255,0.25)" strokeWidth="1" filter="url(#cubeShadow)" />
-              
-              {/* Right side face of cube */}
-              <polygon points="150,50 170,30 170,130 150,150" fill="rgba(255,255,255,0.03)" stroke="rgba(255,255,255,0.25)" strokeWidth="1" filter="url(#cubeShadow)" />
-            </g>
-          </svg>
-        </div>
-        
-        {/* Second 3D Cube - bottom right */}
-        <div className="absolute right-[15%] bottom-[15%] opacity-[0.3] float-animation" style={{animationDuration: '35s', animationDelay: '2s'}}>
-          <svg width="200" height="200" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
-            <g className="spin-animation" style={{transformOrigin: 'center', animationDuration: '40s', animationDirection: 'reverse'}}>
-              {/* Front face of cube */}
-              <polygon points="50,50 150,50 150,150 50,150" fill="url(#gridPattern)" stroke="rgba(255,255,255,0.25)" strokeWidth="1" filter="url(#cubeShadow)" />
-              
-              {/* Top face of cube */}
-              <polygon points="30,30 130,30 150,50 50,50" fill="rgba(255,255,255,0.05)" stroke="rgba(255,255,255,0.25)" strokeWidth="1" filter="url(#cubeShadow)" />
-              
-              {/* Right side face of cube */}
-              <polygon points="150,50 170,30 170,130 150,150" fill="rgba(255,255,255,0.03)" stroke="rgba(255,255,255,0.25)" strokeWidth="1" filter="url(#cubeShadow)" />
-            </g>
-          </svg>
+        {/* Holographic blocks animation */}
+        <div className="absolute inset-0 opacity-40">
+          <HolographicBlocks animate={true} blockCount={20} color="#ffffff" />
         </div>
         
         {/* Extremely minimal main content container - Scale AI style */}
