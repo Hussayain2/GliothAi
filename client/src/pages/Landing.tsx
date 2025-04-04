@@ -384,28 +384,52 @@ export default function Landing() {
               
               {/* Main content area - with multiple views */}
               <div className="col-span-10 p-6 bg-zinc-950">
-                {/* AI Chat View */}
+                {/* AI Chat View - Invoice interaction */}
                 <div data-content="ai">
                   <div className="mb-6">
+                    <div className="flex items-start gap-4 mb-4">
+                      <div className="w-8 h-8 rounded-full bg-white/5 flex items-center justify-center text-xs text-white/90 border border-white/10">U</div>
+                      <div className="flex-1">
+                        <div className="max-w-3xl p-4 bg-white/5 border border-white/5 rounded-lg rounded-tl-none text-white/90">
+                          <p className="leading-relaxed font-light">Please send an invoice to client ABC Corp for the project we completed last week.</p>
+                        </div>
+                      </div>
+                    </div>
+                    
                     <div className="flex items-start gap-4 mb-4">
                       <div className="w-8 h-8 rounded-full bg-white/5 flex items-center justify-center text-xs text-white/90 border border-white/10">G</div>
                       <div className="flex-1">
                         <div className="max-w-3xl p-4 bg-zinc-900 border border-white/5 rounded-lg rounded-tl-none text-white/90">
-                          <p className="leading-relaxed font-light">How can I help you analyze your business data today?</p>
+                          <p className="leading-relaxed font-light">I'll help you create and send an invoice to ABC Corp. I found these details in your records:</p>
+                          <ul className="mt-3 space-y-2">
+                            <li className="flex items-start">
+                              <div className="mr-2 mt-1 h-1.5 w-1.5 rounded-full bg-white/40"></div>
+                              <span className="text-white/80 font-light">Project: Website Redesign</span>
+                            </li>
+                            <li className="flex items-start">
+                              <div className="mr-2 mt-1 h-1.5 w-1.5 rounded-full bg-white/40"></div>
+                              <span className="text-white/80 font-light">Amount: $4,500</span>
+                            </li>
+                            <li className="flex items-start">
+                              <div className="mr-2 mt-1 h-1.5 w-1.5 rounded-full bg-white/40"></div>
+                              <span className="text-white/80 font-light">Contact: John Smith (john@abccorp.com)</span>
+                            </li>
+                          </ul>
+                          <p className="mt-3 font-light">Would you like me to generate the invoice with these details?</p>
                         </div>
                       </div>
                     </div>
                     
                     {/* Response options */}
                     <div className="ml-12 flex flex-wrap gap-2 mb-6">
-                      <div className="px-3 py-1.5 bg-zinc-900 border border-white/10 rounded-full text-xs text-white/70 hover:bg-zinc-800 transition-colors cursor-pointer">
-                        Sales performance analysis
+                      <div className="px-3 py-1.5 bg-white/10 border border-white/10 rounded-full text-xs text-white/90 hover:bg-white/15 transition-colors cursor-pointer">
+                        Yes, create the invoice
                       </div>
                       <div className="px-3 py-1.5 bg-zinc-900 border border-white/10 rounded-full text-xs text-white/70 hover:bg-zinc-800 transition-colors cursor-pointer">
-                        Customer acquisition trends
+                        Adjust the amount to $5,000
                       </div>
                       <div className="px-3 py-1.5 bg-zinc-900 border border-white/10 rounded-full text-xs text-white/70 hover:bg-zinc-800 transition-colors cursor-pointer">
-                        Marketing campaign ROI
+                        Add payment terms (Net 30)
                       </div>
                     </div>
                   </div>
@@ -427,91 +451,224 @@ export default function Landing() {
                   </div>
                 </div>
                 
-                {/* Conversations View - hidden by default */}
+                {/* Conversations View - AI sorting */}
                 <div data-content="conversations" className="hidden">
                   <div className="flex justify-between items-center mb-6">
                     <h2 className="text-xl font-light text-white">Conversations</h2>
                     <div className="flex space-x-2">
+                      <div className="relative">
+                        <button className="px-3 py-1.5 bg-white/5 text-white/70 rounded-md hover:bg-white/10 transition-colors text-xs flex items-center">
+                          <svg className="h-3.5 w-3.5 mr-1.5 opacity-70" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                            <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/>
+                          </svg>
+                          Smart Filters
+                        </button>
+                      </div>
                       <button className="px-3 py-1.5 bg-white/5 text-white/70 rounded-md hover:bg-white/10 transition-colors text-xs">
                         New Conversation
                       </button>
                     </div>
                   </div>
                   
-                  {/* Conversation list */}
-                  <div className="space-y-3">
-                    <div className="p-4 border border-white/5 bg-white/5 rounded-lg">
-                      <div className="flex justify-between items-center mb-2">
-                        <div className="flex items-center">
-                          <div className="w-6 h-6 rounded-full bg-white/10 mr-3 flex items-center justify-center text-xs">
-                            M
-                          </div>
-                          <span className="text-white font-light">Marketing Team</span>
-                        </div>
-                        <span className="text-xs text-white/40">2h ago</span>
-                      </div>
-                      <p className="text-sm text-white/60 truncate">Latest updates on the Q2 campaign launch...</p>
+                  {/* Filter categories */}
+                  <div className="flex mb-6 border-b border-white/5 pb-4">
+                    <div className="mr-4 px-3 py-1.5 bg-white/10 text-white rounded-md text-xs flex items-center">
+                      <div className="w-2 h-2 rounded-full bg-red-400 mr-2"></div>
+                      Urgent
+                      <span className="ml-2 px-1.5 py-0.5 bg-white/10 rounded text-[10px]">2</span>
                     </div>
-                    
-                    <div className="p-4 border border-white/5 hover:bg-white/5 rounded-lg transition-colors">
+                    <div className="mr-4 px-3 py-1.5 text-white/60 hover:bg-white/5 rounded-md text-xs flex items-center cursor-pointer">
+                      <div className="w-2 h-2 rounded-full bg-yellow-400 mr-2"></div>
+                      Awaiting Reply
+                      <span className="ml-2 px-1.5 py-0.5 bg-white/10 rounded text-[10px]">3</span>
+                    </div>
+                    <div className="mr-4 px-3 py-1.5 text-white/60 hover:bg-white/5 rounded-md text-xs flex items-center cursor-pointer">
+                      <div className="w-2 h-2 rounded-full bg-green-400 mr-2"></div>
+                      Resolved
+                      <span className="ml-2 px-1.5 py-0.5 bg-white/10 rounded text-[10px]">5</span>
+                    </div>
+                  </div>
+                  
+                  {/* Conversation list - Urgent */}
+                  <div className="space-y-3">
+                    <div className="p-4 border-l-2 border-red-400 border border-white/5 bg-white/5 rounded-lg">
                       <div className="flex justify-between items-center mb-2">
                         <div className="flex items-center">
                           <div className="w-6 h-6 rounded-full bg-white/10 mr-3 flex items-center justify-center text-xs">
                             S
                           </div>
-                          <span className="text-white/80 font-light">Support Requests</span>
+                          <span className="text-white font-light">Support Request</span>
+                          <span className="ml-2 px-1.5 py-0.5 bg-white/10 rounded-sm text-[10px] text-red-300">Urgent</span>
                         </div>
-                        <span className="text-xs text-white/40">Yesterday</span>
+                        <span className="text-xs text-white/40">1h ago</span>
                       </div>
-                      <p className="text-sm text-white/60 truncate">Ticket #4872: Customer needs assistance with...</p>
+                      <p className="text-sm text-white/60 truncate">Customer needs urgent help with account access before their presentation</p>
+                      <div className="flex mt-3">
+                        <div className="px-2 py-1 bg-white/10 text-xs rounded text-white/70 cursor-pointer hover:bg-white/15 transition-colors">
+                          Reply Now
+                        </div>
+                      </div>
+                    </div>
+                    
+                    <div className="p-4 border-l-2 border-red-400 border border-white/5 bg-white/5 rounded-lg">
+                      <div className="flex justify-between items-center mb-2">
+                        <div className="flex items-center">
+                          <div className="w-6 h-6 rounded-full bg-white/10 mr-3 flex items-center justify-center text-xs">
+                            B
+                          </div>
+                          <span className="text-white font-light">Billing Issue</span>
+                          <span className="ml-2 px-1.5 py-0.5 bg-white/10 rounded-sm text-[10px] text-red-300">Urgent</span>
+                        </div>
+                        <span className="text-xs text-white/40">3h ago</span>
+                      </div>
+                      <p className="text-sm text-white/60 truncate">Double charge on invoice #4392 - Customer requesting immediate refund</p>
+                      <div className="flex mt-3">
+                        <div className="px-2 py-1 bg-white/10 text-xs rounded text-white/70 cursor-pointer hover:bg-white/15 transition-colors">
+                          Reply Now
+                        </div>
+                      </div>
+                    </div>
+                    
+                    <div className="text-xs text-white/40 mt-4 mb-2 font-light">
+                      AI has prioritized these conversations based on urgency, response time, and customer status
                     </div>
                   </div>
                 </div>
                 
-                {/* Forms View - hidden by default */}
+                {/* Forms View - Form Builder */}
                 <div data-content="forms" className="hidden">
                   <div className="flex justify-between items-center mb-6">
                     <h2 className="text-xl font-light text-white">Forms</h2>
                     <div className="flex space-x-2">
                       <div className="px-3 py-1.5 text-sm bg-white/5 text-white/70 rounded-md">All Documents</div>
-                      <div className="px-3 py-1.5 text-sm text-white/40 hover:bg-white/5 rounded-md">Templates</div>
+                      <div className="px-3 py-1.5 text-sm text-white/40 hover:bg-white/5 rounded-md cursor-pointer">Templates</div>
                     </div>
                   </div>
                   
-                  <div className="grid grid-cols-3 gap-4">
-                    <div className="border border-white/5 rounded-lg p-4 hover:bg-white/5 transition-colors">
-                      <div className="flex justify-between items-center mb-4">
-                        <div className="w-8 h-8 rounded-full bg-white/5 flex items-center justify-center">
-                          <svg className="h-4 w-4 text-white/60" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                            <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z" />
-                            <polyline points="14 2 14 8 20 8" />
-                          </svg>
+                  <div className="grid grid-cols-6 gap-6">
+                    <div className="col-span-2">
+                      {/* Forms list with selected item */}
+                      <div className="space-y-3">
+                        <div className="p-4 border border-white/5 bg-white/5 rounded-lg">
+                          <div className="flex justify-between items-center mb-2">
+                            <div className="flex items-center">
+                              <div className="w-6 h-6 rounded-full bg-white/10 mr-3 flex items-center justify-center">
+                                <svg className="h-3 w-3 text-white/60" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                  <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z" />
+                                  <polyline points="14 2 14 8 20 8" />
+                                </svg>
+                              </div>
+                              <span className="text-white font-light">Client Intake Form</span>
+                            </div>
+                            <span className="text-xs text-white/40">2d ago</span>
+                          </div>
+                          <div className="flex mt-2 space-x-2">
+                            <div className="px-2 py-1 rounded-full border border-white/10 bg-white/5 text-white/60 text-xs">
+                              12 responses
+                            </div>
+                            <div className="px-2 py-1 rounded-full border border-white/10 bg-white/5 text-white/60 text-xs">
+                              Active
+                            </div>
+                          </div>
                         </div>
-                        <div className="text-xs text-white/40">Updated 2d ago</div>
-                      </div>
-                      <h3 className="text-white/80 mb-1">Client Onboarding</h3>
-                      <p className="text-xs text-white/40 mb-3">12 responses</p>
-                      <div className="flex space-x-2">
-                        <div className="text-xs px-2 py-1 bg-white/5 rounded text-white/40">Edit</div>
-                        <div className="text-xs px-2 py-1 bg-white/5 rounded text-white/40">Share</div>
+                        
+                        <div className="p-4 border border-white/5 hover:bg-white/5 rounded-lg transition-colors cursor-pointer">
+                          <div className="flex justify-between items-center mb-2">
+                            <div className="flex items-center">
+                              <div className="w-6 h-6 rounded-full bg-white/10 mr-3 flex items-center justify-center">
+                                <svg className="h-3 w-3 text-white/60" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                  <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z" />
+                                  <polyline points="14 2 14 8 20 8" />
+                                </svg>
+                              </div>
+                              <span className="text-white/80 font-light">Feedback Survey</span>
+                            </div>
+                            <span className="text-xs text-white/40">5d ago</span>
+                          </div>
+                          <div className="flex mt-2 space-x-2">
+                            <div className="px-2 py-1 rounded-full border border-white/10 bg-white/5 text-white/60 text-xs">
+                              8 responses
+                            </div>
+                          </div>
+                        </div>
+                        
+                        <div className="px-4 py-2.5 bg-white/5 border border-white/5 rounded-md flex items-center cursor-pointer">
+                          <svg className="h-4 w-4 mr-2 text-white/60" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                            <path d="M12 5v14M5 12h14"/>
+                          </svg>
+                          <span className="text-sm text-white/80">Create New</span>
+                        </div>
                       </div>
                     </div>
                     
-                    <div className="border border-white/5 rounded-lg p-4 hover:bg-white/5 transition-colors">
-                      <div className="flex justify-between items-center mb-4">
-                        <div className="w-8 h-8 rounded-full bg-white/5 flex items-center justify-center">
-                          <svg className="h-4 w-4 text-white/60" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                            <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z" />
-                            <polyline points="14 2 14 8 20 8" />
-                          </svg>
+                    <div className="col-span-4">
+                      {/* Form builder preview */}
+                      <div className="border border-white/5 rounded-lg p-6 bg-white/5">
+                        <div className="flex justify-between items-center mb-6">
+                          <h3 className="text-white text-lg font-light">Client Intake Form</h3>
+                          <div className="flex space-x-2">
+                            <button className="px-3 py-1.5 bg-white/5 text-white/70 rounded-md hover:bg-white/10 transition-colors text-xs flex items-center">
+                              <svg className="h-3.5 w-3.5 mr-1.5 opacity-70" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                                <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                              </svg>
+                              Edit
+                            </button>
+                            <button className="px-3 py-1.5 bg-white/5 text-white/70 rounded-md hover:bg-white/10 transition-colors text-xs flex items-center">
+                              <svg className="h-3.5 w-3.5 mr-1.5 opacity-70" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                <circle cx="18" cy="5" r="3"></circle>
+                                <circle cx="6" cy="12" r="3"></circle>
+                                <circle cx="18" cy="19" r="3"></circle>
+                                <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+                                <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+                              </svg>
+                              Share
+                            </button>
+                          </div>
                         </div>
-                        <div className="text-xs text-white/40">Updated 5d ago</div>
-                      </div>
-                      <h3 className="text-white/80 mb-1">Feedback Survey</h3>
-                      <p className="text-xs text-white/40 mb-3">8 responses</p>
-                      <div className="flex space-x-2">
-                        <div className="text-xs px-2 py-1 bg-white/5 rounded text-white/40">Edit</div>
-                        <div className="text-xs px-2 py-1 bg-white/5 rounded text-white/40">Share</div>
+                        
+                        {/* Form blocks preview */}
+                        <div className="space-y-4">
+                          <div className="p-4 border border-white/5 rounded-lg bg-zinc-900/50">
+                            <label className="block text-sm text-white/80 mb-2">Full Name</label>
+                            <input type="text" className="w-full bg-zinc-900 border border-white/10 rounded p-2 text-white/80 text-sm" placeholder="John Smith" />
+                          </div>
+                          
+                          <div className="p-4 border border-white/5 rounded-lg bg-zinc-900/50">
+                            <label className="block text-sm text-white/80 mb-2">Email Address</label>
+                            <input type="email" className="w-full bg-zinc-900 border border-white/10 rounded p-2 text-white/80 text-sm" placeholder="john@example.com" />
+                          </div>
+                          
+                          <div className="p-4 border border-white/5 rounded-lg bg-zinc-900/50">
+                            <label className="block text-sm text-white/80 mb-2">Project Requirements</label>
+                            <textarea className="w-full bg-zinc-900 border border-white/10 rounded p-2 text-white/80 text-sm h-24 resize-none" placeholder="Please describe your project requirements..."></textarea>
+                          </div>
+                          
+                          <div className="p-4 border border-white/5 rounded-lg bg-zinc-900/50">
+                            <label className="block text-sm text-white/80 mb-2">Budget Range</label>
+                            <div className="flex space-x-3">
+                              <div className="flex items-center">
+                                <input type="radio" id="budget1" name="budget" className="h-4 w-4 bg-zinc-900 border border-white/10 rounded" />
+                                <label htmlFor="budget1" className="ml-2 text-white/70 text-sm">$1,000 - $5,000</label>
+                              </div>
+                              <div className="flex items-center">
+                                <input type="radio" id="budget2" name="budget" className="h-4 w-4 bg-zinc-900 border border-white/10 rounded" />
+                                <label htmlFor="budget2" className="ml-2 text-white/70 text-sm">$5,000 - $10,000</label>
+                              </div>
+                              <div className="flex items-center">
+                                <input type="radio" id="budget3" name="budget" className="h-4 w-4 bg-zinc-900 border border-white/10 rounded" />
+                                <label htmlFor="budget3" className="ml-2 text-white/70 text-sm">$10,000+</label>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                        
+                        <div className="flex justify-between items-center mt-6">
+                          <div className="text-xs text-white/40">All data is encrypted and securely stored</div>
+                          <button className="px-4 py-2 bg-white/10 text-white rounded-md hover:bg-white/15 transition-colors text-sm">
+                            Submit Form
+                          </button>
+                        </div>
                       </div>
                     </div>
                   </div>
