@@ -30,11 +30,12 @@ export function useForms() {
   const createFormMutation = useMutation({
     mutationFn: async (form: InsertForm) => {
       // Handle blocks field
-      if (form.blocks && typeof form.blocks !== 'string') {
-        form.blocks = JSON.stringify(form.blocks as any);
+      const formData = { ...form };
+      if (formData.blocks && typeof formData.blocks !== 'string') {
+        formData.blocks = JSON.stringify(formData.blocks);
       }
       
-      const response = await apiRequest('POST', '/api/forms', form);
+      const response = await apiRequest('POST', '/api/forms', formData);
       return await response.json();
     },
     onSuccess: () => {
@@ -46,11 +47,12 @@ export function useForms() {
   const updateFormMutation = useMutation({
     mutationFn: async ({ id, updates }: { id: number, updates: Partial<Form> }) => {
       // Handle blocks field
-      if (updates.blocks && typeof updates.blocks !== 'string') {
-        updates.blocks = JSON.stringify(updates.blocks as any);
+      const updatedData = { ...updates };
+      if (updatedData.blocks && typeof updatedData.blocks !== 'string') {
+        updatedData.blocks = JSON.stringify(updatedData.blocks);
       }
       
-      const response = await apiRequest('PATCH', `/api/forms/${id}`, updates);
+      const response = await apiRequest('PATCH', `/api/forms/${id}`, updatedData);
       return await response.json();
     },
     onSuccess: () => {

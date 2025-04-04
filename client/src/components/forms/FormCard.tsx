@@ -229,6 +229,9 @@ export default function FormCard({ form }: FormCardProps) {
         <DialogContent className="bg-black border border-white/10 text-white max-w-md mx-auto">
           <DialogHeader>
             <DialogTitle className="text-white font-light text-xl">Edit Document</DialogTitle>
+            <DialogDescription className="text-white/60">
+              Update your document details below.
+            </DialogDescription>
           </DialogHeader>
           <FormProvider {...editForm}>
             <form onSubmit={editForm.handleSubmit(onSubmit)}>
