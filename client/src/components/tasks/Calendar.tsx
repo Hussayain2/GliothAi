@@ -1,61 +1,62 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Task } from "@shared/schema";
 import { Skeleton } from "@/components/ui/skeleton";
 import { 
   startOfMonth, endOfMonth, startOfWeek, endOfWeek, eachDayOfInterval, 
   format, isSameMonth, isToday, isPast, isFuture, 
-  addHours, startOfDay, endOfDay, isSameDay, 
-  differenceInMinutes, getHours, getMinutes, setHours, setMinutes,
-  getDay
+  addHours, isSameDay, 
+  differenceInMinutes, getHours, getMinutes, setHours, setMinutes
 } from "date-fns";
-import { Video, Link, Calendar as CalendarIcon, Clock } from "lucide-react";
+import { Video, ZoomIn, ZoomOut, ChevronLeft } from "lucide-react";
 
 interface CalendarProps {
   currentDate: Date;
-  view: "day" | "week" | "month";
+  view: "month";
+  zoomedDay: Date | null;
   getTasksForDate: (date: Date) => Task[];
   isLoading: boolean;
   onTimeBlockClick?: (date: Date, hour?: number) => void;
+  onDayZoom?: (date: Date) => void;
+  onZoomOut?: () => void;
 }
 
-export default function Calendar({ currentDate, view, getTasksForDate, isLoading, onTimeBlockClick }: CalendarProps) {
+export default function Calendar({ 
+  currentDate, 
+  view, 
+  zoomedDay, 
+  getTasksForDate, 
+  isLoading, 
+  onTimeBlockClick,
+  onDayZoom,
+  onZoomOut
+}: CalendarProps) {
   const [calendarDays, setCalendarDays] = useState<Date[]>([]);
   const [isDragging, setIsDragging] = useState(false);
   const [dragStartHour, setDragStartHour] = useState<number | null>(null);
   const [dragEndHour, setDragEndHour] = useState<number | null>(null);
+  const [isZooming, setIsZooming] = useState(false);
+  const calendarRef = useRef<HTMLDivElement>(null);
   
-  // Generate calendar days based on the current view
+  // Generate calendar days for month view
   useEffect(() => {
-    let days: Date[] = [];
-    
-    if (view === "day") {
-      days = [currentDate];
-    } else if (view === "week") {
-      const weekStart = startOfWeek(currentDate);
-      const weekEnd = endOfWeek(currentDate);
-      days = eachDayOfInterval({ start: weekStart, end: weekEnd });
-    } else {
-      const monthStart = startOfMonth(currentDate);
-      const monthEnd = endOfMonth(currentDate);
-      const calendarStart = startOfWeek(monthStart);
-      const calendarEnd = endOfWeek(monthEnd);
-      days = eachDayOfInterval({ start: calendarStart, end: calendarEnd });
-    }
+    const monthStart = startOfMonth(currentDate);
+    const monthEnd = endOfMonth(currentDate);
+    const calendarStart = startOfWeek(monthStart);
+    const calendarEnd = endOfWeek(monthEnd);
+    const days = eachDayOfInterval({ start: calendarStart, end: calendarEnd });
     
     setCalendarDays(days);
-  }, [currentDate, view]);
+  }, [currentDate]);
   
-  // Add global mouse up handler to end dragging
+  // Handle drag selection of hours (for zoomed day view)
   useEffect(() => {
-    // Handler for mouse up anywhere in the document
     const handleGlobalMouseUp = () => {
       if (isDragging && dragStartHour !== null && dragEndHour !== null) {
         const startHour = Math.min(dragStartHour, dragEndHour);
-        const endHour = Math.max(dragStartHour, dragEndHour);
         
         // Create a date at the start hour
-        if (onTimeBlockClick) {
-          const date = new Date(currentDate);
+        if (onTimeBlockClick && zoomedDay) {
+          const date = new Date(zoomedDay);
           date.setHours(startHour);
           date.setMinutes(0);
           
@@ -75,22 +76,20 @@ export default function Calendar({ currentDate, view, getTasksForDate, isLoading
       }
     };
     
-    // Add the event listener
     document.addEventListener('mouseup', handleGlobalMouseUp);
     
-    // Clean up
     return () => {
       document.removeEventListener('mouseup', handleGlobalMouseUp);
     };
-  }, [isDragging, dragStartHour, dragEndHour, currentDate, onTimeBlockClick]);
+  }, [isDragging, dragStartHour, dragEndHour, zoomedDay, onTimeBlockClick]);
   
-  // Format event time
+  // Format event time for display
   const formatEventTime = (dateStr: string | Date) => {
     const date = new Date(dateStr);
     return format(date, "h:mm a");
   };
   
-  // Get meeting status indicator (now only returns the status but doesn't render UI)
+  // Get meeting status indicator
   const getMeetingStatus = (task: Task): { isLive: boolean; color: string } => {
     if (task.taskType !== 'event' || !task.startTime) {
       return { isLive: false, color: 'bg-gray-500' };
@@ -99,7 +98,6 @@ export default function Calendar({ currentDate, view, getTasksForDate, isLoading
     const startTime = new Date(task.startTime);
     const endTime = task.endTime ? new Date(task.endTime) : null;
     
-    // If the meeting is happening now (started but not ended)
     if (isPast(startTime) && (!endTime || isFuture(endTime))) {
       return { isLive: true, color: 'bg-green-500' };
     }
@@ -112,17 +110,13 @@ export default function Calendar({ currentDate, view, getTasksForDate, isLoading
     let timeDisplay = "";
     
     if (task.startTime && task.endTime) {
-      // Display start-end time range
       timeDisplay = `${formatEventTime(task.startTime)}-${formatEventTime(task.endTime)}`;
     } else if (task.startTime) {
-      // Display just start time
       timeDisplay = formatEventTime(task.startTime);
     }
     
-    // Get meeting status if applicable
     const meetingStatus = task.taskType === 'event' ? getMeetingStatus(task) : null;
     
-    // Platform labels for meetings
     const platformLabels: Record<string, string> = {
       'zoom': 'Zoom',
       'google_meet': 'Meet',
@@ -131,7 +125,6 @@ export default function Calendar({ currentDate, view, getTasksForDate, isLoading
     };
     
     if (compact) {
-      // Compact version for daily/weekly view
       return (
         <div key={task.id} className={`px-1.5 py-0.5 mb-1 text-xs rounded border-l-2 ${colorClass}`}>
           <div className="flex items-center justify-between truncate">
@@ -188,40 +181,7 @@ export default function Calendar({ currentDate, view, getTasksForDate, isLoading
     );
   };
   
-  // Generate time slots for day view
-  const generateTimeSlots = () => {
-    const slots = [];
-    const dayStart = setHours(setMinutes(new Date(currentDate), 0), 7); // Start at 7 AM
-    
-    for (let i = 0; i < 14; i++) { // Show 14 hours (7 AM to 9 PM)
-      slots.push(addHours(dayStart, i));
-    }
-    
-    return slots;
-  };
-  
-  // Position an event in the day timeline
-  const getEventPosition = (task: Task, startHour: number = 7): { top: number, height: number } => {
-    if (!task.startTime) {
-      return { top: 0, height: 30 };
-    }
-    
-    const startTime = new Date(task.startTime);
-    const endTime = task.endTime ? new Date(task.endTime) : addHours(startTime, 1);
-    
-    // Calculate position relative to day start (7 AM)
-    const dayStart = setHours(setMinutes(new Date(currentDate), 0), startHour);
-    const startMinutes = differenceInMinutes(startTime, dayStart);
-    const durationMinutes = differenceInMinutes(endTime, startTime);
-    
-    // Convert to percentage for positioning (1 minute = 1px in a 60px hour)
-    const top = Math.max(0, startMinutes);
-    const height = Math.max(30, durationMinutes); // Minimum height of 30px
-    
-    return { top, height };
-  };
-  
-  // Generate tasks grouped by time slots (for day view)
+  // Get tasks grouped by time for a zoomed in day view
   const getTasksByHour = (date: Date) => {
     const dayTasks = getTasksForDate(date);
     
@@ -234,8 +194,24 @@ export default function Calendar({ currentDate, view, getTasksForDate, isLoading
       return new Date(a.startTime).getTime() - new Date(b.startTime).getTime();
     });
   };
-
-  // Render days of the week header
+  
+  // Handle zoom in on a day
+  const handleDayZoom = (date: Date) => {
+    if (onDayZoom) {
+      setIsZooming(true);
+      onDayZoom(date);
+    }
+  };
+  
+  // Handle zoom out to month view
+  const handleZoomOut = () => {
+    if (onZoomOut) {
+      setIsZooming(true);
+      onZoomOut();
+    }
+  };
+  
+  // Days of week header
   const daysOfWeek = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
   
   if (isLoading) {
@@ -250,25 +226,39 @@ export default function Calendar({ currentDate, view, getTasksForDate, isLoading
       </div>
     );
   }
-
-  // Render day view (EXACTLY like month view but with hours)
-  if (view === "day") {
-    const dayTasks = getTasksByHour(currentDate);
+  
+  // Render day zoomed view (EXACTLY like month view but with hours)
+  if (zoomedDay) {
+    const dayTasks = getTasksByHour(zoomedDay);
     
-    // Create an array of 24 hours (0-23) to display in a grid
-    // We'll arrange them exactly like days in the month view
+    // Create an array of hours (0-23) to display in a grid exactly like month view
+    // We'll focus on working hours (7am-9pm) and arrange them in a grid
     const hoursList = Array.from({ length: 24 }).map((_, i) => i);
     
-    // Hour labels (24-hour format for display)
-    const hourLabels = ["12 AM", "1 AM", "2 AM", "3 AM", "4 AM", "5 AM", "6 AM"];
+    // Generate labels for hours (first row of the grid)
+    const hourLabels = hoursList.slice(0, 7).map(hour => {
+      const time = new Date(zoomedDay);
+      time.setHours(hour, 0, 0, 0);
+      return format(time, "h a");
+    });
     
     return (
-      <div>
-        <div className="text-center mb-3 font-light text-white/80">
-          {format(currentDate, "EEEE, MMMM d, yyyy")}
+      <div ref={calendarRef} className="space-y-4 relative">
+        <div className="flex justify-between items-center mb-3">
+          <button
+            onClick={handleZoomOut}
+            className="flex items-center text-white/60 hover:text-white px-2 py-1 rounded-md text-sm"
+          >
+            <ChevronLeft className="w-4 h-4 mr-1" />
+            Back to Month
+          </button>
+          <div className="text-center font-light text-white/80">
+            {format(zoomedDay, "EEEE, MMMM d, yyyy")}
+          </div>
+          <div className="w-24"></div> {/* Empty spacer for alignment */}
         </div>
         
-        {/* Hours header - exactly like days of week in month view */}
+        {/* Hours header - 1st row */}
         <div className="grid grid-cols-7 gap-px mb-2">
           {hourLabels.map((hourLabel, index) => (
             <div key={index} className="text-xs font-light text-white/50 text-center">{hourLabel}</div>
@@ -278,8 +268,8 @@ export default function Calendar({ currentDate, view, getTasksForDate, isLoading
         {/* Hours grid - exactly like days grid in month view */}
         <div className="grid grid-cols-7 gap-px rounded-lg overflow-hidden border border-white/5 bg-black">
           {hoursList.map(hour => {
-            // Create a time object for this hour on the current date
-            const time = new Date(currentDate);
+            // Create a time object for this hour
+            const time = new Date(zoomedDay);
             time.setHours(hour, 0, 0, 0);
             
             // Find tasks for this hour
@@ -289,8 +279,8 @@ export default function Calendar({ currentDate, view, getTasksForDate, isLoading
               return taskHour === hour;
             });
             
-            const isCurrentHour = isSameDay(currentDate, new Date()) && getHours(new Date()) === hour;
-            const isWorkingHour = hour >= 7 && hour <= 21; // Consider 7am-9pm as "working hours"
+            const isCurrentHour = isToday(zoomedDay) && getHours(new Date()) === hour;
+            const isWorkingHour = hour >= 7 && hour <= 21; // Consider 7am-9pm as working hours
             const isDraggedOver = isDragging && 
               dragStartHour !== null && 
               hour >= Math.min(dragStartHour, dragEndHour || dragStartHour) && 
@@ -299,12 +289,12 @@ export default function Calendar({ currentDate, view, getTasksForDate, isLoading
             return (
               <div 
                 key={hour} 
-                className={`h-24 border border-white/5 p-1.5 overflow-hidden ${
+                className={`h-24 border border-white/5 p-1.5 overflow-hidden transition-colors ${
                   !isWorkingHour ? 'bg-black' : 'bg-zinc-950'
                 } ${isCurrentHour ? 'bg-zinc-900 border-white/10' : ''} 
                 ${isDraggedOver ? 'bg-white/10' : ''}
-                cursor-pointer hover:bg-zinc-900 transition-colors`}
-                onClick={() => isWorkingHour && onTimeBlockClick && onTimeBlockClick(currentDate, hour)}
+                cursor-pointer hover:bg-zinc-900`}
+                onClick={() => isWorkingHour && onTimeBlockClick && onTimeBlockClick(zoomedDay, hour)}
                 onMouseDown={() => {
                   if (isWorkingHour) {
                     setIsDragging(true);
@@ -315,20 +305,6 @@ export default function Calendar({ currentDate, view, getTasksForDate, isLoading
                 onMouseOver={() => {
                   if (isDragging && isWorkingHour) {
                     setDragEndHour(hour);
-                  }
-                }}
-                onMouseUp={() => {
-                  if (isDragging && dragStartHour !== null && dragEndHour !== null && isWorkingHour) {
-                    const startHour = Math.min(dragStartHour, dragEndHour);
-                    if (onTimeBlockClick) {
-                      const date = new Date(currentDate);
-                      date.setHours(startHour);
-                      date.setMinutes(0);
-                      onTimeBlockClick(date, startHour);
-                      setIsDragging(false);
-                      setDragStartHour(null);
-                      setDragEndHour(null);
-                    }
                   }
                 }}
               >
@@ -373,127 +349,9 @@ export default function Calendar({ currentDate, view, getTasksForDate, isLoading
     );
   }
   
-  // Render week view with morning and evening blocks for each day
-  if (view === "week") {
-    const weekDays = calendarDays.slice(0, 7); // Just get one week
-
-    return (
-      <div>
-        {/* Days of week header with dates - exactly like month view */}
-        <div className="grid grid-cols-7 gap-px mb-2">
-          {weekDays.map((day, index) => (
-            <div 
-              key={index} 
-              className={`text-center text-sm py-1 ${
-                isToday(day) ? 'text-white' : 'text-white/70'
-              }`}
-            >
-              <div className="text-xs font-medium">{format(day, "EEE")}</div>
-              <div className="text-lg font-light">{format(day, "d")}</div>
-            </div>
-          ))}
-        </div>
-        
-        {/* Morning blocks - first row */}
-        <div className="grid grid-cols-7 gap-px rounded-lg overflow-hidden border border-white/5 bg-black mb-4">
-          {weekDays.map(day => {
-            // Get tasks for this day and filter for morning tasks (before noon)
-            const dayTasks = getTasksForDate(day);
-            const morningTasks = dayTasks.filter(task => {
-              if (!task.startTime) return false;
-              const taskHour = getHours(new Date(task.startTime));
-              return taskHour < 12;
-            });
-            
-            const isCurrentMonth = isSameMonth(day, currentDate);
-            const isTodayDate = isToday(day);
-            const isMorningNow = isTodayDate && getHours(new Date()) < 12;
-            
-            return (
-              <div 
-                key={`${day.toString()}-morning`} 
-                className={`h-24 aspect-square border border-white/5 p-1.5 overflow-hidden ${
-                  !isCurrentMonth ? 'bg-black' : 'bg-zinc-950'
-                } ${isTodayDate ? 'bg-zinc-900 border-white/10' : ''} 
-                ${isMorningNow ? 'bg-zinc-800' : ''}
-                cursor-pointer hover:bg-zinc-900 transition-colors`}
-                onClick={() => onTimeBlockClick && onTimeBlockClick(day, 9)}
-              >
-                {/* Period indicator (Morning) */}
-                <div className={`text-right text-xs mb-1.5 font-light text-white/50`}>
-                  Morning
-                </div>
-                
-                {/* Events for this morning */}
-                {morningTasks.map(task => {
-                  // Determine color based on priority
-                  let colorClass = "bg-zinc-900 border-white/10 text-white/80";
-                  if (task.priority === "high") {
-                    colorClass = "bg-zinc-900 border-yellow-500/30 text-white/90";
-                  } else if (task.priority === "low") {
-                    colorClass = "bg-zinc-900 border-blue-500/20 text-white/70";
-                  }
-                  
-                  return renderEvent(task, colorClass, true);
-                })}
-              </div>
-            );
-          })}
-        </div>
-        
-        {/* Evening blocks - second row */}
-        <div className="grid grid-cols-7 gap-px rounded-lg overflow-hidden border border-white/5 bg-black">
-          {weekDays.map(day => {
-            // Get tasks for this day and filter for afternoon/evening tasks (noon or later)
-            const dayTasks = getTasksForDate(day);
-            const eveningTasks = dayTasks.filter(task => {
-              if (!task.startTime) return false;
-              const taskHour = getHours(new Date(task.startTime));
-              return taskHour >= 12;
-            });
-            
-            const isCurrentMonth = isSameMonth(day, currentDate);
-            const isTodayDate = isToday(day);
-            const isEveningNow = isTodayDate && getHours(new Date()) >= 12;
-            
-            return (
-              <div 
-                key={`${day.toString()}-evening`} 
-                className={`h-24 aspect-square border border-white/5 p-1.5 overflow-hidden ${
-                  !isCurrentMonth ? 'bg-black' : 'bg-zinc-950'
-                } ${isTodayDate ? 'bg-zinc-900 border-white/10' : ''} 
-                ${isEveningNow ? 'bg-zinc-800' : ''}
-                cursor-pointer hover:bg-zinc-900 transition-colors`}
-                onClick={() => onTimeBlockClick && onTimeBlockClick(day, 15)}
-              >
-                {/* Period indicator (Evening) */}
-                <div className={`text-right text-xs mb-1.5 font-light text-white/50`}>
-                  Evening
-                </div>
-                
-                {/* Events for this evening */}
-                {eveningTasks.map(task => {
-                  // Determine color based on priority
-                  let colorClass = "bg-zinc-900 border-white/10 text-white/80";
-                  if (task.priority === "high") {
-                    colorClass = "bg-zinc-900 border-yellow-500/30 text-white/90";
-                  } else if (task.priority === "low") {
-                    colorClass = "bg-zinc-900 border-blue-500/20 text-white/70";
-                  }
-                  
-                  return renderEvent(task, colorClass, true);
-                })}
-              </div>
-            );
-          })}
-        </div>
-      </div>
-    );
-  }
-
   // Render month view (default grid calendar)
   return (
-    <div>
+    <div ref={calendarRef} className="space-y-4">
       {/* Days of week */}
       <div className="grid grid-cols-7 gap-px mb-2">
         {daysOfWeek.map(day => (
@@ -514,18 +372,31 @@ export default function Calendar({ currentDate, view, getTasksForDate, isLoading
               className={`h-24 border border-white/5 p-1.5 overflow-hidden ${
                 !isCurrentMonth ? 'bg-black' : 'bg-zinc-950'
               } ${isTodayDate ? 'bg-zinc-900 border-white/10' : ''} 
-              cursor-pointer hover:bg-zinc-900 transition-colors`}
+              cursor-pointer hover:bg-zinc-900 transition-colors group`}
               onClick={() => isCurrentMonth && onTimeBlockClick && onTimeBlockClick(day, 9)}
             >
-              {/* Day number */}
-              <div className={`text-right text-xs mb-1.5 ${
-                isCurrentMonth 
-                  ? isTodayDate 
-                    ? 'font-medium text-white' 
-                    : 'font-light text-white/70' 
-                  : 'font-light text-white/30'
-              }`}>
-                {format(day, "d")}
+              {/* Day number with zoom icon on hover */}
+              <div className="flex justify-between items-center mb-1.5">
+                <div className={`text-xs ${
+                  isCurrentMonth 
+                    ? isTodayDate 
+                      ? 'font-medium text-white' 
+                      : 'font-light text-white/70' 
+                    : 'font-light text-white/30'
+                }`}>
+                  {format(day, "d")}
+                </div>
+                
+                {/* Zoom icon appears on hover */}
+                <button 
+                  className="opacity-0 group-hover:opacity-100 transition-opacity p-0.5"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleDayZoom(day);
+                  }}
+                >
+                  <ZoomIn className="h-3 w-3 text-white/50 hover:text-white/90" />
+                </button>
               </div>
               
               {/* Events for this day */}

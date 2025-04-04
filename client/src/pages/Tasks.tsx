@@ -68,6 +68,7 @@ export default function Tasks() {
   const {
     currentDate,
     calendarView,
+    zoomedDay,
     todaysTasks,
     isLoading,
     error,
@@ -77,7 +78,9 @@ export default function Tasks() {
     getTasksForDate,
     navigatePrevious,
     navigateNext,
-    goToToday
+    goToToday,
+    zoomIntoDay,
+    zoomOut
   } = useTasks();
   
   // Define form validation schema
@@ -111,11 +114,10 @@ export default function Tasks() {
     // Assign default task type based on calendar view
     let defaultTaskType: "todo" | "event" = "todo";
     
-    if (calendarView === "day") {
-      defaultTaskType = "event"; // Day view is for scheduled events
-    } else if (calendarView === "week") {
-      defaultTaskType = "event"; // Week view is for events
-    } else if (calendarView === "month") {
+    // Use zoomedDay to determine if we're in a zoomed day view
+    if (zoomedDay) {
+      defaultTaskType = "event"; // Zoomed day view for scheduled events
+    } else {
       defaultTaskType = "todo"; // Month view is more for general tasks
     }
     
@@ -146,8 +148,8 @@ export default function Tasks() {
     const dateWithTime = setHours(date, hour);
     let hourEnd;
     
-    // If we're in day view, check if we have a dragged selection
-    if (calendarView === "day") {
+    // If we're in zoomed day view, check if we have a dragged selection
+    if (zoomedDay) {
       // Get from the form - if there's a parsed end time
       const parsedTime = parseDateTimeString(form.getValues().dateTimeString || "");
       if (parsedTime && parsedTime.endTime) {
@@ -186,8 +188,8 @@ export default function Tasks() {
         startTime = setHours(selectedDate, selectedHour);
         endTime = setHours(selectedDate, selectedHour + 1);
         
-        // For day view with drag selection, attempt to get the drag range
-        if (calendarView === "day") {
+        // For zoomed day view with drag selection, attempt to get the drag range
+        if (zoomedDay) {
           // Try to parse the existing dateTimeString in the form if it has a range
           const currentTimeString = form.getValues().dateTimeString;
           const parsedRange = parseDateTimeString(currentTimeString || "");
@@ -547,7 +549,11 @@ export default function Tasks() {
             >
               <ChevronLeft className="h-4 w-4" />
             </button>
-            <h3 className="text-base font-light text-white mx-4">{monthYearDisplay}</h3>
+            <h3 className="text-base font-light text-white mx-4">
+              {zoomedDay 
+                ? format(zoomedDay, "MMMM d, yyyy") 
+                : monthYearDisplay}
+            </h3>
             <button 
               className="p-1.5 rounded-md hover:bg-zinc-900 text-white/60 hover:text-white/80 transition-colors"
               onClick={navigateNext}
@@ -561,21 +567,13 @@ export default function Tasks() {
               className="px-3 py-1.5 text-xs rounded-md bg-zinc-900 border border-white/5 hover:bg-zinc-800 transition-colors duration-200 text-white/60 hover:text-white/80"
               onClick={() => {
                 goToToday();
-                setCalendarView('day');
               }}
             >
               Today
             </button>
             <div className="border-r border-white/5 mx-1"></div>
             <button 
-              className={`px-3 py-1.5 text-xs rounded-md transition-colors ${calendarView === 'week' ? 'bg-white/10 text-white' : 'text-white/60 hover:bg-zinc-900 hover:text-white/80'}`}
-              onClick={() => setCalendarView('week')}
-            >
-              Week
-            </button>
-            <button 
-              className={`px-3 py-1.5 text-xs rounded-md transition-colors ${calendarView === 'month' ? 'bg-white/10 text-white' : 'text-white/60 hover:bg-zinc-900 hover:text-white/80'}`}
-              onClick={() => setCalendarView('month')}
+              className="px-3 py-1.5 text-xs rounded-md transition-colors bg-white/10 text-white"
             >
               Month
             </button>
@@ -586,10 +584,13 @@ export default function Tasks() {
         <div className="flex-1 overflow-y-auto p-4">
           <Calendar 
             currentDate={currentDate}
-            view={calendarView}
+            view="month"
+            zoomedDay={zoomedDay}
             getTasksForDate={getTasksForDate}
             isLoading={isLoading}
             onTimeBlockClick={handleTimeBlockClick}
+            onDayZoom={zoomIntoDay}
+            onZoomOut={zoomOut}
           />
         </div>
         

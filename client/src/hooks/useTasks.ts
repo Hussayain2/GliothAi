@@ -5,7 +5,8 @@ import { Task, InsertTask } from "@shared/schema";
 
 export function useTasks() {
   const [currentDate, setCurrentDate] = useState(new Date());
-  const [calendarView, setCalendarView] = useState<"day" | "week" | "month">("month");
+  const [calendarView, setCalendarView] = useState<"month">("month");
+  const [zoomedDay, setZoomedDay] = useState<Date | null>(null);
   const queryClient = useQueryClient();
   
   // Fetch all tasks
@@ -86,35 +87,49 @@ export function useTasks() {
     });
   };
   
-  // Navigate to previous month/week/day
+  // Navigate to previous month or day when zoomed
   const navigatePrevious = () => {
     const newDate = new Date(currentDate);
-    if (calendarView === "day") {
-      newDate.setDate(newDate.getDate() - 1);
-    } else if (calendarView === "week") {
-      newDate.setDate(newDate.getDate() - 7);
+    if (zoomedDay) {
+      // If zoomed into a day, navigate to previous day
+      const prevDay = new Date(zoomedDay);
+      prevDay.setDate(prevDay.getDate() - 1);
+      setZoomedDay(prevDay);
     } else {
+      // Otherwise navigate to previous month
       newDate.setMonth(newDate.getMonth() - 1);
+      setCurrentDate(newDate);
     }
-    setCurrentDate(newDate);
   };
   
-  // Navigate to next month/week/day
+  // Navigate to next month or day when zoomed
   const navigateNext = () => {
     const newDate = new Date(currentDate);
-    if (calendarView === "day") {
-      newDate.setDate(newDate.getDate() + 1);
-    } else if (calendarView === "week") {
-      newDate.setDate(newDate.getDate() + 7);
+    if (zoomedDay) {
+      // If zoomed into a day, navigate to next day
+      const nextDay = new Date(zoomedDay);
+      nextDay.setDate(nextDay.getDate() + 1);
+      setZoomedDay(nextDay);
     } else {
+      // Otherwise navigate to next month
       newDate.setMonth(newDate.getMonth() + 1);
+      setCurrentDate(newDate);
     }
-    setCurrentDate(newDate);
   };
   
   // Navigate to today
   const goToToday = () => {
     setCurrentDate(new Date());
+  };
+  
+  // Handle zooming into a specific day
+  const zoomIntoDay = (date: Date) => {
+    setZoomedDay(date);
+  };
+  
+  // Handle zooming out to month view
+  const zoomOut = () => {
+    setZoomedDay(null);
   };
   
   return {
@@ -123,6 +138,7 @@ export function useTasks() {
     todaysTasks,
     currentDate,
     calendarView,
+    zoomedDay,
     isLoading,
     error,
     setCalendarView,
@@ -132,6 +148,8 @@ export function useTasks() {
     navigatePrevious,
     navigateNext,
     goToToday,
+    zoomIntoDay,
+    zoomOut,
     isCreating: createTaskMutation.isPending,
     isUpdating: updateTaskMutation.isPending
   };
