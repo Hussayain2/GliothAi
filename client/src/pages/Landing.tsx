@@ -627,7 +627,7 @@ export default function Landing() {
                           </div>
                         </div>
                         
-                        {/* Form blocks preview */}
+                        {/* Form blocks preview with payment block being edited */}
                         <div className="space-y-4">
                           <div className="p-4 border border-white/5 rounded-lg bg-zinc-900/50">
                             <label className="block text-sm text-white/80 mb-2">Full Name</label>
@@ -641,24 +641,76 @@ export default function Landing() {
                           
                           <div className="p-4 border border-white/5 rounded-lg bg-zinc-900/50">
                             <label className="block text-sm text-white/80 mb-2">Project Requirements</label>
-                            <textarea className="w-full bg-zinc-900 border border-white/10 rounded p-2 text-white/80 text-sm h-24 resize-none" placeholder="Please describe your project requirements..."></textarea>
+                            <textarea className="w-full bg-zinc-900 border border-white/10 rounded p-2 text-white/80 text-sm h-20 resize-none" placeholder="Please describe your project requirements..."></textarea>
+                          </div>
+                          
+                          {/* Payment block being edited - highlighted with blue border */}
+                          <div className="p-4 border-2 border-blue-400 rounded-lg bg-zinc-900/60 relative">
+                            <div className="absolute right-2 top-2 flex space-x-1">
+                              <div className="p-1 bg-zinc-800 rounded cursor-pointer">
+                                <svg className="h-3 w-3 text-white/70" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                  <path d="M18 15l-6-6-6 6"/>
+                                </svg>
+                              </div>
+                              <div className="p-1 bg-zinc-800 rounded cursor-pointer">
+                                <svg className="h-3 w-3 text-white/70" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                  <path d="M6 9l6 6 6-6"/>
+                                </svg>
+                              </div>
+                              <div className="p-1 bg-zinc-800 rounded cursor-pointer">
+                                <svg className="h-3 w-3 text-white/70" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                  <line x1="18" y1="6" x2="6" y2="18"></line>
+                                  <line x1="6" y1="6" x2="18" y2="18"></line>
+                                </svg>
+                              </div>
+                            </div>
+                            
+                            <div className="mb-4 pb-3 border-b border-white/10">
+                              <label className="block text-sm text-white/80 mb-2">Payment Details</label>
+                              <div className="flex items-center mb-3">
+                                <div className="flex-1">
+                                  <select className="w-full bg-zinc-900 border border-white/10 rounded p-2 text-white/80 text-sm">
+                                    <option>Credit Card</option>
+                                    <option>PayPal</option>
+                                    <option>Bank Transfer</option>
+                                  </select>
+                                </div>
+                              </div>
+                            </div>
+                            
+                            <div className="grid grid-cols-2 gap-3">
+                              <div>
+                                <label className="block text-sm text-white/80 mb-2">Card Number</label>
+                                <input type="text" className="w-full bg-zinc-900 border border-white/10 rounded p-2 text-white/80 text-sm" placeholder="XXXX XXXX XXXX XXXX" />
+                              </div>
+                              <div className="grid grid-cols-2 gap-3">
+                                <div>
+                                  <label className="block text-sm text-white/80 mb-2">Expiry</label>
+                                  <input type="text" className="w-full bg-zinc-900 border border-white/10 rounded p-2 text-white/80 text-sm" placeholder="MM/YY" />
+                                </div>
+                                <div>
+                                  <label className="block text-sm text-white/80 mb-2">CVC</label>
+                                  <input type="text" className="w-full bg-zinc-900 border border-white/10 rounded p-2 text-white/80 text-sm" placeholder="123" />
+                                </div>
+                              </div>
+                            </div>
+                            
+                            {/* Edit controls */}
+                            <div className="mt-4 flex justify-end gap-2">
+                              <div className="px-2 py-1 bg-zinc-800 rounded text-xs text-white/70 cursor-pointer">
+                                Required
+                              </div>
+                              <div className="px-2 py-1 bg-blue-500/20 text-blue-400 rounded text-xs cursor-pointer border border-blue-500/30">
+                                Save Block
+                              </div>
+                            </div>
                           </div>
                           
                           <div className="p-4 border border-white/5 rounded-lg bg-zinc-900/50">
-                            <label className="block text-sm text-white/80 mb-2">Budget Range</label>
-                            <div className="flex space-x-3">
-                              <div className="flex items-center">
-                                <input type="radio" id="budget1" name="budget" className="h-4 w-4 bg-zinc-900 border border-white/10 rounded" />
-                                <label htmlFor="budget1" className="ml-2 text-white/70 text-sm">$1,000 - $5,000</label>
-                              </div>
-                              <div className="flex items-center">
-                                <input type="radio" id="budget2" name="budget" className="h-4 w-4 bg-zinc-900 border border-white/10 rounded" />
-                                <label htmlFor="budget2" className="ml-2 text-white/70 text-sm">$5,000 - $10,000</label>
-                              </div>
-                              <div className="flex items-center">
-                                <input type="radio" id="budget3" name="budget" className="h-4 w-4 bg-zinc-900 border border-white/10 rounded" />
-                                <label htmlFor="budget3" className="ml-2 text-white/70 text-sm">$10,000+</label>
-                              </div>
+                            <label className="block text-sm text-white/80 mb-2">Payment Amount</label>
+                            <div className="relative">
+                              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-white/40">$</span>
+                              <input type="text" className="w-full bg-zinc-900 border border-white/10 rounded p-2 pl-7 text-white/80 text-sm" placeholder="0.00" />
                             </div>
                           </div>
                         </div>
