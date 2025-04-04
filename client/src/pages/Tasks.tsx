@@ -566,7 +566,11 @@ export default function Tasks() {
           
           <div className="flex space-x-2">
             <button 
-              className="px-3 py-1.5 text-xs rounded-md bg-zinc-900 border border-white/5 hover:bg-zinc-800 transition-colors duration-200 text-white/60 hover:text-white/80"
+              className={`px-3 py-1.5 text-xs rounded-md border transition-colors duration-200 ${
+                zoomedDay 
+                  ? 'bg-zinc-800 border-primary/30 text-white font-medium shadow-sm shadow-primary/10' 
+                  : 'bg-zinc-900 border-white/5 text-white/60 hover:bg-zinc-800 hover:text-white/80'
+              }`}
               onClick={() => {
                 goToToday();
                 // Show today in day view
@@ -577,7 +581,11 @@ export default function Tasks() {
             </button>
             <div className="border-r border-white/5 mx-1"></div>
             <button 
-              className="px-3 py-1.5 text-xs rounded-md transition-colors bg-white/10 text-white"
+              className={`px-3 py-1.5 text-xs rounded-md border transition-colors duration-200 ${
+                !zoomedDay 
+                  ? 'bg-zinc-800 border-primary/30 text-white font-medium shadow-sm shadow-primary/10' 
+                  : 'bg-zinc-900 border-white/5 text-white/60 hover:bg-zinc-800 hover:text-white/80'
+              }`}
               onClick={zoomOut} // Add click handler to zoom out to month view
             >
               Month
