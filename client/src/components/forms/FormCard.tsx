@@ -228,9 +228,9 @@ export default function FormCard({ form }: FormCardProps) {
       <Dialog open={isEditFormOpen} onOpenChange={setIsEditFormOpen}>
         <DialogContent className="bg-black border border-white/10 text-white max-w-md mx-auto">
           <DialogHeader>
-            <DialogTitle className="text-white font-light text-xl">Edit Document</DialogTitle>
+            <DialogTitle className="text-white font-light text-xl">Edit Form</DialogTitle>
             <DialogDescription className="text-white/60">
-              Update your document details below.
+              Update your form details below.
             </DialogDescription>
           </DialogHeader>
           <FormProvider {...editForm}>
@@ -259,7 +259,7 @@ export default function FormCard({ form }: FormCardProps) {
                   name="formType"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel className="text-white/70">Document Type</FormLabel>
+                      <FormLabel className="text-white/70">Form Type</FormLabel>
                       <Select onValueChange={field.onChange} defaultValue={field.value}>
                         <FormControl>
                           <SelectTrigger className="bg-zinc-900 border-white/5 text-white/80">
