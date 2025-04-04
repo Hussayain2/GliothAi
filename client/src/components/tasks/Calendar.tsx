@@ -49,6 +49,7 @@ export default function Calendar({
   useEffect(() => {
     if (isDraggingDays || isDraggingHours) {
       document.body.classList.add('cursor-grabbing');
+      document.body.classList.add('calendar-dragging'); // Add class to prevent text selection
       
       // Add global CSS rule for dragging state
       const style = document.createElement('style');
@@ -59,16 +60,25 @@ export default function Calendar({
           border-color: rgb(var(--primary) / 0.5) !important;
           transition: background-color 0.1s ease-in-out !important;
         }
+        
+        .calendar-dragging {
+          user-select: none !important; /* Prevent text selection during drag */
+          -webkit-user-select: none !important;
+          -moz-user-select: none !important;
+          -ms-user-select: none !important;
+        }
       `;
       document.head.appendChild(style);
     } else {
       document.body.classList.remove('cursor-grabbing');
+      document.body.classList.remove('calendar-dragging');
       const style = document.getElementById('drag-style');
       if (style) style.remove();
     }
     
     return () => {
       document.body.classList.remove('cursor-grabbing');
+      document.body.classList.remove('calendar-dragging');
       const style = document.getElementById('drag-style');
       if (style) style.remove();
     };
@@ -345,15 +355,17 @@ export default function Calendar({
                 } ${isCurrentHour ? 'bg-zinc-900 border-white/10' : ''} 
                 ${isSelected ? 'bg-primary/20 border-primary/50 is-selected' : ''}
                 cursor-pointer hover:bg-zinc-900`}
-                onMouseDown={() => {
+                onMouseDown={(e) => {
+                  e.preventDefault(); // Prevent text selection
                   if (isWorkingHour) {
                     setIsDraggingHours(true);
                     setHourDragStart(hour);
                     setHourDragEnd(hour);
                   }
                 }}
-                onMouseOver={() => {
+                onMouseOver={(e) => {
                   if (isDraggingHours && isWorkingHour) {
+                    e.preventDefault(); // Prevent text selection during drag
                     setHourDragEnd(hour);
                   }
                 }}
@@ -434,8 +446,9 @@ export default function Calendar({
                   e.preventDefault(); // Prevent text selection
                 }
               }}
-              onMouseOver={() => {
+              onMouseOver={(e) => {
                 if (isDraggingDays && isCurrentMonth) {
+                  e.preventDefault(); // Prevent text selection during drag
                   setDayDragEnd(day);
                 }
               }}
