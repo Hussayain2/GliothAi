@@ -161,23 +161,13 @@ export default function FormCard({ form, onEdit }: FormCardProps) {
         </div>
         
         <div className="flex justify-between items-center mt-4 pt-4 border-t border-white/5">
-          <div className="space-x-2">
-            <button 
-              className="px-2.5 py-1.5 text-xs bg-zinc-800/50 text-white/70 rounded-md hover:bg-zinc-700/50 transition-colors inline-flex items-center"
-              onClick={() => onEdit ? onEdit(form) : setIsFormBuilderOpen(true)}
-            >
-              <FileEdit className="h-3.5 w-3.5 mr-1.5" />
-              Edit
-            </button>
-            
-            <button 
-              className="px-2.5 py-1.5 text-xs bg-zinc-800/50 text-white/70 rounded-md hover:bg-zinc-700/50 transition-colors inline-flex items-center"
-              title="Copy"
-            >
-              <Copy className="h-3.5 w-3.5 mr-1.5" />
-              {form.isTemplate ? "Use" : "Copy"}
-            </button>
-          </div>
+          <button 
+            className="px-2.5 py-1.5 text-xs bg-zinc-800/50 text-white/70 rounded-md hover:bg-zinc-700/50 transition-colors inline-flex items-center"
+            onClick={() => onEdit ? onEdit(form) : setIsFormBuilderOpen(true)}
+          >
+            <FileEdit className="h-3.5 w-3.5 mr-1.5" />
+            Edit
+          </button>
           
           {form.shareableLink && (
             <button 
