@@ -337,9 +337,9 @@ export default function FormCard({ form }: FormCardProps) {
       <Dialog open={isShareDialogOpen} onOpenChange={setIsShareDialogOpen}>
         <DialogContent className="bg-black border border-white/10 text-white max-w-md mx-auto">
           <DialogHeader>
-            <DialogTitle className="text-white font-light text-xl">Share Document</DialogTitle>
+            <DialogTitle className="text-white font-light text-xl">Share Form</DialogTitle>
             <DialogDescription className="text-white/60">
-              Share this link with others to give them access to this document.
+              Share this link with others to give them access to this form.
             </DialogDescription>
           </DialogHeader>
           
@@ -369,7 +369,7 @@ export default function FormCard({ form }: FormCardProps) {
                 <span className="bg-zinc-900 text-white/40 p-1 rounded-full inline-flex mr-2 mt-0.5">
                   <Check className="h-3.5 w-3.5" />
                 </span>
-                <span>Anyone with this link can view the document</span>
+                <span>Anyone with this link can view the form</span>
               </p>
               <p className="flex items-start mt-2">
                 <span className="bg-zinc-900 text-white/40 p-1 rounded-full inline-flex mr-2 mt-0.5">
