@@ -726,61 +726,138 @@ export default function Landing() {
                   </div>
                 </div>
                 
-                {/* Tasks View - Calendar - hidden by default */}
+                {/* Tasks View - Calendar with meeting creation UI */}
                 <div data-content="tasks" className="hidden">
-                  {/* Calendar header with view controls */}
-                  <div className="flex items-center justify-between mb-6">
-                    <h2 className="text-xl font-light text-white">April 2025</h2>
-                    <div className="flex space-x-2">
-                      <button className="px-3 py-1.5 rounded-md text-xs bg-white/10 text-white">Today</button>
-                      <button className="px-3 py-1.5 rounded-md text-xs text-white/60 hover:bg-white/5">Month</button>
-                    </div>
-                  </div>
-                  
-                  {/* Calendar grid */}
-                  <div className="grid grid-cols-7 gap-2">
-                    {/* Day labels */}
-                    {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map(day => (
-                      <div key={day} className="text-center text-xs text-white/40 py-2">{day}</div>
-                    ))}
-                    
-                    {/* Calendar cells */}
-                    {[...Array(28)].map((_, i) => {
-                      const hasEvent = [2, 7, 12, 15, 23].includes(i);
-                      return (
-                        <div 
-                          key={i} 
-                          className={`border border-white/5 rounded-lg p-2 min-h-[80px] ${i === 10 ? 'bg-white/5' : ''} hover:border-white/10 transition-colors`}
-                        >
-                          <div className="flex justify-between items-center mb-1">
-                            <span className={`text-sm ${i === 10 ? 'text-white' : 'text-white/60'}`}>{i + 1}</span>
-                            {hasEvent && (
-                              <div className="h-1.5 w-1.5 rounded-full bg-white/40"></div>
-                            )}
-                          </div>
-                          {i === 10 && (
-                            <div className="mt-2 px-2 py-1 bg-white/10 text-white/80 text-xs rounded">
-                              Team meeting
-                            </div>
-                          )}
-                          {i === 15 && (
-                            <div className="mt-2 px-2 py-1 bg-white/5 text-white/60 text-xs rounded">
-                              Client call
-                            </div>
-                          )}
+                  <div className="grid grid-cols-4 gap-6">
+                    <div className="col-span-3">
+                      {/* Calendar header with view controls */}
+                      <div className="flex items-center justify-between mb-6">
+                        <h2 className="text-xl font-light text-white">April 2025</h2>
+                        <div className="flex space-x-2">
+                          <button className="px-3 py-1.5 rounded-md text-xs bg-white/10 text-white">Today</button>
+                          <button className="px-3 py-1.5 rounded-md text-xs text-white/60 hover:bg-white/5">Month</button>
                         </div>
-                      );
-                    })}
-                  </div>
-                  
-                  {/* Add task button */}
-                  <div className="mt-4 flex justify-end">
-                    <button className="flex items-center px-3 py-1.5 bg-white/5 text-white/70 rounded-md hover:bg-white/10 transition-colors text-xs">
-                      <svg className="h-3.5 w-3.5 mr-1.5 opacity-70" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                        <path d="M12 5v14M5 12h14"/>
-                      </svg>
-                      New Task
-                    </button>
+                      </div>
+                      
+                      {/* Calendar grid */}
+                      <div className="grid grid-cols-7 gap-2">
+                        {/* Day labels */}
+                        {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map(day => (
+                          <div key={day} className="text-center text-xs text-white/40 py-2">{day}</div>
+                        ))}
+                        
+                        {/* Calendar cells */}
+                        {[...Array(28)].map((_, i) => {
+                          const hasEvent = [2, 7, 12, 15, 23].includes(i);
+                          const isSelected = i === 10;
+                          const isHighlighted = i >= 10 && i <= 12;
+                          return (
+                            <div 
+                              key={i} 
+                              className={`border ${isSelected ? 'border-blue-400' : isHighlighted ? 'border-white/10' : 'border-white/5'} 
+                                rounded-lg p-2 min-h-[80px] ${isSelected ? 'bg-blue-900/10' : isHighlighted ? 'bg-white/5' : ''} 
+                                hover:border-white/10 transition-colors`}
+                            >
+                              <div className="flex justify-between items-center mb-1">
+                                <span className={`text-sm ${isSelected ? 'text-blue-400' : isHighlighted ? 'text-white' : 'text-white/60'}`}>
+                                  {i + 1}
+                                </span>
+                                {hasEvent && (
+                                  <div className="h-1.5 w-1.5 rounded-full bg-white/40"></div>
+                                )}
+                              </div>
+                              {i === 10 && (
+                                <div className="mt-2 px-2 py-1 bg-blue-500/20 text-blue-300 text-xs rounded border border-blue-500/30">
+                                  Team meeting
+                                </div>
+                              )}
+                              {i === 15 && (
+                                <div className="mt-2 px-2 py-1 bg-white/5 text-white/60 text-xs rounded">
+                                  Client call
+                                </div>
+                              )}
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                    
+                    <div className="col-span-1">
+                      {/* Meeting creation panel */}
+                      <div className="border border-white/5 rounded-lg p-4 bg-white/5">
+                        <h3 className="text-white text-sm font-medium mb-3">Add New Meeting</h3>
+                        
+                        <div className="space-y-3">
+                          <div>
+                            <label className="block text-xs text-white/60 mb-1">Title</label>
+                            <input 
+                              type="text" 
+                              value="Team meeting"
+                              className="w-full bg-zinc-900 border border-white/10 rounded p-2 text-white/80 text-xs"
+                            />
+                          </div>
+                          
+                          <div>
+                            <label className="block text-xs text-white/60 mb-1">Date Range</label>
+                            <div className="flex items-center text-xs text-white/80">
+                              <div className="bg-zinc-900 border border-white/10 rounded p-2 flex-1">Apr 11 - Apr 13</div>
+                              <div className="mx-2 text-white/40">•</div>
+                              <div className="bg-zinc-900 border border-white/10 rounded p-2 w-16 text-center">3 days</div>
+                            </div>
+                          </div>
+                          
+                          <div>
+                            <label className="block text-xs text-white/60 mb-1">Time</label>
+                            <div className="grid grid-cols-2 gap-2">
+                              <div className="bg-zinc-900 border border-white/10 rounded p-2 text-white/80 text-xs">
+                                10:00 AM
+                              </div>
+                              <div className="bg-zinc-900 border border-white/10 rounded p-2 text-white/80 text-xs">
+                                11:30 AM
+                              </div>
+                            </div>
+                          </div>
+                          
+                          <div>
+                            <label className="block text-xs text-white/60 mb-1">Participants</label>
+                            <div className="flex -space-x-2 mb-2">
+                              <div className="w-6 h-6 rounded-full bg-blue-900/50 border border-white/10 flex items-center justify-center text-[10px] text-white/90">JD</div>
+                              <div className="w-6 h-6 rounded-full bg-purple-900/50 border border-white/10 flex items-center justify-center text-[10px] text-white/90">SL</div>
+                              <div className="w-6 h-6 rounded-full bg-emerald-900/50 border border-white/10 flex items-center justify-center text-[10px] text-white/90">RW</div>
+                            </div>
+                            <div className="relative">
+                              <input 
+                                type="text" 
+                                placeholder="Add participants..."
+                                className="w-full bg-zinc-900 border border-white/10 rounded p-2 pr-8 text-white/80 text-xs"
+                              />
+                              <div className="absolute right-2 top-1/2 -translate-y-1/2">
+                                <svg className="h-3.5 w-3.5 text-white/40" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                  <path d="M12 5v14M5 12h14"/>
+                                </svg>
+                              </div>
+                            </div>
+                          </div>
+                          
+                          <div>
+                            <label className="block text-xs text-white/60 mb-1">Description</label>
+                            <textarea
+                              className="w-full bg-zinc-900 border border-white/10 rounded p-2 text-white/80 text-xs h-16 resize-none"
+                              placeholder="Meeting agenda..."
+                            >Discuss project roadmap and upcoming milestones</textarea>
+                          </div>
+                          
+                          <div className="pt-2 flex justify-between">
+                            <button className="px-3 py-1.5 bg-transparent text-white/60 rounded-md hover:bg-white/5 transition-colors text-xs">
+                              Cancel
+                            </button>
+                            <button className="px-3 py-1.5 bg-blue-500/20 text-blue-400 rounded-md hover:bg-blue-500/30 transition-colors text-xs border border-blue-500/30">
+                              Save Meeting
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
                   </div>
                 </div>
               </div>
