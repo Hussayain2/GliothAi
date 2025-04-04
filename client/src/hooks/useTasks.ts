@@ -59,7 +59,11 @@ export function useTasks() {
   
   // Create a new task
   const createTask = (task: InsertTask) => {
+    console.log("Creating task:", task);
     createTaskMutation.mutate(task);
+    
+    // Ensure views are synced by immediately invalidating the cache
+    queryClient.invalidateQueries({ queryKey: ['/api/tasks'] });
   };
   
   // Get tasks for a specific date
