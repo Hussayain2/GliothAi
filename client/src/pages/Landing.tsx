@@ -666,31 +666,33 @@ export default function Landing() {
                             </div>
                             
                             <div className="mb-4 pb-3 border-b border-white/10">
-                              <label className="block text-sm text-white/80 mb-2">Payment Details</label>
+                              <label className="block text-sm text-white/80 mb-2">Payment Block</label>
                               <div className="flex items-center mb-3">
                                 <div className="flex-1">
                                   <select className="w-full bg-zinc-900 border border-white/10 rounded p-2 text-white/80 text-sm">
-                                    <option>Credit Card</option>
-                                    <option>PayPal</option>
-                                    <option>Bank Transfer</option>
+                                    <option>Payment Link</option>
+                                    <option>Stripe Checkout</option>
+                                    <option>PayPal Button</option>
                                   </select>
                                 </div>
                               </div>
                             </div>
                             
-                            <div className="grid grid-cols-2 gap-3">
-                              <div>
-                                <label className="block text-sm text-white/80 mb-2">Card Number</label>
-                                <input type="text" className="w-full bg-zinc-900 border border-white/10 rounded p-2 text-white/80 text-sm" placeholder="XXXX XXXX XXXX XXXX" />
-                              </div>
-                              <div className="grid grid-cols-2 gap-3">
-                                <div>
-                                  <label className="block text-sm text-white/80 mb-2">Expiry</label>
-                                  <input type="text" className="w-full bg-zinc-900 border border-white/10 rounded p-2 text-white/80 text-sm" placeholder="MM/YY" />
+                            <div className="border border-white/10 rounded-lg p-3 bg-zinc-900/50">
+                              <div className="flex items-center">
+                                <div className="w-8 h-8 rounded-full bg-white/5 flex items-center justify-center mr-3">
+                                  <svg className="h-4 w-4 text-white/60" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                    <circle cx="12" cy="12" r="10"></circle>
+                                    <path d="M16 10H8"></path>
+                                    <path d="M12 16V8"></path>
+                                  </svg>
                                 </div>
                                 <div>
-                                  <label className="block text-sm text-white/80 mb-2">CVC</label>
-                                  <input type="text" className="w-full bg-zinc-900 border border-white/10 rounded p-2 text-white/80 text-sm" placeholder="123" />
+                                  <div className="text-sm text-white/80">Payment Link</div>
+                                  <div className="text-xs text-white/40">Secure checkout URL will be generated</div>
+                                </div>
+                                <div className="ml-auto">
+                                  <div className="px-2 py-1 bg-white/5 text-white/60 rounded text-xs border border-white/10">Preview</div>
                                 </div>
                               </div>
                             </div>
@@ -754,12 +756,12 @@ export default function Landing() {
                           return (
                             <div 
                               key={i} 
-                              className={`border ${isSelected ? 'border-blue-400' : isHighlighted ? 'border-white/10' : 'border-white/5'} 
-                                rounded-lg p-2 min-h-[80px] ${isSelected ? 'bg-blue-900/10' : isHighlighted ? 'bg-white/5' : ''} 
+                              className={`border ${isSelected ? 'border-white/20' : isHighlighted ? 'border-white/10' : 'border-white/5'} 
+                                rounded-lg p-2 min-h-[80px] ${isSelected ? 'bg-white/10' : isHighlighted ? 'bg-white/5' : ''} 
                                 hover:border-white/10 transition-colors`}
                             >
                               <div className="flex justify-between items-center mb-1">
-                                <span className={`text-sm ${isSelected ? 'text-blue-400' : isHighlighted ? 'text-white' : 'text-white/60'}`}>
+                                <span className={`text-sm ${isSelected ? 'text-white' : isHighlighted ? 'text-white/80' : 'text-white/60'}`}>
                                   {i + 1}
                                 </span>
                                 {hasEvent && (
@@ -767,7 +769,7 @@ export default function Landing() {
                                 )}
                               </div>
                               {i === 10 && (
-                                <div className="mt-2 px-2 py-1 bg-blue-500/20 text-blue-300 text-xs rounded border border-blue-500/30">
+                                <div className="mt-2 px-2 py-1 bg-white/10 text-white/80 text-xs rounded">
                                   Team meeting
                                 </div>
                               )}
@@ -851,7 +853,7 @@ export default function Landing() {
                             <button className="px-3 py-1.5 bg-transparent text-white/60 rounded-md hover:bg-white/5 transition-colors text-xs">
                               Cancel
                             </button>
-                            <button className="px-3 py-1.5 bg-blue-500/20 text-blue-400 rounded-md hover:bg-blue-500/30 transition-colors text-xs border border-blue-500/30">
+                            <button className="px-3 py-1.5 bg-white/10 text-white/80 rounded-md hover:bg-white/15 transition-colors text-xs border border-white/10">
                               Save Meeting
                             </button>
                           </div>
