@@ -6,7 +6,11 @@ import {
   FileText, 
   Calendar, 
   Settings,
-  Sparkles
+  Sparkles,
+  Clock,
+  BellRing,
+  Zap,
+  FileIcon
 } from "lucide-react";
 
 export default function Sidebar() {
@@ -75,29 +79,60 @@ export default function Sidebar() {
         
         <div className="pt-5 mt-5 border-t border-white/5">
           <h3 className="text-xs text-white/40 font-light mb-3 px-3">
-            Recent
+            Feed
           </h3>
           
-          <div className="flex items-center px-3 py-2 text-white/60 hover:text-white/80 hover:bg-white/5 transition-colors duration-200 cursor-pointer rounded-md">
-            <div className="w-5 h-5 rounded-full bg-white/10 flex items-center justify-center text-xs text-white/70 mr-2.5 border border-white/5">
-              L
+          {/* AI Chat Preview - Recent conversation with AI assistant */}
+          <Link href="/assistant">
+            <div className="flex items-center px-3 py-2 text-white/60 hover:text-white/80 hover:bg-white/5 transition-colors duration-200 cursor-pointer rounded-md">
+              <div className="w-5 h-5 rounded-full bg-indigo-500/20 flex items-center justify-center text-xs text-white/70 mr-2.5 border border-indigo-500/30">
+                <Sparkles className="h-3 w-3 text-indigo-300" />
+              </div>
+              <div className="flex-1 min-w-0">
+                <div className="text-sm truncate">AI Chat: Data analysis</div>
+                <div className="text-xs text-white/40 truncate">How to visualize Q1 results?</div>
+              </div>
             </div>
-            <span className="text-sm">Lucy Smith</span>
-          </div>
+          </Link>
           
-          <div className="flex items-center px-3 py-2 text-white/60 hover:text-white/80 hover:bg-white/5 transition-colors duration-200 cursor-pointer rounded-md">
-            <div className="w-5 h-5 rounded-full bg-white/10 flex items-center justify-center text-xs text-white/70 mr-2.5 border border-white/5">
-              D
+          {/* Recent Conversation */}
+          <Link href="/conversations">
+            <div className="flex items-center px-3 py-2 text-white/60 hover:text-white/80 hover:bg-white/5 transition-colors duration-200 cursor-pointer rounded-md">
+              <div className="w-5 h-5 rounded-full bg-blue-500/20 flex items-center justify-center text-xs text-white/70 mr-2.5 border border-blue-500/30">
+                <MessageSquare className="h-3 w-3 text-blue-300" />
+              </div>
+              <div className="flex-1 min-w-0">
+                <div className="text-sm truncate">Marketing Team</div>
+                <div className="text-xs text-white/40 truncate">New campaign draft ready</div>
+              </div>
             </div>
-            <span className="text-sm">David Johnson</span>
-          </div>
+          </Link>
           
-          <div className="flex items-center px-3 py-2 text-white/60 hover:text-white/80 hover:bg-white/5 transition-colors duration-200 cursor-pointer rounded-md">
-            <div className="w-5 h-5 rounded-full bg-white/10 flex items-center justify-center text-xs text-white/70 mr-2.5 border border-white/5">
-              M
+          {/* Recent Form */}
+          <Link href="/forms">
+            <div className="flex items-center px-3 py-2 text-white/60 hover:text-white/80 hover:bg-white/5 transition-colors duration-200 cursor-pointer rounded-md">
+              <div className="w-5 h-5 rounded-full bg-amber-500/20 flex items-center justify-center text-xs text-white/70 mr-2.5 border border-amber-500/30">
+                <FileText className="h-3 w-3 text-amber-300" />
+              </div>
+              <div className="flex-1 min-w-0">
+                <div className="text-sm truncate">Feedback Survey</div>
+                <div className="text-xs text-white/40 truncate">5 new responses</div>
+              </div>
             </div>
-            <span className="text-sm">Maria Garcia</span>
-          </div>
+          </Link>
+          
+          {/* Upcoming Task */}
+          <Link href="/tasks">
+            <div className="flex items-center px-3 py-2 text-white/60 hover:text-white/80 hover:bg-white/5 transition-colors duration-200 cursor-pointer rounded-md">
+              <div className="w-5 h-5 rounded-full bg-green-500/20 flex items-center justify-center text-xs text-white/70 mr-2.5 border border-green-500/30">
+                <Clock className="h-3 w-3 text-green-300" />
+              </div>
+              <div className="flex-1 min-w-0">
+                <div className="text-sm truncate">Team meeting</div>
+                <div className="text-xs text-white/40 truncate">Today at 2:00 PM</div>
+              </div>
+            </div>
+          </Link>
         </div>
       </nav>
       
