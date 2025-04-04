@@ -373,7 +373,7 @@ export default function Calendar({ currentDate, view, getTasksForDate, isLoading
     );
   }
   
-  // Render week view - EXACTLY like month view but for just one week
+  // Render week view with morning and evening blocks for each day
   if (view === "week") {
     const weekDays = calendarDays;
 
@@ -386,23 +386,32 @@ export default function Calendar({ currentDate, view, getTasksForDate, isLoading
           ))}
         </div>
         
-        {/* Calendar days grid - IDENTICAL to month view */}
-        <div className="grid grid-cols-7 gap-px rounded-lg overflow-hidden border border-white/5 bg-black">
+        {/* Morning blocks - first row */}
+        <div className="grid grid-cols-7 gap-px rounded-lg overflow-hidden border border-white/5 bg-black mb-4">
           {weekDays.map(day => {
+            // Get tasks for this day and filter for morning tasks (before noon)
             const dayTasks = getTasksForDate(day);
+            const morningTasks = dayTasks.filter(task => {
+              if (!task.startTime) return false;
+              const taskHour = getHours(new Date(task.startTime));
+              return taskHour < 12;
+            });
+            
             const isCurrentMonth = isSameMonth(day, currentDate);
             const isTodayDate = isToday(day);
+            const isMorningNow = isTodayDate && getHours(new Date()) < 12;
             
             return (
               <div 
-                key={day.toString()} 
+                key={`${day.toString()}-morning`} 
                 className={`h-24 border border-white/5 p-1.5 overflow-hidden ${
                   !isCurrentMonth ? 'bg-black' : 'bg-zinc-950'
                 } ${isTodayDate ? 'bg-zinc-900 border-white/10' : ''} 
+                ${isMorningNow ? 'bg-zinc-800' : ''}
                 cursor-pointer hover:bg-zinc-900 transition-colors`}
                 onClick={() => onTimeBlockClick && onTimeBlockClick(day, 9)}
               >
-                {/* Day number - exactly like month view */}
+                {/* Day/Period indicator */}
                 <div className={`text-right text-xs mb-1.5 ${
                   isCurrentMonth 
                     ? isTodayDate 
@@ -410,12 +419,65 @@ export default function Calendar({ currentDate, view, getTasksForDate, isLoading
                       : 'font-light text-white/70' 
                     : 'font-light text-white/30'
                 }`}>
-                  <div>{format(day, "EEE")}</div>
-                  <div>{format(day, "d")}</div>
+                  <div>{format(day, "EEE d")}</div>
+                  <div className="text-white/50">Morning</div>
                 </div>
                 
-                {/* Events for this day - exactly like month view */}
-                {dayTasks.map(task => {
+                {/* Events for this morning */}
+                {morningTasks.map(task => {
+                  // Determine color based on priority
+                  let colorClass = "bg-zinc-900 border-white/10 text-white/80";
+                  if (task.priority === "high") {
+                    colorClass = "bg-zinc-900 border-yellow-500/30 text-white/90";
+                  } else if (task.priority === "low") {
+                    colorClass = "bg-zinc-900 border-blue-500/20 text-white/70";
+                  }
+                  
+                  return renderEvent(task, colorClass, true);
+                })}
+              </div>
+            );
+          })}
+        </div>
+        
+        {/* Evening blocks - second row */}
+        <div className="grid grid-cols-7 gap-px rounded-lg overflow-hidden border border-white/5 bg-black">
+          {weekDays.map(day => {
+            // Get tasks for this day and filter for afternoon/evening tasks (noon or later)
+            const dayTasks = getTasksForDate(day);
+            const eveningTasks = dayTasks.filter(task => {
+              if (!task.startTime) return false;
+              const taskHour = getHours(new Date(task.startTime));
+              return taskHour >= 12;
+            });
+            
+            const isCurrentMonth = isSameMonth(day, currentDate);
+            const isTodayDate = isToday(day);
+            const isEveningNow = isTodayDate && getHours(new Date()) >= 12;
+            
+            return (
+              <div 
+                key={`${day.toString()}-evening`} 
+                className={`h-24 border border-white/5 p-1.5 overflow-hidden ${
+                  !isCurrentMonth ? 'bg-black' : 'bg-zinc-950'
+                } ${isTodayDate ? 'bg-zinc-900 border-white/10' : ''} 
+                ${isEveningNow ? 'bg-zinc-800' : ''}
+                cursor-pointer hover:bg-zinc-900 transition-colors`}
+                onClick={() => onTimeBlockClick && onTimeBlockClick(day, 15)}
+              >
+                {/* Period indicator */}
+                <div className={`text-right text-xs mb-1.5 ${
+                  isCurrentMonth 
+                    ? isTodayDate 
+                      ? 'font-medium text-white/90' 
+                      : 'font-light text-white/70' 
+                    : 'font-light text-white/30'
+                }`}>
+                  <div className="text-white/50">Evening</div>
+                </div>
+                
+                {/* Events for this evening */}
+                {eveningTasks.map(task => {
                   // Determine color based on priority
                   let colorClass = "bg-zinc-900 border-white/10 text-white/80";
                   if (task.priority === "high") {
