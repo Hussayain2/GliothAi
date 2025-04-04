@@ -138,16 +138,6 @@ export default function FormCard({ form }: FormCardProps) {
     // The FormBuilder component will handle the save functionality
   };
 
-  if (isFormBuilderOpen) {
-    return (
-      <FormBuilder 
-        initialForm={form}
-        onSave={handleFormBuilderSave}
-        onCancel={() => setIsFormBuilderOpen(false)}
-      />
-    );
-  }
-
   return (
     <div className="border border-white/5 rounded-lg hover:border-white/10 transition-all duration-200 overflow-hidden bg-black">
       <div className="p-4">
@@ -246,11 +236,24 @@ export default function FormCard({ form }: FormCardProps) {
         </div>
       </div>
       
-      {/* Edit Form Dialog */}
+      {/* Form Builder Dialog */}
+      <Dialog open={isFormBuilderOpen} onOpenChange={setIsFormBuilderOpen} className="w-[95vw] max-w-7xl">
+        <DialogContent className="bg-black border border-white/10 text-white max-w-6xl mx-auto p-0 overflow-hidden w-[95vw]">
+          <div className="h-[90vh] overflow-y-auto">
+            <FormBuilder 
+              initialForm={form}
+              onSave={handleFormBuilderSave}
+              onCancel={() => setIsFormBuilderOpen(false)}
+            />
+          </div>
+        </DialogContent>
+      </Dialog>
+            
+      {/* Metadata Edit Dialog */}
       <Dialog open={isEditFormOpen} onOpenChange={setIsEditFormOpen}>
         <DialogContent className="bg-black border border-white/10 text-white max-w-md mx-auto">
           <DialogHeader>
-            <DialogTitle className="text-white font-light text-xl">Edit Form</DialogTitle>
+            <DialogTitle className="text-white font-light text-xl">Edit Form Details</DialogTitle>
             <DialogDescription className="text-white/60">
               Update your form details below.
             </DialogDescription>
