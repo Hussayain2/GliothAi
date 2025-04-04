@@ -237,17 +237,17 @@ export default function FormCard({ form }: FormCardProps) {
       </div>
       
       {/* Form Builder Dialog */}
-      <Dialog open={isFormBuilderOpen} onOpenChange={setIsFormBuilderOpen} className="w-[95vw] max-w-7xl">
-        <DialogContent className="bg-black border border-white/10 text-white max-w-6xl mx-auto p-0 overflow-hidden w-[95vw]">
-          <div className="h-[90vh] overflow-y-auto">
+      {isFormBuilderOpen && (
+        <div className="fixed inset-0 z-50 bg-black bg-opacity-80 flex items-center justify-center">
+          <div className="w-full h-full max-w-full max-h-full">
             <FormBuilder 
               initialForm={form}
               onSave={handleFormBuilderSave}
               onCancel={() => setIsFormBuilderOpen(false)}
             />
           </div>
-        </DialogContent>
-      </Dialog>
+        </div>
+      )}
             
       {/* Metadata Edit Dialog */}
       <Dialog open={isEditFormOpen} onOpenChange={setIsEditFormOpen}>
