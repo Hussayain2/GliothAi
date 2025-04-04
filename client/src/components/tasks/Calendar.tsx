@@ -251,14 +251,18 @@ export default function Calendar({ currentDate, view, getTasksForDate, isLoading
     );
   }
 
-  // Render day view (grid style with hours stacked like month view)
+  // Render day view (grid style exactly like month view but with hours)
   if (view === "day") {
     const timeSlots = generateTimeSlots();
     const dayTasks = getTasksByHour(currentDate);
     
-    // We'll create a grid layout with 4 columns and rows as needed
-    const columnsPerRow = 4;
-    const totalRows = Math.ceil(timeSlots.length / columnsPerRow);
+    // Use a 7-column grid for consistency with month view
+    // We'll display 7 hours per row for 2 rows (14 hours total)
+    const hoursPerRow = 7;
+    
+    // Hours header labels (similar to days of week in month view)
+    const hourHeaders = ["7 AM", "8 AM", "9 AM", "10 AM", "11 AM", "12 PM", "1 PM"];
+    const hourHeaders2 = ["2 PM", "3 PM", "4 PM", "5 PM", "6 PM", "7 PM", "8 PM"];
     
     return (
       <div className="relative">
@@ -266,115 +270,195 @@ export default function Calendar({ currentDate, view, getTasksForDate, isLoading
           {format(currentDate, "EEEE, MMMM d, yyyy")}
         </div>
         
-        {/* Day header */}
-        <div className="grid grid-cols-1 gap-px mb-2">
-          <div className="text-xs font-light text-white/50 text-center">{format(currentDate, "EEEE")}</div>
-        </div>
-        
-        {/* Hour grid - 4 columns, stacked in rows */}
-        <div className="rounded-lg border border-white/5 bg-black">
-          {Array.from({ length: totalRows }).map((_, rowIndex) => (
-            <div key={rowIndex} className="grid grid-cols-4 gap-px">
-              {timeSlots.slice(rowIndex * columnsPerRow, (rowIndex + 1) * columnsPerRow).map((time, colIndex) => {
-                const slotIndex = rowIndex * columnsPerRow + colIndex;
-                const hour = 7 + slotIndex;
-                
-                // Skip if we've run out of hours
-                if (slotIndex >= timeSlots.length) return null;
-                
-                const isDraggedOver = isDragging && 
-                  dragStartHour !== null && 
-                  hour >= Math.min(dragStartHour, dragEndHour || dragStartHour) && 
-                  hour <= Math.max(dragStartHour, dragEndHour || dragStartHour);
-                
-                // Find tasks for this hour
-                const tasksInHour = dayTasks.filter(task => {
-                  if (!task.startTime) return false;
-                  const taskHour = getHours(new Date(task.startTime));
-                  return taskHour === hour;
-                });
-                
-                return (
-                  <div 
-                    key={slotIndex} 
-                    className={`h-40 aspect-square border border-white/5 p-1.5 relative cursor-pointer transition-colors
-                      ${isDraggedOver ? 'bg-white/10' : 'bg-zinc-950 hover:bg-zinc-900'}`}
-                    onClick={() => onTimeBlockClick && onTimeBlockClick(currentDate, hour)}
-                    onMouseDown={() => {
-                      setIsDragging(true);
-                      setDragStartHour(hour);
-                      setDragEndHour(hour);
-                    }}
-                    onMouseOver={() => {
-                      if (isDragging) {
-                        setDragEndHour(hour);
-                      }
-                    }}
-                    onMouseUp={() => {
-                      if (isDragging && dragStartHour !== null && dragEndHour !== null) {
-                        // Get start and end hours in the correct order
-                        const startHour = Math.min(dragStartHour, dragEndHour);
-                        const endHour = Math.max(dragStartHour, dragEndHour);
-                        
-                        if (onTimeBlockClick) {
-                          const date = new Date(currentDate);
-                          date.setHours(startHour);
-                          date.setMinutes(0);
-                          
-                          // Open task dialog with the selected time range
-                          onTimeBlockClick(date, startHour);
-                          
-                          // Reset drag state
-                          setIsDragging(false);
-                          setDragStartHour(null);
-                          setDragEndHour(null);
-                        }
-                      }
-                    }}
-                  >
-                    {/* Hour label */}
-                    <div className="text-right text-xs mb-2 font-light text-white/70">
-                      {format(time, "h:mm a")}
-                    </div>
-                    
-                    {/* Tasks for this hour */}
-                    <div className="space-y-1 overflow-hidden max-h-[80%]">
-                      {tasksInHour.length === 0 ? (
-                        tasksInHour.length === 0 && slotIndex === 0 ? (
-                          <div className="flex items-center justify-center text-xs text-white/30 h-8">
-                            No events today
-                          </div>
-                        ) : null
-                      ) : (
-                        tasksInHour.map(task => {
-                          // Determine color based on priority
-                          let colorClass = "bg-zinc-900 border-white/10 text-white/80";
-                          if (task.priority === "high") {
-                            colorClass = "bg-zinc-900 border-yellow-500/30 text-white/90";
-                          } else if (task.priority === "low") {
-                            colorClass = "bg-zinc-900 border-blue-500/20 text-white/70";
-                          }
-                          
-                          return renderEvent(task, colorClass, true);
-                        })
-                      )}
-                    </div>
-                    
-                    {/* Current time indicator */}
-                    {isSameDay(currentDate, new Date()) && getHours(new Date()) === hour && (
-                      <div className="absolute left-0 right-0 border-t border-red-500 z-10 px-1" 
-                        style={{ 
-                          top: `${Math.min(24 + getMinutes(new Date()) * (136/60), 160)}px` 
-                        }}>
-                        <div className="absolute -top-1.5 left-1 w-2 h-2 rounded-full bg-red-500" />
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
+        {/* Hours header - first row (7am-1pm) */}
+        <div className="grid grid-cols-7 gap-px mb-2">
+          {hourHeaders.map((hourLabel, index) => (
+            <div key={index} className="text-xs font-light text-white/50 text-center">{hourLabel}</div>
           ))}
         </div>
+        
+        {/* First row hours (7am-1pm) */}
+        <div className="grid grid-cols-7 gap-px rounded-lg overflow-hidden border border-white/5 bg-black mb-4">
+          {timeSlots.slice(0, 7).map((time, index) => {
+            const hour = 7 + index;
+            const isDraggedOver = isDragging && 
+              dragStartHour !== null && 
+              hour >= Math.min(dragStartHour, dragEndHour || dragStartHour) && 
+              hour <= Math.max(dragStartHour, dragEndHour || dragStartHour);
+            
+            // Find tasks for this hour
+            const tasksInHour = dayTasks.filter(task => {
+              if (!task.startTime) return false;
+              const taskHour = getHours(new Date(task.startTime));
+              return taskHour === hour;
+            });
+            
+            const isCurrentHour = isSameDay(currentDate, new Date()) && getHours(new Date()) === hour;
+            
+            return (
+              <div 
+                key={index} 
+                className={`h-24 border border-white/5 p-1.5 overflow-hidden
+                  ${isDraggedOver ? 'bg-white/10' : 'bg-zinc-950'} 
+                  ${isCurrentHour ? 'bg-zinc-900 border-white/10' : ''}
+                  cursor-pointer hover:bg-zinc-900 transition-colors`}
+                onClick={() => onTimeBlockClick && onTimeBlockClick(currentDate, hour)}
+                onMouseDown={() => {
+                  setIsDragging(true);
+                  setDragStartHour(hour);
+                  setDragEndHour(hour);
+                }}
+                onMouseOver={() => {
+                  if (isDragging) {
+                    setDragEndHour(hour);
+                  }
+                }}
+                onMouseUp={() => {
+                  if (isDragging && dragStartHour !== null && dragEndHour !== null) {
+                    const startHour = Math.min(dragStartHour, dragEndHour);
+                    if (onTimeBlockClick) {
+                      const date = new Date(currentDate);
+                      date.setHours(startHour);
+                      date.setMinutes(0);
+                      onTimeBlockClick(date, startHour);
+                      setIsDragging(false);
+                      setDragStartHour(null);
+                      setDragEndHour(null);
+                    }
+                  }
+                }}
+              >
+                {/* Hour label (like day number in month view) */}
+                <div className="text-right text-xs mb-1.5 font-light text-white/70">
+                  {format(time, "h:mm")}
+                </div>
+                
+                {/* Tasks for this hour */}
+                {tasksInHour.map(task => {
+                  // Determine color based on priority
+                  let colorClass = "bg-zinc-900 border-white/10 text-white/80";
+                  if (task.priority === "high") {
+                    colorClass = "bg-zinc-900 border-yellow-500/30 text-white/90";
+                  } else if (task.priority === "low") {
+                    colorClass = "bg-zinc-900 border-blue-500/20 text-white/70";
+                  }
+                  
+                  return renderEvent(task, colorClass, true);
+                })}
+                
+                {/* Current time indicator */}
+                {isCurrentHour && (
+                  <div className="absolute left-0 right-0 border-t border-red-500 z-10 px-1" 
+                    style={{ 
+                      top: `${Math.min(24 + getMinutes(new Date()) * (72/60), 96)}px` 
+                    }}>
+                    <div className="absolute -top-1.5 left-1 w-2 h-2 rounded-full bg-red-500" />
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+        
+        {/* Hours header - second row (2pm-8pm) */}
+        <div className="grid grid-cols-7 gap-px mb-2">
+          {hourHeaders2.map((hourLabel, index) => (
+            <div key={index} className="text-xs font-light text-white/50 text-center">{hourLabel}</div>
+          ))}
+        </div>
+        
+        {/* Second row hours (2pm-8pm) */}
+        <div className="grid grid-cols-7 gap-px rounded-lg overflow-hidden border border-white/5 bg-black">
+          {Array.from({ length: 7 }).map((_, index) => {
+            const hour = 14 + index; // Start at 2 PM (14:00)
+            // Create a new date at the target hour
+            const time = new Date(currentDate);
+            time.setHours(hour, 0, 0, 0);
+            const isDraggedOver = isDragging && 
+              dragStartHour !== null && 
+              hour >= Math.min(dragStartHour, dragEndHour || dragStartHour) && 
+              hour <= Math.max(dragStartHour, dragEndHour || dragStartHour);
+            
+            // Find tasks for this hour
+            const tasksInHour = dayTasks.filter(task => {
+              if (!task.startTime) return false;
+              const taskHour = getHours(new Date(task.startTime));
+              return taskHour === hour;
+            });
+            
+            const isCurrentHour = isSameDay(currentDate, new Date()) && getHours(new Date()) === hour;
+            
+            return (
+              <div 
+                key={index} 
+                className={`h-24 border border-white/5 p-1.5 overflow-hidden
+                  ${isDraggedOver ? 'bg-white/10' : 'bg-zinc-950'} 
+                  ${isCurrentHour ? 'bg-zinc-900 border-white/10' : ''}
+                  cursor-pointer hover:bg-zinc-900 transition-colors`}
+                onClick={() => onTimeBlockClick && onTimeBlockClick(currentDate, hour)}
+                onMouseDown={() => {
+                  setIsDragging(true);
+                  setDragStartHour(hour);
+                  setDragEndHour(hour);
+                }}
+                onMouseOver={() => {
+                  if (isDragging) {
+                    setDragEndHour(hour);
+                  }
+                }}
+                onMouseUp={() => {
+                  if (isDragging && dragStartHour !== null && dragEndHour !== null) {
+                    const startHour = Math.min(dragStartHour, dragEndHour);
+                    if (onTimeBlockClick) {
+                      const date = new Date(currentDate);
+                      date.setHours(startHour);
+                      date.setMinutes(0);
+                      onTimeBlockClick(date, startHour);
+                      setIsDragging(false);
+                      setDragStartHour(null);
+                      setDragEndHour(null);
+                    }
+                  }
+                }}
+              >
+                {/* Hour label (like day number in month view) */}
+                <div className="text-right text-xs mb-1.5 font-light text-white/70">
+                  {format(time, "h:mm")}
+                </div>
+                
+                {/* Tasks for this hour */}
+                {tasksInHour.map(task => {
+                  // Determine color based on priority
+                  let colorClass = "bg-zinc-900 border-white/10 text-white/80";
+                  if (task.priority === "high") {
+                    colorClass = "bg-zinc-900 border-yellow-500/30 text-white/90";
+                  } else if (task.priority === "low") {
+                    colorClass = "bg-zinc-900 border-blue-500/20 text-white/70";
+                  }
+                  
+                  return renderEvent(task, colorClass, true);
+                })}
+                
+                {/* Current time indicator */}
+                {isCurrentHour && (
+                  <div className="absolute left-0 right-0 border-t border-red-500 z-10 px-1" 
+                    style={{ 
+                      top: `${Math.min(24 + getMinutes(new Date()) * (72/60), 96)}px` 
+                    }}>
+                    <div className="absolute -top-1.5 left-1 w-2 h-2 rounded-full bg-red-500" />
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+        
+        {/* Show a "No events today" message if there are no tasks */}
+        {dayTasks.length === 0 && (
+          <div className="absolute top-1/3 left-0 right-0 text-center text-sm text-white/30">
+            No events today
+          </div>
+        )}
       </div>
     );
   }
