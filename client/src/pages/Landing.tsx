@@ -708,12 +708,13 @@ export default function Landing() {
                             </div>
                           </div>
                           
-                          <div className="p-4 border border-white/5 rounded-lg bg-zinc-900/50">
-                            <label className="block text-sm text-white/80 mb-2">Payment Amount</label>
-                            <div className="relative">
-                              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-white/40">$</span>
-                              <input type="text" className="w-full bg-zinc-900 border border-white/10 rounded p-2 pl-7 text-white/80 text-sm" placeholder="0.00" />
+                          {/* Payment Amount */}
+                          <div className="mt-3 p-4 border border-white/5 rounded-lg bg-zinc-900/50">
+                            <div className="flex justify-between items-center">
+                              <span className="text-sm text-white/80">Simple Payment Link</span>
+                              <div className="px-2 py-1 rounded text-xs text-white/60 bg-white/5 border border-white/10">Active</div>
                             </div>
+                            <div className="mt-3 text-white/40 text-xs">Payment will be processed securely via the generated link</div>
                           </div>
                         </div>
                         
@@ -794,7 +795,7 @@ export default function Landing() {
                             <label className="block text-xs text-white/60 mb-1">Title</label>
                             <input 
                               type="text" 
-                              value="Team meeting"
+                              defaultValue="Team meeting"
                               className="w-full bg-zinc-900 border border-white/10 rounded p-2 text-white/80 text-xs"
                             />
                           </div>
@@ -846,7 +847,8 @@ export default function Landing() {
                             <textarea
                               className="w-full bg-zinc-900 border border-white/10 rounded p-2 text-white/80 text-xs h-16 resize-none"
                               placeholder="Meeting agenda..."
-                            >Discuss project roadmap and upcoming milestones</textarea>
+                              defaultValue="Discuss project roadmap and upcoming milestones"
+                            ></textarea>
                           </div>
                           
                           <div className="pt-2 flex justify-between">
