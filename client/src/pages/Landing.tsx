@@ -170,8 +170,8 @@ export default function Landing() {
           
           {/* Futuristic console UI with less square paneling */}
           <div className="rounded-xl overflow-hidden border border-white/10 shadow-2xl shadow-black/40 bg-black/60 backdrop-blur-xl relative">
-            {/* Animated subtle gradient outlines */}
-            <div className="absolute inset-0 bg-gradient-to-br from-white/3 via-transparent to-white/3 opacity-10 pulse-animation" style={{animationDuration: '15s'}}></div>
+            {/* Subtle background highlight */}
+            <div className="absolute inset-0 bg-white/5 opacity-5"></div>
             
             {/* Subtle flowing lines */}
             <svg className="absolute inset-0 w-full pointer-events-none" xmlns="http://www.w3.org/2000/svg">
