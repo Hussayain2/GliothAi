@@ -31,7 +31,6 @@ export default function FormBuilder({ initialForm, onSave, onCancel }: FormBuild
   const { toast } = useToast();
   const { updateForm, createForm } = useForms();
   const [title, setTitle] = useState(initialForm?.title || "");
-  const [isTemplate, setIsTemplate] = useState(initialForm?.isTemplate || false);
   const [blocks, setBlocks] = useState<FormBlockData[]>([]);
   const [previewMode, setPreviewMode] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -147,10 +146,10 @@ export default function FormBuilder({ initialForm, onSave, onCancel }: FormBuild
         content: JSON.stringify({}),
         blocks: JSON.stringify(blocks),
         status: "draft",
-        isTemplate: isTemplate,
+        isTemplate: initialForm?.isTemplate || false, // Preserve the original template status
         createdBy: "user",
         // Generate a unique shareable link for the form
-        shareableLink: `form-${Date.now()}-${Math.random().toString(36).substring(2, 10)}`
+        shareableLink: initialForm?.shareableLink || `form-${Date.now()}-${Math.random().toString(36).substring(2, 10)}`
       };
       
       if (initialForm?.id) {
@@ -208,18 +207,7 @@ export default function FormBuilder({ initialForm, onSave, onCancel }: FormBuild
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <div className="flex items-center space-x-2 mr-2">
-            <input 
-              type="checkbox" 
-              id="template-toggle"
-              checked={isTemplate}
-              onChange={(e) => setIsTemplate(e.target.checked)}
-              className="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
-            />
-            <label htmlFor="template-toggle" className="text-sm text-white/70">
-              Save as template
-            </label>
-          </div>
+
           
           <Button
             variant="outline"

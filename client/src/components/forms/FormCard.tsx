@@ -233,16 +233,14 @@ export default function FormCard({ form }: FormCardProps) {
         </div>
       </div>
       
-      {/* Form Builder Dialog */}
+      {/* Form Builder (non-modal) */}
       {isFormBuilderOpen && (
-        <div className="fixed inset-0 z-50 bg-black bg-opacity-80 flex items-center justify-center">
-          <div className="w-full h-full max-w-full max-h-full">
-            <FormBuilder 
-              initialForm={form}
-              onSave={handleFormBuilderSave}
-              onCancel={() => setIsFormBuilderOpen(false)}
-            />
-          </div>
+        <div className="absolute top-0 left-0 right-0 bottom-0 z-50">
+          <FormBuilder 
+            initialForm={form}
+            onSave={handleFormBuilderSave}
+            onCancel={() => setIsFormBuilderOpen(false)}
+          />
         </div>
       )}
             
