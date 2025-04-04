@@ -373,86 +373,59 @@ export default function Calendar({ currentDate, view, getTasksForDate, isLoading
     );
   }
   
-  // Render week view with consistent grid styling
+  // Render week view - EXACTLY like month view but for just one week
   if (view === "week") {
     const weekDays = calendarDays;
 
     return (
       <div>
-        {/* Week header */}
+        {/* Days of week header */}
         <div className="grid grid-cols-7 gap-px mb-2">
-          {weekDays.map((day, index) => (
-            <div 
-              key={index} 
-              className={`text-center text-sm py-1 ${
-                isToday(day) ? 'text-white bg-zinc-900 rounded-md' : 'text-white/70'
-              }`}
-            >
-              <div className="text-xs font-medium">{daysOfWeek[getDay(day)]}</div>
-              <div className="text-lg font-light">{format(day, "d")}</div>
-            </div>
+          {daysOfWeek.map(day => (
+            <div key={day} className="text-xs font-light text-white/50 text-center">{day}</div>
           ))}
         </div>
         
-        {/* Week days grid - styled to match month view */}
+        {/* Calendar days grid - IDENTICAL to month view */}
         <div className="grid grid-cols-7 gap-px rounded-lg overflow-hidden border border-white/5 bg-black">
-          {weekDays.map((day, index) => {
+          {weekDays.map(day => {
             const dayTasks = getTasksForDate(day);
+            const isCurrentMonth = isSameMonth(day, currentDate);
             const isTodayDate = isToday(day);
             
             return (
               <div 
                 key={day.toString()} 
-                className={`border border-white/5 p-2 overflow-y-auto min-h-[250px] cursor-pointer
-                  ${isTodayDate ? 'bg-zinc-900 border-white/10' : 'bg-zinc-950'} 
-                  hover:bg-zinc-900 transition-colors`}
+                className={`h-24 border border-white/5 p-1.5 overflow-hidden ${
+                  !isCurrentMonth ? 'bg-black' : 'bg-zinc-950'
+                } ${isTodayDate ? 'bg-zinc-900 border-white/10' : ''} 
+                cursor-pointer hover:bg-zinc-900 transition-colors`}
                 onClick={() => onTimeBlockClick && onTimeBlockClick(day, 9)}
               >
-                {/* Day date - small indicator at the top right */}
-                <div className="text-right text-xs mb-2 font-light text-white/70">
-                  {format(day, "eee d")}
+                {/* Day number - exactly like month view */}
+                <div className={`text-right text-xs mb-1.5 ${
+                  isCurrentMonth 
+                    ? isTodayDate 
+                      ? 'font-medium text-white' 
+                      : 'font-light text-white/70' 
+                    : 'font-light text-white/30'
+                }`}>
+                  <div>{format(day, "EEE")}</div>
+                  <div>{format(day, "d")}</div>
                 </div>
                 
-                {/* Events for this day */}
-                {dayTasks.length === 0 ? (
-                  <div className="h-[80%] flex items-center justify-center text-xs text-white/30">
-                    No events
-                  </div>
-                ) : (
-                  <div className="space-y-1.5">
-                    {dayTasks.map(task => {
-                      // Show compact times
-                      let timeLabel = "";
-                      if (task.startTime) {
-                        timeLabel = format(new Date(task.startTime), "h:mm a");
-                        if (task.endTime) {
-                          timeLabel += ` - ${format(new Date(task.endTime), "h:mm a")}`;
-                        }
-                      }
-                      
-                      // Determine color based on priority
-                      let colorClass = "bg-zinc-900 border-white/10 text-white/80";
-                      if (task.priority === "high") {
-                        colorClass = "bg-zinc-900 border-yellow-500/30 text-white/90";
-                      } else if (task.priority === "low") {
-                        colorClass = "bg-zinc-900 border-blue-500/20 text-white/70";
-                      }
-                      
-                      // For week view, we can show slightly more details than month view
-                      return (
-                        <div key={task.id} className={`px-2 py-1.5 rounded border-l-2 text-xs ${colorClass}`}>
-                          <div className="truncate text-white/90 font-medium">{task.title}</div>
-                          {timeLabel && (
-                            <div className="flex items-center text-white/60 text-[10px] mt-1">
-                              <Clock className="h-2.5 w-2.5 mr-1" />
-                              {timeLabel}
-                            </div>
-                          )}
-                        </div>
-                      );
-                    })}
-                  </div>
-                )}
+                {/* Events for this day - exactly like month view */}
+                {dayTasks.map(task => {
+                  // Determine color based on priority
+                  let colorClass = "bg-zinc-900 border-white/10 text-white/80";
+                  if (task.priority === "high") {
+                    colorClass = "bg-zinc-900 border-yellow-500/30 text-white/90";
+                  } else if (task.priority === "low") {
+                    colorClass = "bg-zinc-900 border-blue-500/20 text-white/70";
+                  }
+                  
+                  return renderEvent(task, colorClass, true);
+                })}
               </div>
             );
           })}
