@@ -169,6 +169,7 @@ export class PgStorage implements IStorage {
   // FORM METHODS
   async getForms(userId: number, type?: string): Promise<Form[]> {
     if (type) {
+      // Still support legacy type-based filtering
       return await db.select()
         .from(forms)
         .where(and(

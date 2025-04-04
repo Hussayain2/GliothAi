@@ -14,7 +14,8 @@ export function useForms() {
   const getQueryParams = () => {
     if (activeType === "all") return { isTemplate: 'false' };
     if (activeType === "template") return { isTemplate: 'true' };
-    return { type: activeType };
+    // Fallback case shouldn't be needed anymore
+    return {};
   };
   
   // Fetch forms based on active type
@@ -30,7 +31,7 @@ export function useForms() {
   const createFormMutation = useMutation({
     mutationFn: async (form: InsertForm) => {
       // Handle blocks field
-      const formData = { ...form };
+      const formData = { ...form } as any; // Use type assertion to avoid TypeScript errors
       if (formData.blocks && typeof formData.blocks !== 'string') {
         formData.blocks = JSON.stringify(formData.blocks);
       }
@@ -47,7 +48,7 @@ export function useForms() {
   const updateFormMutation = useMutation({
     mutationFn: async ({ id, updates }: { id: number, updates: Partial<Form> }) => {
       // Handle blocks field
-      const updatedData = { ...updates };
+      const updatedData = { ...updates } as any; // Type assertion for updates
       if (updatedData.blocks && typeof updatedData.blocks !== 'string') {
         updatedData.blocks = JSON.stringify(updatedData.blocks);
       }

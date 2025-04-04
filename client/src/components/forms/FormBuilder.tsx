@@ -31,7 +31,7 @@ export default function FormBuilder({ initialForm, onSave, onCancel }: FormBuild
   const { toast } = useToast();
   const { updateForm, createForm } = useForms();
   const [title, setTitle] = useState(initialForm?.title || "");
-  const [formType, setFormType] = useState(initialForm?.type || "form");
+  const [isTemplate, setIsTemplate] = useState(initialForm?.isTemplate || false);
   const [blocks, setBlocks] = useState<FormBlockData[]>([]);
   const [previewMode, setPreviewMode] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -143,12 +143,14 @@ export default function FormBuilder({ initialForm, onSave, onCancel }: FormBuild
       const formData = {
         userId: 1, // Replace with the current user's ID
         title,
-        type: formType,
+        type: "form", // Simplified to just "form" type
         content: JSON.stringify({}),
         blocks: JSON.stringify(blocks),
         status: "draft",
-        isTemplate: formType === "template",
-        createdBy: "user"
+        isTemplate: isTemplate,
+        createdBy: "user",
+        // Generate a unique shareable link for the form
+        shareableLink: `form-${Date.now()}-${Math.random().toString(36).substring(2, 10)}`
       };
       
       if (initialForm?.id) {
@@ -206,19 +208,18 @@ export default function FormBuilder({ initialForm, onSave, onCancel }: FormBuild
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <Select value={formType} onValueChange={setFormType}>
-            <SelectTrigger className="w-32 bg-zinc-950 border-white/5 text-white/80">
-              <SelectValue placeholder="Form type" />
-            </SelectTrigger>
-            <SelectContent className="bg-zinc-900 border-white/5 text-white/80">
-              <SelectItem value="form">Form</SelectItem>
-              <SelectItem value="invoice">Invoice</SelectItem>
-              <SelectItem value="template">Template</SelectItem>
-              <SelectItem value="contract">Contract</SelectItem>
-              <SelectItem value="medical">Medical</SelectItem>
-              <SelectItem value="consent">Consent</SelectItem>
-            </SelectContent>
-          </Select>
+          <div className="flex items-center space-x-2 mr-2">
+            <input 
+              type="checkbox" 
+              id="template-toggle"
+              checked={isTemplate}
+              onChange={(e) => setIsTemplate(e.target.checked)}
+              className="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+            />
+            <label htmlFor="template-toggle" className="text-sm text-white/70">
+              Save as template
+            </label>
+          </div>
           
           <Button
             variant="outline"
