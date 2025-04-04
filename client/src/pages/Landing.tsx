@@ -41,7 +41,7 @@ export default function Landing() {
   useEffect(() => {
     if (!autoSwitchEnabled) return;
     
-    const switchInterval = 5000; // Switch tabs every 5 seconds
+    const switchInterval = 3000; // Switch tabs every 3 seconds
     const tabs = ['ai', 'conversations', 'forms', 'tasks'];
     
     const intervalId = setInterval(() => {
@@ -49,7 +49,7 @@ export default function Landing() {
       const currentActive = document.querySelector('[data-tab].bg-white\\/10');
       if (!currentActive) return;
       
-      const currentTabId = currentActive.getAttribute('data-tab');
+      const currentTabId = currentActive.getAttribute('data-tab') || '';
       const currentIndex = tabs.indexOf(currentTabId);
       const nextIndex = (currentIndex + 1) % tabs.length;
       
@@ -268,7 +268,7 @@ export default function Landing() {
                   nextTab.classList.remove('text-white/60');
                   
                   // Switch content
-                  const nextContent = nextTab.getAttribute('data-tab');
+                  const nextContent = nextTab.getAttribute('data-tab') || '';
                   document.querySelectorAll('[data-content]').forEach(c => c.classList.add('hidden'));
                   document.querySelector(`[data-content="${nextContent}"]`)?.classList.remove('hidden');
                   
