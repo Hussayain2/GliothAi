@@ -54,7 +54,7 @@ export interface IStorage {
   createMessage(message: InsertMessage): Promise<Message>;
   
   // Form methods
-  getForms(userId: number, type?: string): Promise<Form[]>;
+  getForms(userId: number, type?: string, isTemplateFilter?: boolean): Promise<Form[]>;
   getForm(id: number): Promise<Form | undefined>;
   getFormByShareableLink(shareableLink: string): Promise<Form | undefined>;
   createForm(form: InsertForm): Promise<Form>;
@@ -594,9 +594,20 @@ export class MemStorage implements IStorage {
   }
   
   // FORM METHODS
-  async getForms(userId: number, type?: string): Promise<Form[]> {
+  async getForms(userId: number, type?: string, isTemplateFilter?: boolean): Promise<Form[]> {
     return Array.from(this.forms.values())
-      .filter(form => form.userId === userId && (!type || form.type === type))
+      .filter(form => {
+        // First match on userId
+        if (form.userId !== userId) return false;
+        
+        // Then filter by isTemplate if specified
+        if (isTemplateFilter !== undefined) {
+          return form.isTemplate === isTemplateFilter;
+        }
+        
+        // Otherwise filter by type if specified
+        return !type || form.type === type;
+      })
       .sort((a, b) => {
         const dateA = new Date(a.updatedAt).getTime();
         const dateB = new Date(b.updatedAt).getTime();

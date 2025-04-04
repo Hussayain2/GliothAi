@@ -167,9 +167,20 @@ export class PgStorage implements IStorage {
   }
   
   // FORM METHODS
-  async getForms(userId: number, type?: string): Promise<Form[]> {
-    if (type) {
-      // Still support legacy type-based filtering
+  async getForms(userId: number, type?: string, isTemplateFilter?: boolean): Promise<Form[]> {
+    // Handle isTemplate filter explicitly if provided
+    if (isTemplateFilter !== undefined) {
+      return await db.select()
+        .from(forms)
+        .where(and(
+          eq(forms.userId, userId),
+          eq(forms.isTemplate, isTemplateFilter)
+        ))
+        .orderBy(desc(forms.updatedAt))
+        .execute();
+    }
+    // Legacy type-based filtering
+    else if (type) {
       return await db.select()
         .from(forms)
         .where(and(
@@ -178,7 +189,9 @@ export class PgStorage implements IStorage {
         ))
         .orderBy(desc(forms.updatedAt))
         .execute();
-    } else {
+    } 
+    // No filters, return all forms
+    else {
       return await db.select()
         .from(forms)
         .where(eq(forms.userId, userId))

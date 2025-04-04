@@ -412,23 +412,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
     // Get the current user ID from the session or default to 1 for demonstration
     const userId = (req.session && req.session.userId) ? req.session.userId : 1;
     const type = req.query.type as string | undefined;
-    const isTemplate = req.query.isTemplate === 'true';
     
-    // If isTemplate is specified, use that instead of type
+    // Check if isTemplate filter is provided
     if (req.query.isTemplate !== undefined) {
-      const forms = await db.select()
-        .from(schema.forms)
-        .where(and(
-          eq(schema.forms.userId, userId),
-          eq(schema.forms.isTemplate, isTemplate)
-        ))
-        .orderBy(desc(schema.forms.updatedAt))
-        .execute();
-      
+      const isTemplate = req.query.isTemplate === 'true';
+      console.log(`Getting forms with isTemplate=${isTemplate} for userId=${userId}`);
+      const forms = await storage.getForms(userId, undefined, isTemplate);
       return res.json(forms);
     }
     
     // Otherwise use regular type-based filtering
+    console.log(`Getting forms with type=${type} for userId=${userId}`);
     const forms = await storage.getForms(userId, type);
     res.json(forms);
   });
