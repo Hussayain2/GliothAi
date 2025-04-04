@@ -100,12 +100,9 @@ export default function Forms() {
     if (activeType === "all") {
       // Go straight to form builder for new document
       setFormBuilderVisible(true);
-    } else if (activeType === "template") {
-      // Show template gallery for templates tab
-      setFormTemplateVisible(true);
     } else {
-      // Use template gallery for other form types
-      setFormTemplateVisible(true);
+      // Use template gallery for other form types (not templates tab)
+      setFormTemplateVisible(true); 
     }
   };
   
@@ -167,13 +164,15 @@ export default function Forms() {
               <Filter className="h-3.5 w-3.5" />
               Filter
             </button>
-            <button 
-              className="flex items-center gap-1.5 py-1.5 px-3 bg-zinc-950 border border-white/5 hover:bg-zinc-900 transition-colors duration-200 rounded-md text-white/40 hover:text-white/70 text-xs font-light"
-              onClick={handleCreateNew}
-            >
-              <Plus className="h-3.5 w-3.5" />
-              {activeType === 'all' ? 'Create New' : activeType === 'template' ? 'Browse Templates' : 'Create New'}
-            </button>
+            {activeType !== 'template' && (
+              <button 
+                className="flex items-center gap-1.5 py-1.5 px-3 bg-zinc-950 border border-white/5 hover:bg-zinc-900 transition-colors duration-200 rounded-md text-white/40 hover:text-white/70 text-xs font-light"
+                onClick={handleCreateNew}
+              >
+                <Plus className="h-3.5 w-3.5" />
+                {activeType === 'all' ? 'Create New' : 'Create New'}
+              </button>
+            )}
           </div>
         </div>
         
@@ -243,18 +242,20 @@ export default function Forms() {
                 <p className="text-sm text-white/40 font-light mb-4">
                   {activeType === 'all' 
                     ? 'Create new documents by clicking the "Create New" button.'
+                    : activeType === 'template'
+                    ? 'No templates available. Templates will appear here when created.'
                     : `No ${activeType}s found. Create a new one or switch categories.`
                   }
                 </p>
-                <button 
-                  className="inline-flex items-center gap-1.5 py-1.5 px-3 bg-zinc-950 border border-white/5 hover:bg-zinc-900 transition-colors duration-200 rounded-md text-white/40 hover:text-white/70 text-xs font-light"
-                  onClick={handleCreateNew}
-                >
-                  <Plus className="h-3.5 w-3.5 mr-1" />
-                  {activeType === 'all' 
-                    ? 'Create Document' 
-                    : 'Browse Template Library'}
-                </button>
+                {activeType !== 'template' && (
+                  <button 
+                    className="inline-flex items-center gap-1.5 py-1.5 px-3 bg-zinc-950 border border-white/5 hover:bg-zinc-900 transition-colors duration-200 rounded-md text-white/40 hover:text-white/70 text-xs font-light"
+                    onClick={handleCreateNew}
+                  >
+                    <Plus className="h-3.5 w-3.5 mr-1" />
+                    {activeType === 'all' ? 'Create Document' : 'Create New'}
+                  </button>
+                )}
               </div>
             </div>
           )}
