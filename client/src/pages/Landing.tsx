@@ -170,8 +170,52 @@ export default function Landing() {
           
           {/* Futuristic console UI with less square paneling */}
           <div className="rounded-xl overflow-hidden border border-white/10 shadow-2xl shadow-black/40 bg-black/60 backdrop-blur-xl relative">
-            {/* Subtle background highlight */}
-            <div className="absolute inset-0 bg-white/5 opacity-5"></div>
+            {/* Subtle background highlight with interactive animation */}
+            <div 
+              className="absolute inset-0 bg-white/5 opacity-5 transition-opacity duration-500"
+              onClick={() => {
+                // Cycle through the different tabs to showcase all features
+                const tabs = document.querySelectorAll('[data-tab]');
+                const currentActive = document.querySelector('[data-tab].bg-white\\/10');
+                
+                if (!currentActive) return;
+                
+                let nextTab;
+                if (currentActive.getAttribute('data-tab') === 'ai') {
+                  nextTab = document.querySelector('[data-tab="conversations"]');
+                } else if (currentActive.getAttribute('data-tab') === 'conversations') {
+                  nextTab = document.querySelector('[data-tab="forms"]');
+                } else if (currentActive.getAttribute('data-tab') === 'forms') {
+                  nextTab = document.querySelector('[data-tab="tasks"]');
+                } else {
+                  nextTab = document.querySelector('[data-tab="ai"]');
+                }
+                
+                if (nextTab) {
+                  // Reset all tabs
+                  tabs.forEach(tab => {
+                    tab.classList.remove('bg-white/10', 'text-white');
+                    tab.classList.add('text-white/60');
+                  });
+                  
+                  // Set the next tab active
+                  nextTab.classList.add('bg-white/10', 'text-white');
+                  nextTab.classList.remove('text-white/60');
+                  
+                  // Switch content
+                  const nextContent = nextTab.getAttribute('data-tab');
+                  document.querySelectorAll('[data-content]').forEach(c => c.classList.add('hidden'));
+                  document.querySelector(`[data-content="${nextContent}"]`)?.classList.remove('hidden');
+                  
+                  // Flash animation
+                  const bg = document.querySelector('.bg-white\\/5.opacity-5');
+                  if (bg) {
+                    bg.classList.add('opacity-10');
+                    setTimeout(() => bg.classList.remove('opacity-10'), 200);
+                  }
+                }
+              }}
+            ></div>
             
             {/* Subtle flowing lines */}
             <svg className="absolute inset-0 w-full pointer-events-none" xmlns="http://www.w3.org/2000/svg">
