@@ -24,6 +24,7 @@ import { insertFormSchema } from "@shared/schema";
 import { z } from "zod";
 import { useForms } from "@/hooks/useForms";
 import { useToast } from "@/hooks/use-toast";
+import FormBuilder from "./FormBuilder";
 
 interface FormCardProps {
   form: Form;
@@ -32,6 +33,7 @@ interface FormCardProps {
 export default function FormCard({ form }: FormCardProps) {
   const [isEditFormOpen, setIsEditFormOpen] = useState(false);
   const [isShareDialogOpen, setIsShareDialogOpen] = useState(false);
+  const [isFormBuilderOpen, setIsFormBuilderOpen] = useState(false);
   const { updateForm } = useForms();
   const { toast } = useToast();
   const shareableLinkRef = useRef<HTMLInputElement>(null);
@@ -130,6 +132,22 @@ export default function FormCard({ form }: FormCardProps) {
     }
   };
 
+  // Handle form builder save
+  const handleFormBuilderSave = (formData: any) => {
+    setIsFormBuilderOpen(false);
+    // The FormBuilder component will handle the save functionality
+  };
+
+  if (isFormBuilderOpen) {
+    return (
+      <FormBuilder 
+        initialForm={form}
+        onSave={handleFormBuilderSave}
+        onCancel={() => setIsFormBuilderOpen(false)}
+      />
+    );
+  }
+
   return (
     <div className="border border-white/5 rounded-lg hover:border-white/10 transition-all duration-200 overflow-hidden bg-black">
       <div className="p-4">
@@ -186,7 +204,7 @@ export default function FormCard({ form }: FormCardProps) {
         <div className="flex space-x-2">
           <button 
             className="p-1 text-white/40 hover:text-white/70 transition-colors"
-            onClick={() => setIsEditFormOpen(true)}
+            onClick={() => setIsFormBuilderOpen(true)}
             title="Edit"
           >
             <FileEdit className="h-4 w-4" />
