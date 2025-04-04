@@ -379,12 +379,8 @@ export default function Calendar({ currentDate, view, getTasksForDate, isLoading
 
     return (
       <div>
-        {/* Days of week header */}
-        <div className="grid grid-cols-7 gap-px mb-2">
-          {daysOfWeek.map(day => (
-            <div key={day} className="text-xs font-light text-white/50 text-center">{day}</div>
-          ))}
-        </div>
+        {/* Empty header space to match other views */}
+        <div className="h-6 mb-2"></div>
         
         {/* Morning blocks - first row */}
         <div className="grid grid-cols-7 gap-px rounded-lg overflow-hidden border border-white/5 bg-black mb-4">
