@@ -28,16 +28,39 @@ export function useForms() {
   };
   
   // Fetch forms based on active type
+  const queryParams = getQueryParams();
+  // Convert the query params to a proper Record<string, string> for URLSearchParams
+  const searchParams: Record<string, string> = {};
+  Object.entries(queryParams).forEach(([key, value]) => {
+    if (value !== undefined) {
+      searchParams[key] = String(value);
+    }
+  });
+  const queryString = new URLSearchParams(searchParams).toString();
+  const apiUrl = `/api/forms${queryString ? `?${queryString}` : ''}`;
+  
+  console.log(`Fetching forms with URL: ${apiUrl}`);
+  
   const { 
     data: rawForms, 
     isLoading, 
     error 
   } = useQuery<any[]>({
-    queryKey: ['/api/forms', getQueryParams()],
+    queryKey: [apiUrl],
   });
   
   // Apply transformation to handle snake_case to camelCase conversion
   const forms = rawForms ? transformForms(rawForms) : undefined;
+  
+  // Helper to invalidate all form queries
+  const invalidateFormQueries = () => {
+    queryClient.invalidateQueries({ 
+      predicate: (query) => {
+        const queryKey = query.queryKey[0];
+        return typeof queryKey === 'string' && queryKey.startsWith('/api/forms');
+      }
+    });
+  };
   
   // Mutation for creating a form
   const createFormMutation = useMutation({
@@ -52,7 +75,7 @@ export function useForms() {
       return await response.json();
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/forms'] });
+      invalidateFormQueries();
     }
   });
   
@@ -69,7 +92,7 @@ export function useForms() {
       return await response.json();
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/forms'] });
+      invalidateFormQueries();
     }
   });
   
@@ -83,7 +106,7 @@ export function useForms() {
       return await response.json();
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/forms'] });
+      invalidateFormQueries();
     }
   });
   
