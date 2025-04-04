@@ -4,7 +4,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { 
   startOfMonth, endOfMonth, startOfWeek, endOfWeek, eachDayOfInterval, 
   format, isSameMonth, isToday, isPast, isFuture, 
-  addHours, isSameDay, 
+  addHours, isSameDay, isWithinInterval,
   differenceInMinutes, getHours, getMinutes, setHours, setMinutes
 } from "date-fns";
 import { Video, ZoomIn, ZoomOut, ChevronLeft } from "lucide-react";
@@ -15,7 +15,7 @@ interface CalendarProps {
   zoomedDay: Date | null;
   getTasksForDate: (date: Date) => Task[];
   isLoading: boolean;
-  onTimeBlockClick?: (date: Date, hour?: number) => void;
+  onTimeBlockClick?: (date: Date, hour?: number, durationHours?: number, durationDays?: number) => void;
   onDayZoom?: (date: Date) => void;
   onZoomOut?: () => void;
 }
@@ -34,6 +34,12 @@ export default function Calendar({
   const [isDragging, setIsDragging] = useState(false);
   const [dragStartHour, setDragStartHour] = useState<number | null>(null);
   const [dragEndHour, setDragEndHour] = useState<number | null>(null);
+  
+  // States for multi-day selection in month view
+  const [isDayDragging, setIsDayDragging] = useState(false);
+  const [dragStartDay, setDragStartDay] = useState<Date | null>(null);
+  const [dragEndDay, setDragEndDay] = useState<Date | null>(null);
+  
   const [isZooming, setIsZooming] = useState(false);
   const calendarRef = useRef<HTMLDivElement>(null);
   
@@ -53,6 +59,7 @@ export default function Calendar({
     const handleGlobalMouseUp = () => {
       if (isDragging && dragStartHour !== null && dragEndHour !== null) {
         const startHour = Math.min(dragStartHour, dragEndHour);
+        const endHour = Math.max(dragStartHour, dragEndHour);
         
         // Create a date at the start hour
         if (onTimeBlockClick && zoomedDay) {
@@ -60,8 +67,11 @@ export default function Calendar({
           date.setHours(startHour);
           date.setMinutes(0);
           
-          // Open task dialog with the time range
-          onTimeBlockClick(date, startHour);
+          // Calculate duration in hours
+          const durationHours = endHour - startHour + 1;
+          
+          // Open task dialog with the time range and pass duration via hour parameter
+          onTimeBlockClick(date, startHour, durationHours);
         }
         
         // Reset drag state
@@ -74,6 +84,37 @@ export default function Calendar({
         setDragStartHour(null);
         setDragEndHour(null);
       }
+      
+      // Handle multi-day selection in month view
+      if (isDayDragging && dragStartDay && dragEndDay) {
+        if (onTimeBlockClick) {
+          // Use midnight as the time for multi-day events
+          const startDate = new Date(dragStartDay);
+          const endDate = new Date(dragEndDay);
+          
+          // Ensure start date is before end date
+          if (startDate > endDate) {
+            const temp = startDate;
+            startDate.setTime(endDate.getTime());
+            endDate.setTime(temp.getTime());
+          }
+          
+          // Calculate duration in days
+          const durationDays = Math.round((endDate.getTime() - startDate.getTime()) / (1000 * 60 * 60 * 24)) + 1;
+          
+          // Open task dialog with multi-day selection
+          onTimeBlockClick(startDate, 9, 0, durationDays);
+        }
+        
+        // Reset day drag state
+        setIsDayDragging(false);
+        setDragStartDay(null);
+        setDragEndDay(null);
+      } else if (isDayDragging) {
+        setIsDayDragging(false);
+        setDragStartDay(null);
+        setDragEndDay(null);
+      }
     };
     
     document.addEventListener('mouseup', handleGlobalMouseUp);
@@ -81,7 +122,11 @@ export default function Calendar({
     return () => {
       document.removeEventListener('mouseup', handleGlobalMouseUp);
     };
-  }, [isDragging, dragStartHour, dragEndHour, zoomedDay, onTimeBlockClick]);
+  }, [
+    isDragging, dragStartHour, dragEndHour, zoomedDay, 
+    isDayDragging, dragStartDay, dragEndDay,
+    onTimeBlockClick
+  ]);
   
   // Format event time for display
   const formatEventTime = (dateStr: string | Date) => {
@@ -351,8 +396,30 @@ export default function Calendar({
               className={`h-24 border border-white/5 p-1.5 overflow-hidden ${
                 !isCurrentMonth ? 'bg-black' : 'bg-zinc-950'
               } ${isTodayDate ? 'bg-zinc-900 border-white/10' : ''} 
+              ${isDayDragging && dragStartDay && 
+                (isSameDay(day, dragStartDay) || 
+                 isSameDay(day, dragEndDay || dragStartDay) || 
+                 (dragEndDay && isWithinInterval(day, {
+                    start: dragStartDay < dragEndDay ? dragStartDay : dragEndDay,
+                    end: dragStartDay < dragEndDay ? dragEndDay : dragStartDay
+                 }))
+                ) ? 'bg-white/10' : ''
+              }
               cursor-pointer hover:bg-zinc-900 transition-colors group`}
               onClick={() => isCurrentMonth && onTimeBlockClick && onTimeBlockClick(day, 9)}
+              onMouseDown={(e) => {
+                if (isCurrentMonth) {
+                  setIsDayDragging(true);
+                  setDragStartDay(day);
+                  setDragEndDay(day);
+                  e.preventDefault(); // Prevent text selection
+                }
+              }}
+              onMouseOver={() => {
+                if (isDayDragging && isCurrentMonth) {
+                  setDragEndDay(day);
+                }
+              }}
             >
               {/* Day number with zoom icon on hover */}
               <div className="flex justify-between items-center mb-1.5">

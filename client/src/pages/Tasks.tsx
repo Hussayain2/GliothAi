@@ -105,8 +105,8 @@ export default function Tasks() {
     }
   });
   
-  // Handle calendar block clicks
-  const handleTimeBlockClick = (date: Date, hour?: number) => {
+  // Handle calendar block clicks with support for multi-selection
+  const handleTimeBlockClick = (date: Date, hour?: number, durationHours?: number, durationDays?: number) => {
     // Set the selected date and hour
     setSelectedDate(date);
     setSelectedHour(hour || null);
@@ -118,11 +118,12 @@ export default function Tasks() {
     if (zoomedDay) {
       defaultTaskType = "event"; // Zoomed day view for scheduled events
     } else {
-      defaultTaskType = "todo"; // Month view is more for general tasks
+      // If we have multi-day selection, it's likely an event
+      defaultTaskType = durationDays && durationDays > 1 ? "event" : "todo";
     }
     
-    // Generate the time string based on the calendar view and selected time
-    const timeString = formatTimeBlockString(date, hour);
+    // Generate the time string based on the selected time and duration
+    const timeString = formatTimeBlockString(date, hour, durationHours, durationDays);
     
     // Reset the form with new default values
     form.reset({
@@ -137,8 +138,18 @@ export default function Tasks() {
     setIsAddTaskOpen(true);
   };
   
-  // Format a date and hour into a natural language string
-  const formatTimeBlockString = (date: Date, hour?: number): string => {
+  // Format a date and hour into a natural language string with support for multi-selection
+  const formatTimeBlockString = (date: Date, hour?: number, durationHours?: number, durationDays?: number): string => {
+    // Handle multi-day selection
+    if (durationDays && durationDays > 1) {
+      // Create an end date by adding days
+      const endDate = new Date(date);
+      endDate.setDate(endDate.getDate() + durationDays - 1);
+      
+      // Format as "April 3-5, 2025" for multi-day
+      return `${format(date, "MMMM d")}-${format(endDate, "d, yyyy")}`;
+    }
+    
     if (!hour) {
       // Just the date
       return format(date, "MMMM d, yyyy");
@@ -148,16 +159,9 @@ export default function Tasks() {
     const dateWithTime = setHours(date, hour);
     let hourEnd;
     
-    // If we're in zoomed day view, check if we have a dragged selection
-    if (zoomedDay) {
-      // Get from the form - if there's a parsed end time
-      const parsedTime = parseDateTimeString(form.getValues().dateTimeString || "");
-      if (parsedTime && parsedTime.endTime) {
-        hourEnd = parsedTime.endTime;
-      } else {
-        // Default to 1 hour
-        hourEnd = setHours(date, hour + 1);
-      }
+    if (durationHours && durationHours > 0) {
+      // Use the specified duration in hours
+      hourEnd = setHours(date, hour + durationHours - 1);
     } else {
       // Default to 1 hour
       hourEnd = setHours(date, hour + 1);
@@ -188,17 +192,15 @@ export default function Tasks() {
         startTime = setHours(selectedDate, selectedHour);
         endTime = setHours(selectedDate, selectedHour + 1);
         
-        // For zoomed day view with drag selection, attempt to get the drag range
-        if (zoomedDay) {
-          // Try to parse the existing dateTimeString in the form if it has a range
-          const currentTimeString = form.getValues().dateTimeString;
-          const parsedRange = parseDateTimeString(currentTimeString || "");
-          
-          if (parsedRange && parsedRange.startTime && parsedRange.endTime) {
-            // Use the drag-selected range
-            startTime = parsedRange.startTime;
-            endTime = parsedRange.endTime;
-          }
+        // For zoomed day or multi-day selection, get the range from the dateTimeString
+        // Try to parse the existing dateTimeString in the form if it has a range
+        const currentTimeString = form.getValues().dateTimeString;
+        const parsedRange = parseDateTimeString(currentTimeString || "");
+        
+        if (parsedRange && parsedRange.startTime && parsedRange.endTime) {
+          // Use the parsed range from natural language input
+          startTime = parsedRange.startTime;
+          endTime = parsedRange.endTime;
         }
       }
     }
