@@ -251,133 +251,36 @@ export default function Calendar({ currentDate, view, getTasksForDate, isLoading
     );
   }
 
-  // Render day view (grid style exactly like month view but with hours)
+  // Render day view (EXACTLY like month view but with hours)
   if (view === "day") {
-    const timeSlots = generateTimeSlots();
     const dayTasks = getTasksByHour(currentDate);
     
-    // Use a 7-column grid for consistency with month view
-    // We'll display 7 hours per row for 2 rows (14 hours total)
-    const hoursPerRow = 7;
+    // Create an array of 24 hours (0-23) to display in a grid
+    // We'll arrange them exactly like days in the month view
+    const hoursList = Array.from({ length: 24 }).map((_, i) => i);
     
-    // Hours header labels (similar to days of week in month view)
-    const hourHeaders = ["7 AM", "8 AM", "9 AM", "10 AM", "11 AM", "12 PM", "1 PM"];
-    const hourHeaders2 = ["2 PM", "3 PM", "4 PM", "5 PM", "6 PM", "7 PM", "8 PM"];
+    // Hour labels (24-hour format for display)
+    const hourLabels = ["12 AM", "1 AM", "2 AM", "3 AM", "4 AM", "5 AM", "6 AM"];
     
     return (
-      <div className="relative">
+      <div>
         <div className="text-center mb-3 font-light text-white/80">
           {format(currentDate, "EEEE, MMMM d, yyyy")}
         </div>
         
-        {/* Hours header - first row (7am-1pm) */}
+        {/* Hours header - exactly like days of week in month view */}
         <div className="grid grid-cols-7 gap-px mb-2">
-          {hourHeaders.map((hourLabel, index) => (
+          {hourLabels.map((hourLabel, index) => (
             <div key={index} className="text-xs font-light text-white/50 text-center">{hourLabel}</div>
           ))}
         </div>
         
-        {/* First row hours (7am-1pm) */}
-        <div className="grid grid-cols-7 gap-px rounded-lg overflow-hidden border border-white/5 bg-black mb-4">
-          {timeSlots.slice(0, 7).map((time, index) => {
-            const hour = 7 + index;
-            const isDraggedOver = isDragging && 
-              dragStartHour !== null && 
-              hour >= Math.min(dragStartHour, dragEndHour || dragStartHour) && 
-              hour <= Math.max(dragStartHour, dragEndHour || dragStartHour);
-            
-            // Find tasks for this hour
-            const tasksInHour = dayTasks.filter(task => {
-              if (!task.startTime) return false;
-              const taskHour = getHours(new Date(task.startTime));
-              return taskHour === hour;
-            });
-            
-            const isCurrentHour = isSameDay(currentDate, new Date()) && getHours(new Date()) === hour;
-            
-            return (
-              <div 
-                key={index} 
-                className={`h-24 border border-white/5 p-1.5 overflow-hidden
-                  ${isDraggedOver ? 'bg-white/10' : 'bg-zinc-950'} 
-                  ${isCurrentHour ? 'bg-zinc-900 border-white/10' : ''}
-                  cursor-pointer hover:bg-zinc-900 transition-colors`}
-                onClick={() => onTimeBlockClick && onTimeBlockClick(currentDate, hour)}
-                onMouseDown={() => {
-                  setIsDragging(true);
-                  setDragStartHour(hour);
-                  setDragEndHour(hour);
-                }}
-                onMouseOver={() => {
-                  if (isDragging) {
-                    setDragEndHour(hour);
-                  }
-                }}
-                onMouseUp={() => {
-                  if (isDragging && dragStartHour !== null && dragEndHour !== null) {
-                    const startHour = Math.min(dragStartHour, dragEndHour);
-                    if (onTimeBlockClick) {
-                      const date = new Date(currentDate);
-                      date.setHours(startHour);
-                      date.setMinutes(0);
-                      onTimeBlockClick(date, startHour);
-                      setIsDragging(false);
-                      setDragStartHour(null);
-                      setDragEndHour(null);
-                    }
-                  }
-                }}
-              >
-                {/* Hour label (like day number in month view) */}
-                <div className="text-right text-xs mb-1.5 font-light text-white/70">
-                  {format(time, "h:mm")}
-                </div>
-                
-                {/* Tasks for this hour */}
-                {tasksInHour.map(task => {
-                  // Determine color based on priority
-                  let colorClass = "bg-zinc-900 border-white/10 text-white/80";
-                  if (task.priority === "high") {
-                    colorClass = "bg-zinc-900 border-yellow-500/30 text-white/90";
-                  } else if (task.priority === "low") {
-                    colorClass = "bg-zinc-900 border-blue-500/20 text-white/70";
-                  }
-                  
-                  return renderEvent(task, colorClass, true);
-                })}
-                
-                {/* Current time indicator */}
-                {isCurrentHour && (
-                  <div className="absolute left-0 right-0 border-t border-red-500 z-10 px-1" 
-                    style={{ 
-                      top: `${Math.min(24 + getMinutes(new Date()) * (72/60), 96)}px` 
-                    }}>
-                    <div className="absolute -top-1.5 left-1 w-2 h-2 rounded-full bg-red-500" />
-                  </div>
-                )}
-              </div>
-            );
-          })}
-        </div>
-        
-        {/* Hours header - second row (2pm-8pm) */}
-        <div className="grid grid-cols-7 gap-px mb-2">
-          {hourHeaders2.map((hourLabel, index) => (
-            <div key={index} className="text-xs font-light text-white/50 text-center">{hourLabel}</div>
-          ))}
-        </div>
-        
-        {/* Second row hours (2pm-8pm) */}
+        {/* Hours grid - exactly like days grid in month view */}
         <div className="grid grid-cols-7 gap-px rounded-lg overflow-hidden border border-white/5 bg-black">
-          {Array.from({ length: 7 }).map((_, index) => {
-            const hour = 14 + index; // Start at 2 PM (14:00)
-            // Create a new date at the target hour
+          {hoursList.map(hour => {
+            // Create a time object for this hour on the current date
             const time = new Date(currentDate);
             time.setHours(hour, 0, 0, 0);
-            const isDraggedOver = isDragging && 
-              dragStartHour !== null && 
-              hour >= Math.min(dragStartHour, dragEndHour || dragStartHour) && 
-              hour <= Math.max(dragStartHour, dragEndHour || dragStartHour);
             
             // Find tasks for this hour
             const tasksInHour = dayTasks.filter(task => {
@@ -387,27 +290,35 @@ export default function Calendar({ currentDate, view, getTasksForDate, isLoading
             });
             
             const isCurrentHour = isSameDay(currentDate, new Date()) && getHours(new Date()) === hour;
+            const isWorkingHour = hour >= 7 && hour <= 21; // Consider 7am-9pm as "working hours"
+            const isDraggedOver = isDragging && 
+              dragStartHour !== null && 
+              hour >= Math.min(dragStartHour, dragEndHour || dragStartHour) && 
+              hour <= Math.max(dragStartHour, dragEndHour || dragStartHour);
             
             return (
               <div 
-                key={index} 
-                className={`h-24 border border-white/5 p-1.5 overflow-hidden
-                  ${isDraggedOver ? 'bg-white/10' : 'bg-zinc-950'} 
-                  ${isCurrentHour ? 'bg-zinc-900 border-white/10' : ''}
-                  cursor-pointer hover:bg-zinc-900 transition-colors`}
-                onClick={() => onTimeBlockClick && onTimeBlockClick(currentDate, hour)}
+                key={hour} 
+                className={`h-24 border border-white/5 p-1.5 overflow-hidden ${
+                  !isWorkingHour ? 'bg-black' : 'bg-zinc-950'
+                } ${isCurrentHour ? 'bg-zinc-900 border-white/10' : ''} 
+                ${isDraggedOver ? 'bg-white/10' : ''}
+                cursor-pointer hover:bg-zinc-900 transition-colors`}
+                onClick={() => isWorkingHour && onTimeBlockClick && onTimeBlockClick(currentDate, hour)}
                 onMouseDown={() => {
-                  setIsDragging(true);
-                  setDragStartHour(hour);
-                  setDragEndHour(hour);
+                  if (isWorkingHour) {
+                    setIsDragging(true);
+                    setDragStartHour(hour);
+                    setDragEndHour(hour);
+                  }
                 }}
                 onMouseOver={() => {
-                  if (isDragging) {
+                  if (isDragging && isWorkingHour) {
                     setDragEndHour(hour);
                   }
                 }}
                 onMouseUp={() => {
-                  if (isDragging && dragStartHour !== null && dragEndHour !== null) {
+                  if (isDragging && dragStartHour !== null && dragEndHour !== null && isWorkingHour) {
                     const startHour = Math.min(dragStartHour, dragEndHour);
                     if (onTimeBlockClick) {
                       const date = new Date(currentDate);
@@ -421,9 +332,15 @@ export default function Calendar({ currentDate, view, getTasksForDate, isLoading
                   }
                 }}
               >
-                {/* Hour label (like day number in month view) */}
-                <div className="text-right text-xs mb-1.5 font-light text-white/70">
-                  {format(time, "h:mm")}
+                {/* Hour number (like day number in month view) */}
+                <div className={`text-right text-xs mb-1.5 ${
+                  isWorkingHour 
+                    ? isCurrentHour 
+                      ? 'font-medium text-white' 
+                      : 'font-light text-white/70' 
+                    : 'font-light text-white/30'
+                }`}>
+                  {format(time, "h a")}
                 </div>
                 
                 {/* Tasks for this hour */}
@@ -452,13 +369,6 @@ export default function Calendar({ currentDate, view, getTasksForDate, isLoading
             );
           })}
         </div>
-        
-        {/* Show a "No events today" message if there are no tasks */}
-        {dayTasks.length === 0 && (
-          <div className="absolute top-1/3 left-0 right-0 text-center text-sm text-white/30">
-            No events today
-          </div>
-        )}
       </div>
     );
   }
