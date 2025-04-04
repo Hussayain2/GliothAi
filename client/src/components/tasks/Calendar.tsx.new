@@ -4,9 +4,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { 
   startOfMonth, endOfMonth, startOfWeek, endOfWeek, eachDayOfInterval, 
   format, isSameMonth, isToday, isPast, isFuture, 
-  addHours, isSameDay, 
-  differenceInMinutes, getHours, getMinutes, setHours, setMinutes,
-  getDay
+  addHours, isSameDay, isWithinInterval,
+  differenceInMinutes, getHours, getMinutes, setHours, setMinutes
 } from "date-fns";
 import { Video, ZoomIn, ZoomOut, ChevronLeft } from "lucide-react";
 
@@ -16,7 +15,7 @@ interface CalendarProps {
   zoomedDay: Date | null;
   getTasksForDate: (date: Date) => Task[];
   isLoading: boolean;
-  onTimeBlockClick?: (date: Date, hour?: number) => void;
+  onTimeBlockClick?: (date: Date, hour?: number, durationHours?: number, durationDays?: number) => void;
   onDayZoom?: (date: Date) => void;
   onZoomOut?: () => void;
 }
@@ -32,11 +31,18 @@ export default function Calendar({
   onZoomOut
 }: CalendarProps) {
   const [calendarDays, setCalendarDays] = useState<Date[]>([]);
-  const [isDragging, setIsDragging] = useState(false);
-  const [dragStartHour, setDragStartHour] = useState<number | null>(null);
-  const [dragEndHour, setDragEndHour] = useState<number | null>(null);
+  
+  // States for drag selection in day view (hours)
+  const [isDraggingHours, setIsDraggingHours] = useState(false);
+  const [hourDragStart, setHourDragStart] = useState<number | null>(null);
+  const [hourDragEnd, setHourDragEnd] = useState<number | null>(null);
+  
+  // States for drag selection in month view (days)
+  const [isDraggingDays, setIsDraggingDays] = useState(false);
+  const [dayDragStart, setDayDragStart] = useState<Date | null>(null);
+  const [dayDragEnd, setDayDragEnd] = useState<Date | null>(null);
+  
   const [isZooming, setIsZooming] = useState(false);
-  const [zoomProgress, setZoomProgress] = useState(0);
   const calendarRef = useRef<HTMLDivElement>(null);
   
   // Generate calendar days for month view
@@ -50,36 +56,16 @@ export default function Calendar({
     setCalendarDays(days);
   }, [currentDate]);
   
-  // Handle zoom animation
-  useEffect(() => {
-    if (isZooming) {
-      const animationDuration = 400;
-      const startTime = Date.now();
-      
-      const animateZoom = () => {
-        const elapsed = Date.now() - startTime;
-        const progress = Math.min(elapsed / animationDuration, 1);
-        
-        setZoomProgress(progress);
-        
-        if (progress < 1) {
-          requestAnimationFrame(animateZoom);
-        } else {
-          setIsZooming(false);
-          setZoomProgress(0);
-        }
-      };
-      
-      requestAnimationFrame(animateZoom);
-    }
-  }, [isZooming]);
-  
-  // Add global mouse up handler to end dragging
+  // Handle mouseup events to complete dragging operations
   useEffect(() => {
     const handleGlobalMouseUp = () => {
-      if (isDragging && dragStartHour !== null && dragEndHour !== null) {
-        const startHour = Math.min(dragStartHour, dragEndHour);
-        const endHour = Math.max(dragStartHour, dragEndHour);
+      // Hour dragging in day view
+      if (isDraggingHours && hourDragStart !== null && hourDragEnd !== null) {
+        const startHour = Math.min(hourDragStart, hourDragEnd);
+        const endHour = Math.max(hourDragStart, hourDragEnd);
+        
+        // Calculate duration in hours
+        const durationHours = endHour - startHour + 1;
         
         // Create a date at the start hour
         if (onTimeBlockClick && zoomedDay) {
@@ -88,29 +74,52 @@ export default function Calendar({
           date.setMinutes(0);
           
           // Open task dialog with the time range
-          onTimeBlockClick(date, startHour);
+          onTimeBlockClick(date, startHour, durationHours);
         }
-        
-        // Reset drag state
-        setIsDragging(false);
-        setDragStartHour(null);
-        setDragEndHour(null);
-      } else if (isDragging) {
-        // Just reset the drag state if we didn't have both start and end
-        setIsDragging(false);
-        setDragStartHour(null);
-        setDragEndHour(null);
       }
+      
+      // Day dragging in month view
+      if (isDraggingDays && dayDragStart && dayDragEnd) {
+        // Process the selection
+        const startDate = new Date(
+          dayDragStart < dayDragEnd ? dayDragStart : dayDragEnd
+        );
+        const endDate = new Date(
+          dayDragStart < dayDragEnd ? dayDragEnd : dayDragStart
+        );
+        
+        // Calculate duration in days
+        const durationDays = Math.round((endDate.getTime() - startDate.getTime()) / (1000 * 60 * 60 * 24)) + 1;
+        
+        // Open task dialog with multi-day selection
+        if (onTimeBlockClick) {
+          onTimeBlockClick(startDate, 9, 0, durationDays);
+        }
+      }
+      
+      // Reset all drag states
+      setIsDraggingHours(false);
+      setHourDragStart(null);
+      setHourDragEnd(null);
+      
+      setIsDraggingDays(false);
+      setDayDragStart(null);
+      setDayDragEnd(null);
     };
     
+    // Add global mouseup listener
     document.addEventListener('mouseup', handleGlobalMouseUp);
     
     return () => {
       document.removeEventListener('mouseup', handleGlobalMouseUp);
     };
-  }, [isDragging, dragStartHour, dragEndHour, zoomedDay, onTimeBlockClick]);
+  }, [
+    isDraggingHours, hourDragStart, hourDragEnd,
+    isDraggingDays, dayDragStart, dayDragEnd,
+    zoomedDay, onTimeBlockClick
+  ]);
   
-  // Format event time
+  // Format event time for display
   const formatEventTime = (dateStr: string | Date) => {
     const date = new Date(dateStr);
     return format(date, "h:mm a");
@@ -125,7 +134,6 @@ export default function Calendar({
     const startTime = new Date(task.startTime);
     const endTime = task.endTime ? new Date(task.endTime) : null;
     
-    // If the meeting is happening now (started but not ended)
     if (isPast(startTime) && (!endTime || isFuture(endTime))) {
       return { isLive: true, color: 'bg-green-500' };
     }
@@ -138,17 +146,13 @@ export default function Calendar({
     let timeDisplay = "";
     
     if (task.startTime && task.endTime) {
-      // Display start-end time range
       timeDisplay = `${formatEventTime(task.startTime)}-${formatEventTime(task.endTime)}`;
     } else if (task.startTime) {
-      // Display just start time
       timeDisplay = formatEventTime(task.startTime);
     }
     
-    // Get meeting status if applicable
     const meetingStatus = task.taskType === 'event' ? getMeetingStatus(task) : null;
     
-    // Platform labels for meetings
     const platformLabels: Record<string, string> = {
       'zoom': 'Zoom',
       'google_meet': 'Meet',
@@ -157,7 +161,6 @@ export default function Calendar({
     };
     
     if (compact) {
-      // Compact version for daily view
       return (
         <div key={task.id} className={`px-1.5 py-0.5 mb-1 text-xs rounded border-l-2 ${colorClass}`}>
           <div className="flex items-center justify-between truncate">
@@ -277,25 +280,10 @@ export default function Calendar({
     
     return (
       <div ref={calendarRef} className="space-y-4 relative">
-        <div className="flex justify-between items-center mb-3">
-          <button
-            onClick={handleZoomOut}
-            className="flex items-center text-white/60 hover:text-white px-2 py-1 rounded-md text-sm"
-          >
-            <ChevronLeft className="w-4 h-4 mr-1" />
-            Back to Month
-          </button>
+        <div className="flex justify-center items-center mb-3">
           <div className="text-center font-light text-white/80">
             {format(zoomedDay, "EEEE, MMMM d, yyyy")}
           </div>
-          <div className="w-24"></div> {/* Empty spacer for alignment */}
-        </div>
-        
-        {/* Hours header - 1st row */}
-        <div className="grid grid-cols-7 gap-px mb-2">
-          {hourLabels.map((hourLabel, index) => (
-            <div key={index} className="text-xs font-light text-white/50 text-center">{hourLabel}</div>
-          ))}
         </div>
         
         {/* Hours grid - exactly like days grid in month view */}
@@ -314,10 +302,11 @@ export default function Calendar({
             
             const isCurrentHour = isToday(zoomedDay) && getHours(new Date()) === hour;
             const isWorkingHour = hour >= 7 && hour <= 21; // Consider 7am-9pm as working hours
-            const isDraggedOver = isDragging && 
-              dragStartHour !== null && 
-              hour >= Math.min(dragStartHour, dragEndHour || dragStartHour) && 
-              hour <= Math.max(dragStartHour, dragEndHour || dragStartHour);
+            const isSelected = isDraggingHours && 
+              hourDragStart !== null && 
+              hourDragEnd !== null &&
+              hour >= Math.min(hourDragStart, hourDragEnd) && 
+              hour <= Math.max(hourDragStart, hourDragEnd);
             
             return (
               <div 
@@ -325,19 +314,18 @@ export default function Calendar({
                 className={`h-24 border border-white/5 p-1.5 overflow-hidden transition-colors ${
                   !isWorkingHour ? 'bg-black' : 'bg-zinc-950'
                 } ${isCurrentHour ? 'bg-zinc-900 border-white/10' : ''} 
-                ${isDraggedOver ? 'bg-white/10' : ''}
+                ${isSelected ? 'bg-white/10' : ''}
                 cursor-pointer hover:bg-zinc-900`}
-                onClick={() => isWorkingHour && onTimeBlockClick && onTimeBlockClick(zoomedDay, hour)}
                 onMouseDown={() => {
                   if (isWorkingHour) {
-                    setIsDragging(true);
-                    setDragStartHour(hour);
-                    setDragEndHour(hour);
+                    setIsDraggingHours(true);
+                    setHourDragStart(hour);
+                    setHourDragEnd(hour);
                   }
                 }}
                 onMouseOver={() => {
-                  if (isDragging && isWorkingHour) {
-                    setDragEndHour(hour);
+                  if (isDraggingHours && isWorkingHour) {
+                    setHourDragEnd(hour);
                   }
                 }}
               >
@@ -364,16 +352,6 @@ export default function Calendar({
                   
                   return renderEvent(task, colorClass, true);
                 })}
-                
-                {/* Current time indicator */}
-                {isCurrentHour && (
-                  <div className="absolute left-0 right-0 border-t border-red-500 z-10 px-1" 
-                    style={{ 
-                      top: `${Math.min(24 + getMinutes(new Date()) * (72/60), 96)}px` 
-                    }}>
-                    <div className="absolute -top-1.5 left-1 w-2 h-2 rounded-full bg-red-500" />
-                  </div>
-                )}
               </div>
             );
           })}
@@ -399,14 +377,39 @@ export default function Calendar({
           const isCurrentMonth = isSameMonth(day, currentDate);
           const isTodayDate = isToday(day);
           
+          // Check if this day is within the dragged selection
+          const isSelected = isDraggingDays && 
+            dayDragStart !== null && 
+            dayDragEnd !== null && (
+              isSameDay(day, dayDragStart) || 
+              isSameDay(day, dayDragEnd) || 
+              (isWithinInterval(day, {
+                start: dayDragStart < dayDragEnd ? dayDragStart : dayDragEnd,
+                end: dayDragStart < dayDragEnd ? dayDragEnd : dayDragStart
+              }))
+            );
+          
           return (
             <div 
               key={day.toString()} 
               className={`h-24 border border-white/5 p-1.5 overflow-hidden ${
                 !isCurrentMonth ? 'bg-black' : 'bg-zinc-950'
               } ${isTodayDate ? 'bg-zinc-900 border-white/10' : ''} 
+              ${isSelected ? 'bg-white/10' : ''}
               cursor-pointer hover:bg-zinc-900 transition-colors group`}
-              onClick={() => isCurrentMonth && onTimeBlockClick && onTimeBlockClick(day, 9)}
+              onMouseDown={(e) => {
+                if (isCurrentMonth) {
+                  setIsDraggingDays(true);
+                  setDayDragStart(day);
+                  setDayDragEnd(day);
+                  e.preventDefault(); // Prevent text selection
+                }
+              }}
+              onMouseOver={() => {
+                if (isDraggingDays && isCurrentMonth) {
+                  setDayDragEnd(day);
+                }
+              }}
             >
               {/* Day number with zoom icon on hover */}
               <div className="flex justify-between items-center mb-1.5">
