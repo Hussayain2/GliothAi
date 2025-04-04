@@ -28,9 +28,10 @@ import FormBuilder from "./FormBuilder";
 
 interface FormCardProps {
   form: Form;
+  onEdit?: (form: Form) => void;
 }
 
-export default function FormCard({ form }: FormCardProps) {
+export default function FormCard({ form, onEdit }: FormCardProps) {
   const [isEditFormOpen, setIsEditFormOpen] = useState(false);
   const [isShareDialogOpen, setIsShareDialogOpen] = useState(false);
   const [isFormBuilderOpen, setIsFormBuilderOpen] = useState(false);
@@ -191,7 +192,7 @@ export default function FormCard({ form }: FormCardProps) {
         <div className="flex space-x-2">
           <button 
             className="p-1 text-white/40 hover:text-white/70 transition-colors"
-            onClick={() => setIsFormBuilderOpen(true)}
+            onClick={() => onEdit ? onEdit(form) : setIsFormBuilderOpen(true)}
             title="Edit"
           >
             <FileEdit className="h-4 w-4" />

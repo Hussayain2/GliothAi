@@ -220,7 +220,14 @@ export default function Forms() {
                 // No need to filter here as the API is now handling it
                 // We're keeping this code for backwards compatibility with local filtering when needed
                 .map(form => (
-                  <FormCard key={form.id} form={form} />
+                  <FormCard 
+                    key={form.id} 
+                    form={form} 
+                    onEdit={() => {
+                      setSelectedTemplate(form);
+                      setFormBuilderVisible(true);
+                    }}
+                  />
                 ))
               }
             </div>
