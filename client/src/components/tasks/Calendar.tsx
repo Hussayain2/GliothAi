@@ -31,14 +31,17 @@ export default function Calendar({
   onZoomOut
 }: CalendarProps) {
   const [calendarDays, setCalendarDays] = useState<Date[]>([]);
-  const [isDragging, setIsDragging] = useState(false);
-  const [dragStartHour, setDragStartHour] = useState<number | null>(null);
-  const [dragEndHour, setDragEndHour] = useState<number | null>(null);
+  // States for hour selection in day view
+  const [isHourSelecting, setIsHourSelecting] = useState(false);
+  const [selectedStartHour, setSelectedStartHour] = useState<number | null>(null);
+  const [selectedEndHour, setSelectedEndHour] = useState<number | null>(null);
+  const [hoveredHour, setHoveredHour] = useState<number | null>(null);
   
-  // States for multi-day selection in month view
-  const [isDayDragging, setIsDayDragging] = useState(false);
-  const [dragStartDay, setDragStartDay] = useState<Date | null>(null);
-  const [dragEndDay, setDragEndDay] = useState<Date | null>(null);
+  // States for day selection in month view
+  const [isDaySelecting, setIsDaySelecting] = useState(false);
+  const [selectedStartDay, setSelectedStartDay] = useState<Date | null>(null);
+  const [selectedEndDay, setSelectedEndDay] = useState<Date | null>(null);
+  const [hoveredDay, setHoveredDay] = useState<Date | null>(null);
   
   const [isZooming, setIsZooming] = useState(false);
   const calendarRef = useRef<HTMLDivElement>(null);
