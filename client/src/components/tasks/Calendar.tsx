@@ -45,6 +45,35 @@ export default function Calendar({
   const [isZooming, setIsZooming] = useState(false);
   const calendarRef = useRef<HTMLDivElement>(null);
   
+  // Add dragging indicator to document body for cursor change
+  useEffect(() => {
+    if (isDraggingDays || isDraggingHours) {
+      document.body.classList.add('cursor-grabbing');
+      
+      // Add global CSS rule for dragging state
+      const style = document.createElement('style');
+      style.id = 'drag-style';
+      style.innerHTML = `
+        .calendar-day.is-selected, .calendar-hour.is-selected {
+          background-color: rgb(var(--primary) / 0.2) !important;
+          border-color: rgb(var(--primary) / 0.5) !important;
+          transition: background-color 0.1s ease-in-out !important;
+        }
+      `;
+      document.head.appendChild(style);
+    } else {
+      document.body.classList.remove('cursor-grabbing');
+      const style = document.getElementById('drag-style');
+      if (style) style.remove();
+    }
+    
+    return () => {
+      document.body.classList.remove('cursor-grabbing');
+      const style = document.getElementById('drag-style');
+      if (style) style.remove();
+    };
+  }, [isDraggingDays, isDraggingHours]);
+  
   // Generate calendar days for month view
   useEffect(() => {
     const monthStart = startOfMonth(currentDate);
@@ -311,10 +340,10 @@ export default function Calendar({
             return (
               <div 
                 key={hour} 
-                className={`h-24 border border-white/5 p-1.5 overflow-hidden transition-colors ${
+                className={`calendar-hour h-24 border border-white/5 p-1.5 overflow-hidden transition-colors ${
                   !isWorkingHour ? 'bg-black' : 'bg-zinc-950'
                 } ${isCurrentHour ? 'bg-zinc-900 border-white/10' : ''} 
-                ${isSelected ? 'bg-white/10' : ''}
+                ${isSelected ? 'bg-primary/20 border-primary/50 is-selected' : ''}
                 cursor-pointer hover:bg-zinc-900`}
                 onMouseDown={() => {
                   if (isWorkingHour) {
@@ -392,10 +421,10 @@ export default function Calendar({
           return (
             <div 
               key={day.toString()} 
-              className={`h-24 border border-white/5 p-1.5 overflow-hidden ${
+              className={`calendar-day h-24 border border-white/5 p-1.5 overflow-hidden ${
                 !isCurrentMonth ? 'bg-black' : 'bg-zinc-950'
               } ${isTodayDate ? 'bg-zinc-900 border-white/10' : ''} 
-              ${isSelected ? 'bg-white/10' : ''}
+              ${isSelected ? 'bg-primary/20 border-primary/50 is-selected' : ''}
               cursor-pointer hover:bg-zinc-900 transition-colors group`}
               onMouseDown={(e) => {
                 if (isCurrentMonth) {

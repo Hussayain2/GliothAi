@@ -462,3 +462,26 @@
 .channel-badge.internal {
   @apply bg-gray-700/50 text-gray-200;
 }
+
+/* Calendar drag selection styles */
+.calendar-day.is-selected, 
+.calendar-hour.is-selected {
+  background-color: rgb(var(--primary) / 0.2);
+  border-color: rgb(var(--primary) / 0.5);
+  box-shadow: inset 0 0 0 1px rgb(var(--primary) / 0.5);
+  transition: all 0.1s ease-in-out;
+}
+
+body.cursor-grabbing {
+  cursor: grabbing !important;
+}
+
+body.cursor-grabbing * {
+  cursor: grabbing !important;
+}
+
+.calendar-day:hover,
+.calendar-hour:hover {
+  background-color: rgb(var(--primary) / 0.1);
+  transition: background-color 0.2s ease;
+}
