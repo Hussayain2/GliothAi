@@ -258,12 +258,7 @@ export default function Calendar({
           <div className="w-24"></div> {/* Empty spacer for alignment */}
         </div>
         
-        {/* Hours header - 1st row */}
-        <div className="grid grid-cols-7 gap-px mb-2">
-          {hourLabels.map((hourLabel, index) => (
-            <div key={index} className="text-xs font-light text-white/50 text-center">{hourLabel}</div>
-          ))}
-        </div>
+        {/* Removed hours header as per request */}
         
         {/* Hours grid - exactly like days grid in month view */}
         <div className="grid grid-cols-7 gap-px rounded-lg overflow-hidden border border-white/5 bg-black">
@@ -332,15 +327,7 @@ export default function Calendar({
                   return renderEvent(task, colorClass, true);
                 })}
                 
-                {/* Current time indicator */}
-                {isCurrentHour && (
-                  <div className="absolute left-0 right-0 border-t border-red-500 z-10 px-1" 
-                    style={{ 
-                      top: `${Math.min(24 + getMinutes(new Date()) * (72/60), 96)}px` 
-                    }}>
-                    <div className="absolute -top-1.5 left-1 w-2 h-2 rounded-full bg-red-500" />
-                  </div>
-                )}
+                {/* No current time indicator as per request */}
               </div>
             );
           })}
