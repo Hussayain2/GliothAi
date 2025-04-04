@@ -244,18 +244,10 @@ export default function Calendar({
     
     return (
       <div ref={calendarRef} className="space-y-4 relative">
-        <div className="flex justify-between items-center mb-3">
-          <button
-            onClick={handleZoomOut}
-            className="flex items-center text-white/60 hover:text-white px-2 py-1 rounded-md text-sm"
-          >
-            <ChevronLeft className="w-4 h-4 mr-1" />
-            Back to Month
-          </button>
+        <div className="flex justify-center items-center mb-3">
           <div className="text-center font-light text-white/80">
             {format(zoomedDay, "EEEE, MMMM d, yyyy")}
           </div>
-          <div className="w-24"></div> {/* Empty spacer for alignment */}
         </div>
         
         {/* Removed hours header as per request */}
