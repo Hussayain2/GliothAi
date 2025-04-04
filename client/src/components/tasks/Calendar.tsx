@@ -375,12 +375,24 @@ export default function Calendar({ currentDate, view, getTasksForDate, isLoading
   
   // Render week view with morning and evening blocks for each day
   if (view === "week") {
-    const weekDays = calendarDays;
+    const weekDays = calendarDays.slice(0, 7); // Just get one week
 
     return (
       <div>
-        {/* Empty header space to match other views */}
-        <div className="h-6 mb-2"></div>
+        {/* Days of week header with dates - exactly like month view */}
+        <div className="grid grid-cols-7 gap-px mb-2">
+          {weekDays.map((day, index) => (
+            <div 
+              key={index} 
+              className={`text-center text-sm py-1 ${
+                isToday(day) ? 'text-white' : 'text-white/70'
+              }`}
+            >
+              <div className="text-xs font-medium">{format(day, "EEE")}</div>
+              <div className="text-lg font-light">{format(day, "d")}</div>
+            </div>
+          ))}
+        </div>
         
         {/* Morning blocks - first row */}
         <div className="grid grid-cols-7 gap-px rounded-lg overflow-hidden border border-white/5 bg-black mb-4">
@@ -400,23 +412,16 @@ export default function Calendar({ currentDate, view, getTasksForDate, isLoading
             return (
               <div 
                 key={`${day.toString()}-morning`} 
-                className={`h-24 border border-white/5 p-1.5 overflow-hidden ${
+                className={`h-24 aspect-square border border-white/5 p-1.5 overflow-hidden ${
                   !isCurrentMonth ? 'bg-black' : 'bg-zinc-950'
                 } ${isTodayDate ? 'bg-zinc-900 border-white/10' : ''} 
                 ${isMorningNow ? 'bg-zinc-800' : ''}
                 cursor-pointer hover:bg-zinc-900 transition-colors`}
                 onClick={() => onTimeBlockClick && onTimeBlockClick(day, 9)}
               >
-                {/* Day/Period indicator */}
-                <div className={`text-right text-xs mb-1.5 ${
-                  isCurrentMonth 
-                    ? isTodayDate 
-                      ? 'font-medium text-white' 
-                      : 'font-light text-white/70' 
-                    : 'font-light text-white/30'
-                }`}>
-                  <div>{format(day, "EEE d")}</div>
-                  <div className="text-white/50">Morning</div>
+                {/* Period indicator (Morning) */}
+                <div className={`text-right text-xs mb-1.5 font-light text-white/50`}>
+                  Morning
                 </div>
                 
                 {/* Events for this morning */}
@@ -454,22 +459,16 @@ export default function Calendar({ currentDate, view, getTasksForDate, isLoading
             return (
               <div 
                 key={`${day.toString()}-evening`} 
-                className={`h-24 border border-white/5 p-1.5 overflow-hidden ${
+                className={`h-24 aspect-square border border-white/5 p-1.5 overflow-hidden ${
                   !isCurrentMonth ? 'bg-black' : 'bg-zinc-950'
                 } ${isTodayDate ? 'bg-zinc-900 border-white/10' : ''} 
                 ${isEveningNow ? 'bg-zinc-800' : ''}
                 cursor-pointer hover:bg-zinc-900 transition-colors`}
                 onClick={() => onTimeBlockClick && onTimeBlockClick(day, 15)}
               >
-                {/* Period indicator */}
-                <div className={`text-right text-xs mb-1.5 ${
-                  isCurrentMonth 
-                    ? isTodayDate 
-                      ? 'font-medium text-white/90' 
-                      : 'font-light text-white/70' 
-                    : 'font-light text-white/30'
-                }`}>
-                  <div className="text-white/50">Evening</div>
+                {/* Period indicator (Evening) */}
+                <div className={`text-right text-xs mb-1.5 font-light text-white/50`}>
+                  Evening
                 </div>
                 
                 {/* Events for this evening */}
