@@ -35,6 +35,71 @@ import {
 
 export default function Landing() {
   const [activeBenefit, setActiveBenefit] = useState("workflow");
+  const [autoSwitchEnabled, setAutoSwitchEnabled] = useState(true);
+  
+  // Auto-switching tabs effect
+  useEffect(() => {
+    if (!autoSwitchEnabled) return;
+    
+    const switchInterval = 5000; // Switch tabs every 5 seconds
+    const tabs = ['ai', 'conversations', 'forms', 'tasks'];
+    
+    const intervalId = setInterval(() => {
+      // Find current active tab
+      const currentActive = document.querySelector('[data-tab].bg-white\\/10');
+      if (!currentActive) return;
+      
+      const currentTabId = currentActive.getAttribute('data-tab');
+      const currentIndex = tabs.indexOf(currentTabId);
+      const nextIndex = (currentIndex + 1) % tabs.length;
+      
+      // Get the next tab element
+      const nextTab = document.querySelector(`[data-tab="${tabs[nextIndex]}"]`);
+      if (!nextTab) return;
+      
+      // Reset all tabs
+      document.querySelectorAll('[data-tab]').forEach(tab => {
+        tab.classList.remove('bg-white/10', 'text-white');
+        tab.classList.add('text-white/60');
+      });
+      
+      // Activate next tab
+      nextTab.classList.add('bg-white/10', 'text-white');
+      nextTab.classList.remove('text-white/60');
+      
+      // Hide all content
+      document.querySelectorAll('[data-content]').forEach(content => {
+        content.classList.add('hidden');
+        content.classList.remove('animate-fadeIn');
+      });
+      
+      // Show next content with animation
+      const nextContent = tabs[nextIndex];
+      const contentEl = document.querySelector(`[data-content="${nextContent}"]`);
+      if (contentEl) {
+        contentEl.classList.remove('hidden');
+        contentEl.classList.add('animate-fadeIn');
+      }
+    }, switchInterval);
+    
+    // Pause auto-switching when user interacts with tabs
+    const tabElements = document.querySelectorAll('[data-tab]');
+    const handleTabClick = () => {
+      setAutoSwitchEnabled(false);
+      setTimeout(() => setAutoSwitchEnabled(true), 15000); // Resume after 15 seconds of inactivity
+    };
+    
+    tabElements.forEach(tab => {
+      tab.addEventListener('click', handleTabClick);
+    });
+    
+    return () => {
+      clearInterval(intervalId);
+      tabElements.forEach(tab => {
+        tab.removeEventListener('click', handleTabClick);
+      });
+    };
+  }, [autoSwitchEnabled]);
 
   return (
     <div className="min-h-screen bg-black text-white flex flex-col font-sans antialiased">
