@@ -567,7 +567,8 @@ export default function Tasks() {
               className="px-3 py-1.5 text-xs rounded-md bg-zinc-900 border border-white/5 hover:bg-zinc-800 transition-colors duration-200 text-white/60 hover:text-white/80"
               onClick={() => {
                 goToToday();
-                zoomOut(); // Also zoom out if we're in a zoomed day view
+                // Show today in day view
+                zoomIntoDay(new Date());
               }}
             >
               Today
