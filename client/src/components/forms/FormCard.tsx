@@ -137,98 +137,55 @@ export default function FormCard({ form, onEdit }: FormCardProps) {
   };
 
   return (
-    <div className="border border-white/5 rounded-lg hover:border-white/10 transition-all duration-200 overflow-hidden bg-black">
-      <div className="p-4">
-        <div className="flex items-center justify-between mb-3">
+    <div className="border border-white/5 rounded-lg hover:border-white/10 transition-all duration-200 overflow-hidden bg-gradient-to-b from-zinc-900 to-black">
+      <div className="p-5">
+        <div className="flex items-center justify-between mb-4">
           <div className="flex items-center">
-            {getFormIcon()}
-            <span className="font-light text-white/90">{form.title}</span>
+            <div className="bg-zinc-800/50 p-2 rounded-md mr-3">
+              {getFormIcon()}
+            </div>
+            <div>
+              <h3 className="font-medium text-white/90 text-base mb-0.5">{form.title}</h3>
+              <div className="flex items-center">
+                <span className="text-xs text-white/40">
+                  {format(new Date(form.updatedAt), "MMM d, yyyy")}
+                </span>
+                <span className="mx-2 text-white/20">•</span>
+                <span className="text-xs text-white/40">
+                  {form.isTemplate ? "Template" : form.type || "Form"}
+                </span>
+              </div>
+            </div>
           </div>
           {getStatusBadge()}
         </div>
-        <div className="space-y-1 text-sm">
-          {form.recipient && (
-            <div className="flex justify-between">
-              <span className="text-white/40">Client:</span>
-              <span className="text-white/80 font-light">{form.recipient}</span>
-            </div>
-          )}
-          
-          {form.amount && (
-            <div className="flex justify-between">
-              <span className="text-white/40">Amount:</span>
-              <span className="text-white/80 font-light">{form.amount}</span>
-            </div>
-          )}
-          
-          {form.isTemplate && (
-            <div className="flex justify-between">
-              <span className="text-white/40">Fields:</span>
-              <span className="text-white/80">5</span>
-            </div>
-          )}
-          
-          <div className="flex justify-between">
-            <span className="text-white/40">
-              {form.isTemplate ? "Last edited:" : "Date:"}
-            </span>
-            <span className="text-white/80">
-              {format(new Date(form.updatedAt), "MMM d, yyyy")}
-            </span>
+        
+        <div className="flex justify-between items-center mt-4 pt-4 border-t border-white/5">
+          <div className="space-x-2">
+            <button 
+              className="px-2.5 py-1.5 text-xs bg-zinc-800/50 text-white/70 rounded-md hover:bg-zinc-700/50 transition-colors inline-flex items-center"
+              onClick={() => onEdit ? onEdit(form) : setIsFormBuilderOpen(true)}
+            >
+              <FileEdit className="h-3.5 w-3.5 mr-1.5" />
+              Edit
+            </button>
+            
+            <button 
+              className="px-2.5 py-1.5 text-xs bg-zinc-800/50 text-white/70 rounded-md hover:bg-zinc-700/50 transition-colors inline-flex items-center"
+              title="Copy"
+            >
+              <Copy className="h-3.5 w-3.5 mr-1.5" />
+              {form.isTemplate ? "Use" : "Copy"}
+            </button>
           </div>
           
-          {form.isTemplate && (
-            <div className="flex justify-between">
-              <span className="text-white/40">Uses:</span>
-              <span className="text-white/80">12 times</span>
-            </div>
-          )}
-        </div>
-      </div>
-      <div className="border-t border-white/5 bg-zinc-950 px-4 py-3 flex justify-between items-center">
-        <span className="text-xs text-white/40">
-          {form.createdBy === "ai" ? "Created by Glioth AI" : `Updated ${getTimeAgo()}`}
-        </span>
-        <div className="flex space-x-2">
-          <button 
-            className="p-1 text-white/40 hover:text-white/70 transition-colors"
-            onClick={() => onEdit ? onEdit(form) : setIsFormBuilderOpen(true)}
-            title="Edit"
-          >
-            <FileEdit className="h-4 w-4" />
-          </button>
-          
-          {/* Share button - always visible if form has a shareable link */}
           {form.shareableLink && (
             <button 
-              className="p-1 text-white/40 hover:text-white/70 transition-colors"
               onClick={() => setIsShareDialogOpen(true)}
-              title="Share"
+              className="px-2.5 py-1.5 text-xs bg-zinc-800/50 text-white/70 rounded-md hover:bg-zinc-700/50 transition-colors inline-flex items-center"
             >
-              <Share2 className="h-4 w-4" />
-            </button>
-          )}
-          
-          {form.type === "invoice" ? (
-            <button 
-              className="p-1 text-white/40 hover:text-white/70 transition-colors"
-              title="Download"
-            >
-              <Download className="h-4 w-4" />
-            </button>
-          ) : form.isTemplate ? (
-            <button 
-              className="p-1 text-white/40 hover:text-white/70 transition-colors"
-              title="Clone"
-            >
-              <Copy className="h-4 w-4" />
-            </button>
-          ) : (
-            <button 
-              className="p-1 text-white/40 hover:text-white/70 transition-colors"
-              title="Open"
-            >
-              <ExternalLink className="h-4 w-4" />
+              <LinkIcon className="h-3.5 w-3.5 mr-1.5" />
+              Link
             </button>
           )}
         </div>

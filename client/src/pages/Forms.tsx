@@ -215,20 +215,19 @@ export default function Forms() {
               ))}
             </div>
           ) : forms && forms.length > 0 ? (
-            <div className="space-y-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
               {forms
                 // No need to filter here as the API is now handling it
                 // We're keeping this code for backwards compatibility with local filtering when needed
                 .map(form => (
-                  <div key={form.id} className="border border-white/5 rounded-lg bg-zinc-950/30 backdrop-blur-sm hover:bg-zinc-950/60 transition-all duration-200">
-                    <FormCard 
-                      form={form} 
-                      onEdit={() => {
-                        setSelectedTemplate(form);
-                        setFormBuilderVisible(true);
-                      }}
-                    />
-                  </div>
+                  <FormCard 
+                    key={form.id} 
+                    form={form} 
+                    onEdit={() => {
+                      setSelectedTemplate(form);
+                      setFormBuilderVisible(true);
+                    }}
+                  />
                 ))
               }
             </div>
