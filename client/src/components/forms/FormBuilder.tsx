@@ -22,7 +22,7 @@ import { useForms } from "@/hooks/useForms";
 import { useToast } from "@/hooks/use-toast";
 
 interface FormBuilderProps {
-  initialForm?: Form;
+  initialForm?: Partial<Form> | null;
   onSave?: (form: any) => void;
   onCancel?: () => void;
 }

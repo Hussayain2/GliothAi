@@ -20,9 +20,9 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 interface TemplateGalleryProps {
-  forms: Form[];
+  forms: Form[] | undefined;
   isLoading: boolean;
-  onUseTemplate: (template: Form) => void;
+  onUseTemplate: (template: any) => void;
   onCreateTemplate: () => void;
 }
 
@@ -515,9 +515,9 @@ export default function TemplateGallery({
         </TabsList>
         
         <TabsContent value="my-templates" className="border-none p-0 mt-4">
-          {forms.filter(form => form.isTemplate).length > 0 ? (
+          {forms && forms.filter(form => form.isTemplate).length > 0 ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              {forms
+              {forms && forms
                 .filter(form => form.isTemplate)
                 .map((template) => (
                   <div 

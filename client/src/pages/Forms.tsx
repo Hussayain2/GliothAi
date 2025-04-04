@@ -97,9 +97,12 @@ export default function Forms() {
   };
   
   const handleCreateNew = () => {
-    if (activeType === "template") {
-      // Go straight to form builder for template
+    if (activeType === "all") {
+      // Go straight to form builder for new document
       setFormBuilderVisible(true);
+    } else if (activeType === "template") {
+      // Show template gallery for templates tab
+      setFormTemplateVisible(true);
     } else {
       // Use template gallery for other form types
       setFormTemplateVisible(true);
@@ -169,7 +172,7 @@ export default function Forms() {
               onClick={handleCreateNew}
             >
               <Plus className="h-3.5 w-3.5" />
-              Create New
+              {activeType === 'all' ? 'Create New' : activeType === 'template' ? 'Browse Templates' : 'Create New'}
             </button>
           </div>
         </div>
@@ -248,7 +251,9 @@ export default function Forms() {
                   onClick={handleCreateNew}
                 >
                   <Plus className="h-3.5 w-3.5 mr-1" />
-                  Create Document
+                  {activeType === 'all' 
+                    ? 'Create Document' 
+                    : 'Browse Template Library'}
                 </button>
               </div>
             </div>
