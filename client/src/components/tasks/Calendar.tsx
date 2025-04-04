@@ -251,7 +251,7 @@ export default function Calendar({ currentDate, view, getTasksForDate, isLoading
     );
   }
 
-  // Render day view (hourly timeline)
+  // Render day view (hourly timeline with grid style)
   if (view === "day") {
     const timeSlots = generateTimeSlots();
     const dayTasks = getTasksByHour(currentDate);
@@ -262,131 +262,103 @@ export default function Calendar({ currentDate, view, getTasksForDate, isLoading
           {format(currentDate, "EEEE, MMMM d, yyyy")}
         </div>
         
-        {/* Time slots */}
-        <div className="relative border rounded-lg overflow-hidden border-white/5 bg-zinc-950 min-h-[600px]">
-          <div className="absolute top-0 left-0 w-16 h-full border-r border-white/5 bg-black/20 flex flex-col text-xs">
-            {timeSlots.map((time, index) => (
+        {/* Day header */}
+        <div className="grid grid-cols-1 gap-px mb-2">
+          <div className="text-xs font-light text-white/50 text-center">{format(currentDate, "EEEE")}</div>
+        </div>
+        
+        {/* Time slots grid */}
+        <div className="grid grid-cols-1 gap-px rounded-lg overflow-hidden border border-white/5 bg-black">
+          {timeSlots.map((time, index) => {
+            const hour = 7 + index;
+            const isDraggedOver = isDragging && 
+              dragStartHour !== null && 
+              hour >= Math.min(dragStartHour, dragEndHour || dragStartHour) && 
+              hour <= Math.max(dragStartHour, dragEndHour || dragStartHour);
+            
+            // Find tasks for this hour
+            const tasksInHour = dayTasks.filter(task => {
+              if (!task.startTime) return false;
+              const taskHour = getHours(new Date(task.startTime));
+              return taskHour === hour;
+            });
+            
+            return (
               <div 
                 key={index} 
-                className="h-16 flex items-start justify-center pt-1 border-b border-white/5 text-white/50"
-              >
-                {format(time, "h a")}
-              </div>
-            ))}
-          </div>
-          
-          {/* Hour lines */}
-          <div className="absolute left-16 right-0 top-0 h-full">
-            {timeSlots.map((time, index) => {
-              const hour = 7 + index;
-              const isDraggedOver = isDragging && 
-                dragStartHour !== null && 
-                hour >= Math.min(dragStartHour, dragEndHour || dragStartHour) && 
-                hour <= Math.max(dragStartHour, dragEndHour || dragStartHour);
-              
-              return (
-                <div 
-                  key={index} 
-                  className={`h-16 border-b border-white/5 cursor-pointer transition-colors
-                    ${isDraggedOver ? 'bg-white/10' : 'hover:bg-white/5'}`}
-                  onClick={() => onTimeBlockClick && onTimeBlockClick(currentDate, hour)}
-                  onMouseDown={() => {
-                    setIsDragging(true);
-                    setDragStartHour(hour);
+                className={`h-24 border border-white/5 relative cursor-pointer transition-colors
+                  ${isDraggedOver ? 'bg-white/10' : 'bg-zinc-950 hover:bg-zinc-900'}`}
+                onClick={() => onTimeBlockClick && onTimeBlockClick(currentDate, hour)}
+                onMouseDown={() => {
+                  setIsDragging(true);
+                  setDragStartHour(hour);
+                  setDragEndHour(hour);
+                }}
+                onMouseOver={() => {
+                  if (isDragging) {
                     setDragEndHour(hour);
-                  }}
-                  onMouseOver={() => {
-                    if (isDragging) {
-                      setDragEndHour(hour);
-                    }
-                  }}
-                  onMouseUp={() => {
-                    if (isDragging && dragStartHour !== null && dragEndHour !== null) {
-                      // Get start and end hours in the correct order
-                      const startHour = Math.min(dragStartHour, dragEndHour);
-                      const endHour = Math.max(dragStartHour, dragEndHour);
+                  }
+                }}
+                onMouseUp={() => {
+                  if (isDragging && dragStartHour !== null && dragEndHour !== null) {
+                    // Get start and end hours in the correct order
+                    const startHour = Math.min(dragStartHour, dragEndHour);
+                    const endHour = Math.max(dragStartHour, dragEndHour);
+                    
+                    if (onTimeBlockClick) {
+                      const date = new Date(currentDate);
+                      date.setHours(startHour);
+                      date.setMinutes(0);
                       
-                      // Call the click handler with the date and selected time range
-                      // We'll use the start hour for the time, but also provide the duration
-                      if (onTimeBlockClick) {
-                        const date = new Date(currentDate);
-                        date.setHours(startHour);
-                        date.setMinutes(0);
-                        
-                        // Open task dialog with the selected time range
-                        onTimeBlockClick(date, startHour);
-                        
-                        // Reset drag state
-                        setIsDragging(false);
-                        setDragStartHour(null);
-                        setDragEndHour(null);
-                      }
+                      // Open task dialog with the selected time range
+                      onTimeBlockClick(date, startHour);
+                      
+                      // Reset drag state
+                      setIsDragging(false);
+                      setDragStartHour(null);
+                      setDragEndHour(null);
                     }
-                  }}
-                />
-              );
-            })}
-            
-            {/* Current time indicator */}
-            {isSameDay(currentDate, new Date()) && (
-              <div 
-                className="absolute left-0 right-0 border-t border-red-500 z-10"
-                style={{ 
-                  top: `${Math.max(0, (getHours(new Date()) - 7) * 64 + getMinutes(new Date()) * (64/60))}px` 
+                  }
                 }}
               >
-                <div className="absolute -top-1.5 -left-2 w-3 h-3 rounded-full bg-red-500" />
-                <div className="absolute -top-3.5 left-2 text-xs text-red-400">
-                  {format(new Date(), "h:mm a")}
+                {/* Hour label */}
+                <div className="text-xs text-white/50 absolute top-1 left-2">
+                  {format(time, "h:mm a")}
                 </div>
-              </div>
-            )}
-            
-            {/* Events */}
-            {dayTasks.map(task => {
-              if (!task.startTime) {
-                // Tasks without times go at the top
-                return (
-                  <div 
-                    key={task.id} 
-                    className="absolute left-4 right-4 top-2 z-10"
-                  >
-                    {renderEvent(task)}
+                
+                {/* Tasks for this hour */}
+                <div className="mt-6 px-2 space-y-1 overflow-y-auto max-h-[70%]">
+                  {tasksInHour.map(task => {
+                    // Determine color based on priority
+                    let colorClass = "bg-zinc-900 border-white/10 text-white/80";
+                    if (task.priority === "high") {
+                      colorClass = "bg-zinc-900 border-yellow-500/30 text-white/90";
+                    } else if (task.priority === "low") {
+                      colorClass = "bg-zinc-900 border-blue-500/20 text-white/70";
+                    }
+                    
+                    return renderEvent(task, colorClass, true);
+                  })}
+                </div>
+                
+                {/* Current time indicator */}
+                {isSameDay(currentDate, new Date()) && getHours(new Date()) === hour && (
+                  <div className="absolute left-0 right-0 border-t border-red-500 z-10" 
+                    style={{ 
+                      top: `${Math.min(getMinutes(new Date()) * (96/60), 96)}px` 
+                    }}>
+                    <div className="absolute -top-1.5 -left-1 w-2 h-2 rounded-full bg-red-500" />
                   </div>
-                );
-              }
-              
-              // Calculate position based on time
-              const { top, height } = getEventPosition(task);
-              
-              // Determine color based on priority
-              let colorClass = "bg-zinc-800 border-white/10 text-white/80";
-              if (task.priority === "high") {
-                colorClass = "bg-zinc-800 border-yellow-500/50 text-white/90";
-              } else if (task.priority === "low") {
-                colorClass = "bg-zinc-800 border-blue-500/30 text-white/70";
-              }
-              
-              return (
-                <div 
-                  key={task.id} 
-                  className="absolute left-4 right-4 z-10"
-                  style={{ 
-                    top: `${top * (64/60)}px`,
-                    height: `${Math.min(height * (64/60), 300)}px`
-                  }}
-                >
-                  {renderEvent(task, colorClass)}
-                </div>
-              );
-            })}
-          </div>
+                )}
+              </div>
+            );
+          })}
         </div>
       </div>
     );
   }
   
-  // Render week view
+  // Render week view with consistent grid styling
   if (view === "week") {
     const weekDays = calendarDays;
 
@@ -407,8 +379,8 @@ export default function Calendar({ currentDate, view, getTasksForDate, isLoading
           ))}
         </div>
         
-        {/* Week days grid */}
-        <div className="grid grid-cols-7 gap-2 rounded-lg overflow-hidden">
+        {/* Week days grid - styled to match month view */}
+        <div className="grid grid-cols-7 gap-px rounded-lg overflow-hidden border border-white/5 bg-black">
           {weekDays.map((day, index) => {
             const dayTasks = getTasksForDate(day);
             const isTodayDate = isToday(day);
@@ -416,18 +388,23 @@ export default function Calendar({ currentDate, view, getTasksForDate, isLoading
             return (
               <div 
                 key={day.toString()} 
-                className={`rounded-md border border-white/5 p-2 overflow-y-auto h-48 cursor-pointer
+                className={`border border-white/5 p-2 overflow-y-auto min-h-[250px] cursor-pointer
                   ${isTodayDate ? 'bg-zinc-900 border-white/10' : 'bg-zinc-950'} 
-                  hover:bg-zinc-800 transition-colors`}
+                  hover:bg-zinc-900 transition-colors`}
                 onClick={() => onTimeBlockClick && onTimeBlockClick(day, 9)}
               >
+                {/* Day date - small indicator at the top right */}
+                <div className="text-right text-xs mb-2 font-light text-white/70">
+                  {format(day, "eee d")}
+                </div>
+                
                 {/* Events for this day */}
                 {dayTasks.length === 0 ? (
-                  <div className="h-full flex items-center justify-center text-xs text-white/30">
+                  <div className="h-[80%] flex items-center justify-center text-xs text-white/30">
                     No events
                   </div>
                 ) : (
-                  <div className="space-y-1">
+                  <div className="space-y-1.5">
                     {dayTasks.map(task => {
                       // Show compact times
                       let timeLabel = "";
@@ -446,11 +423,12 @@ export default function Calendar({ currentDate, view, getTasksForDate, isLoading
                         colorClass = "bg-zinc-900 border-blue-500/20 text-white/70";
                       }
                       
+                      // For week view, we can show slightly more details than month view
                       return (
-                        <div key={task.id} className={`px-1.5 py-1 rounded border-l-2 text-xs ${colorClass}`}>
-                          <div className="truncate text-white/90">{task.title}</div>
+                        <div key={task.id} className={`px-2 py-1.5 rounded border-l-2 text-xs ${colorClass}`}>
+                          <div className="truncate text-white/90 font-medium">{task.title}</div>
                           {timeLabel && (
-                            <div className="flex items-center text-white/60 text-[10px] mt-0.5">
+                            <div className="flex items-center text-white/60 text-[10px] mt-1">
                               <Clock className="h-2.5 w-2.5 mr-1" />
                               {timeLabel}
                             </div>

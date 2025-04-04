@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, ReactNode } from "react";
 import { Form } from "@shared/schema";
 import { 
   Layout, 
@@ -19,6 +19,19 @@ import { useToast } from "@/hooks/use-toast";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
+// Define template interfaces to fix type errors
+interface SystemTemplate {
+  id: string;
+  title: string;
+  type: string;
+  description: string;
+  category: string;
+  icon: ReactNode;
+}
+
+// Union type for all possible template types
+type TemplateType = Form | SystemTemplate;
+
 interface TemplateGalleryProps {
   forms: Form[] | undefined;
   isLoading: boolean;
@@ -33,7 +46,7 @@ export default function TemplateGallery({
   onCreateTemplate 
 }: TemplateGalleryProps) {
   const { toast } = useToast();
-  const [selectedTemplate, setSelectedTemplate] = useState<Form | null>(null);
+  const [selectedTemplate, setSelectedTemplate] = useState<TemplateType | null>(null);
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
   
   const templatesFromLibrary = [
