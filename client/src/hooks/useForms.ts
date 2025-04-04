@@ -18,14 +18,26 @@ export function useForms() {
     return {};
   };
   
+  // Helper to transform forms coming from the API to handle snake_case to camelCase conversion
+  const transformForms = (forms: any[]): Form[] => {
+    return forms.map(form => ({
+      ...form,
+      // Ensure isTemplate gets populated properly from is_template
+      isTemplate: form.isTemplate || form.is_template || false
+    }));
+  };
+  
   // Fetch forms based on active type
   const { 
-    data: forms, 
+    data: rawForms, 
     isLoading, 
     error 
-  } = useQuery<Form[]>({
+  } = useQuery<any[]>({
     queryKey: ['/api/forms', getQueryParams()],
   });
+  
+  // Apply transformation to handle snake_case to camelCase conversion
+  const forms = rawForms ? transformForms(rawForms) : undefined;
   
   // Mutation for creating a form
   const createFormMutation = useMutation({

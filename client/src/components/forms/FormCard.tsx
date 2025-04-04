@@ -40,6 +40,7 @@ export default function FormCard({ form }: FormCardProps) {
   const formSchema = insertFormSchema.extend({
     title: z.string().min(1, "Title is required"),
     formType: z.string(),
+    isTemplate: z.boolean().default(false),
     // Convert to match the content field in database which expects Json
     content: z.string().optional().transform(val => val ? JSON.stringify({ text: val }) : JSON.stringify({})),
   });
@@ -64,6 +65,7 @@ export default function FormCard({ form }: FormCardProps) {
     defaultValues: {
       title: form.title,
       formType: form.type,
+      isTemplate: form.isTemplate || false,
       content: getContentString(),
     },
   });
@@ -73,6 +75,7 @@ export default function FormCard({ form }: FormCardProps) {
     updateForm(form.id, {
       title: values.title,
       type: values.formType, // Use formType value as the type field
+      isTemplate: values.isTemplate, // Include isTemplate field
       content: values.content as any, // Type will be correct after transform
       status: form.status || "draft",
     });
@@ -80,6 +83,7 @@ export default function FormCard({ form }: FormCardProps) {
     editForm.reset({
       title: values.title,
       formType: values.formType,
+      isTemplate: values.isTemplate,
       content: getContentString(),
     });
   };
@@ -307,6 +311,31 @@ export default function FormCard({ form }: FormCardProps) {
                         />
                       </FormControl>
                       <FormMessage className="text-red-400" />
+                    </FormItem>
+                  )}
+                />
+                
+                <FormField
+                  control={editForm.control}
+                  name="isTemplate"
+                  render={({ field }) => (
+                    <FormItem className="flex flex-row items-start space-x-3 space-y-0 rounded-md border border-white/10 p-4">
+                      <FormControl>
+                        <input
+                          type="checkbox"
+                          checked={field.value}
+                          onChange={field.onChange}
+                          className="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                        />
+                      </FormControl>
+                      <div className="space-y-1 leading-none">
+                        <FormLabel className="text-white/70">
+                          Save as template
+                        </FormLabel>
+                        <p className="text-sm text-white/50">
+                          Templates can be reused to create new forms quickly
+                        </p>
+                      </div>
                     </FormItem>
                   )}
                 />

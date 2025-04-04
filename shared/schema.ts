@@ -120,7 +120,7 @@ export const forms = pgTable("forms", {
   amount: text("amount"),
   createdAt: timestamp("created_at").notNull().defaultNow(),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
-  isTemplate: boolean("is_template").default(false),
+  isTemplate: boolean("is_template").default(false), // Ensure this matches actual DB column name
   createdBy: text("created_by").default("user"), // 'user' or 'ai'
   templateId: integer("template_id").references(() => forms.id), // For forms created from a template
   shareableLink: text("shareable_link"), // Unique link for sharing the form
