@@ -90,13 +90,13 @@ export default function FormCard({ form, onEdit }: FormCardProps) {
   const getStatusBadge = () => {
     switch (form.status) {
       case "paid":
-        return <span className="inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-light bg-zinc-900 text-white/70 border border-white/5">Paid</span>;
+        return <span className="inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-light text-white/60 border border-white/10">Paid</span>;
       case "draft":
-        return <span className="inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-light bg-zinc-950 text-white/50 border border-white/5">Draft</span>;
+        return <span className="inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-light text-white/50 border border-white/10">Draft</span>;
       case "sent":
-        return <span className="inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-light bg-zinc-900 text-white/70 border border-white/5">Sent</span>;
+        return <span className="inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-light text-white/60 border border-white/10">Sent</span>;
       case "template":
-        return <span className="inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-light bg-zinc-900 text-white/70 border border-white/5">Template</span>;
+        return <span className="inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-light text-white/60 border border-white/10">Template</span>;
       default:
         return null;
     }
@@ -104,9 +104,9 @@ export default function FormCard({ form, onEdit }: FormCardProps) {
   
   const getFormIcon = () => {
     if (form.type === "invoice") {
-      return <FileText className="h-5 w-5 text-white/50 mr-1.5" />;
+      return <FileText className="h-4 w-4 text-white/60 opacity-70" />;
     } else {
-      return <FileText className="h-5 w-5 text-white/50 mr-1.5" />;
+      return <FileText className="h-4 w-4 text-white/60 opacity-70" />;
     }
   };
   
@@ -137,15 +137,15 @@ export default function FormCard({ form, onEdit }: FormCardProps) {
   };
 
   return (
-    <div className="border border-white/5 rounded-lg hover:border-white/10 transition-all duration-200 overflow-hidden bg-gradient-to-b from-zinc-900 to-black">
+    <div className="border border-white/5 rounded-lg hover:border-white/10 transition-all duration-200 overflow-hidden bg-zinc-950">
       <div className="p-5">
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center">
-            <div className="bg-zinc-800/50 p-2 rounded-md mr-3">
+            <div className="bg-white/5 p-2 rounded-md mr-3">
               {getFormIcon()}
             </div>
             <div>
-              <h3 className="font-medium text-white/90 text-base mb-0.5">{form.title}</h3>
+              <h3 className="font-light text-white/90 text-base mb-0.5">{form.title}</h3>
               <div className="flex items-center">
                 <span className="text-xs text-white/40">
                   {format(new Date(form.updatedAt), "MMM d, yyyy")}
@@ -162,19 +162,19 @@ export default function FormCard({ form, onEdit }: FormCardProps) {
         
         <div className="flex justify-between items-center mt-4 pt-4 border-t border-white/5">
           <button 
-            className="px-2.5 py-1.5 text-xs bg-zinc-800/50 text-white/70 rounded-md hover:bg-zinc-700/50 transition-colors inline-flex items-center"
+            className="px-2.5 py-1.5 text-xs text-white/60 hover:bg-white/5 hover:text-white/80 rounded-md transition-colors inline-flex items-center"
             onClick={() => onEdit ? onEdit(form) : setIsFormBuilderOpen(true)}
           >
-            <FileEdit className="h-3.5 w-3.5 mr-1.5" />
+            <FileEdit className="h-3.5 w-3.5 mr-1.5 opacity-70" />
             Edit
           </button>
           
           {form.shareableLink && (
             <button 
               onClick={() => setIsShareDialogOpen(true)}
-              className="px-2.5 py-1.5 text-xs bg-zinc-800/50 text-white/70 rounded-md hover:bg-zinc-700/50 transition-colors inline-flex items-center"
+              className="px-2.5 py-1.5 text-xs text-white/60 hover:bg-white/5 hover:text-white/80 rounded-md transition-colors inline-flex items-center"
             >
-              <LinkIcon className="h-3.5 w-3.5 mr-1.5" />
+              <LinkIcon className="h-3.5 w-3.5 mr-1.5 opacity-70" />
               Link
             </button>
           )}
