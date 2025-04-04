@@ -111,17 +111,7 @@ export default function Forms() {
     // Refresh form list would happen automatically via react-query
   };
 
-  // Render different views based on state
-  if (formBuilderVisible) {
-    return (
-      <FormBuilder 
-        initialForm={selectedTemplate} 
-        onSave={handleFormSave}
-        onCancel={() => setFormBuilderVisible(false)}
-      />
-    );
-  }
-  
+  // Template gallery view
   if (formTemplateVisible) {
     return (
       <div className="h-full flex flex-col bg-black text-white">
@@ -179,9 +169,15 @@ export default function Forms() {
         {/* Tabs */}
         <FormTabs activeTab={activeType} onTabChange={setActiveType} />
         
-        {/* Document list */}
+        {/* Form Builder or Document List */}
         <div className="flex-1 overflow-y-auto p-4">
-          {isLoading ? (
+          {formBuilderVisible ? (
+            <FormBuilder 
+              initialForm={selectedTemplate} 
+              onSave={handleFormSave}
+              onCancel={() => setFormBuilderVisible(false)}
+            />
+          ) : isLoading ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
               {[1, 2, 3].map(i => (
                 <div key={i} className="border border-white/5 rounded-lg overflow-hidden bg-black">
