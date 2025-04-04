@@ -221,12 +221,8 @@ export default function Forms() {
           ) : forms && forms.length > 0 ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
               {forms
-                .filter(form => {
-                  // Filter based on activeType
-                  if (activeType === 'all') return true;
-                  if (activeType === 'template') return form.isTemplate;
-                  return form.type === activeType;
-                })
+                // No need to filter here as the API is now handling it
+                // We're keeping this code for backwards compatibility with local filtering when needed
                 .map(form => (
                   <FormCard key={form.id} form={form} />
                 ))

@@ -10,8 +10,12 @@ export function useForms() {
   const [activeType, setActiveType] = useState<FormType>("all");
   const queryClient = useQueryClient();
   
-  // Get the type param for API calls
-  const getTypeParam = () => activeType === "all" ? undefined : activeType;
+  // Get the query params for API calls
+  const getQueryParams = () => {
+    if (activeType === "all") return { isTemplate: 'false' };
+    if (activeType === "template") return { isTemplate: 'true' };
+    return { type: activeType };
+  };
   
   // Fetch forms based on active type
   const { 
@@ -19,7 +23,7 @@ export function useForms() {
     isLoading, 
     error 
   } = useQuery<Form[]>({
-    queryKey: ['/api/forms', { type: getTypeParam() }],
+    queryKey: ['/api/forms', getQueryParams()],
   });
   
   // Mutation for creating a form
@@ -27,7 +31,7 @@ export function useForms() {
     mutationFn: async (form: InsertForm) => {
       // Handle blocks field
       if (form.blocks && typeof form.blocks !== 'string') {
-        form.blocks = JSON.stringify(form.blocks);
+        form.blocks = JSON.stringify(form.blocks as any);
       }
       
       const response = await apiRequest('POST', '/api/forms', form);
@@ -43,7 +47,7 @@ export function useForms() {
     mutationFn: async ({ id, updates }: { id: number, updates: Partial<Form> }) => {
       // Handle blocks field
       if (updates.blocks && typeof updates.blocks !== 'string') {
-        updates.blocks = JSON.stringify(updates.blocks);
+        updates.blocks = JSON.stringify(updates.blocks as any);
       }
       
       const response = await apiRequest('PATCH', `/api/forms/${id}`, updates);
@@ -89,7 +93,7 @@ export function useForms() {
     
     try {
       // Handle both string and object formats
-      const blocksStr = typeof form.blocks === 'string' ? form.blocks : JSON.stringify(form.blocks);
+      const blocksStr = typeof form.blocks === 'string' ? form.blocks : JSON.stringify(form.blocks as any);
       return JSON.parse(blocksStr);
     } catch (error) {
       console.error("Error parsing form blocks:", error);

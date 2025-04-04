@@ -2,6 +2,9 @@ import type { Express, Request, Response } from "express";
 import type { Session } from "express-session";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
+import { db } from "./db";
+import { and, eq, desc } from "drizzle-orm";
+import * as schema from "@shared/schema";
 import { z } from "zod";
 import { 
   insertConversationSchema, 
@@ -409,7 +412,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
     // Get the current user ID from the session or default to 1 for demonstration
     const userId = (req.session && req.session.userId) ? req.session.userId : 1;
     const type = req.query.type as string | undefined;
+    const isTemplate = req.query.isTemplate === 'true';
     
+    // If isTemplate is specified, use that instead of type
+    if (req.query.isTemplate !== undefined) {
+      const forms = await db.select()
+        .from(schema.forms)
+        .where(and(
+          eq(schema.forms.userId, userId),
+          eq(schema.forms.isTemplate, isTemplate)
+        ))
+        .orderBy(desc(schema.forms.updatedAt))
+        .execute();
+      
+      return res.json(forms);
+    }
+    
+    // Otherwise use regular type-based filtering
     const forms = await storage.getForms(userId, type);
     res.json(forms);
   });
