@@ -87,8 +87,8 @@ export default function Sidebar() {
             <div className="flex items-center px-3 py-2 text-white/60 hover:text-white/80 hover:bg-white/5 transition-colors duration-200 cursor-pointer rounded-md">
               <Sparkles className="h-4 w-4 mr-2.5 opacity-70" />
               <div className="flex-1 min-w-0">
-                <div className="text-sm truncate">AI Chat</div>
-                <div className="text-xs text-white/40">5m ago</div>
+                <div className="text-sm truncate">Data analysis question</div>
+                <div className="text-xs text-white/40 truncate">How to visualize results?</div>
               </div>
             </div>
           </Link>
@@ -99,7 +99,7 @@ export default function Sidebar() {
               <MessageSquare className="h-4 w-4 mr-2.5 opacity-70" />
               <div className="flex-1 min-w-0">
                 <div className="text-sm truncate">Marketing Team</div>
-                <div className="text-xs text-white/40">10m ago</div>
+                <div className="text-xs text-white/40 truncate">New campaign draft</div>
               </div>
             </div>
           </Link>
@@ -110,7 +110,7 @@ export default function Sidebar() {
               <FileText className="h-4 w-4 mr-2.5 opacity-70" />
               <div className="flex-1 min-w-0">
                 <div className="text-sm truncate">Feedback Survey</div>
-                <div className="text-xs text-white/40">1h ago</div>
+                <div className="text-xs text-white/40 truncate">5 new responses</div>
               </div>
             </div>
           </Link>
@@ -121,7 +121,7 @@ export default function Sidebar() {
               <Calendar className="h-4 w-4 mr-2.5 opacity-70" />
               <div className="flex-1 min-w-0">
                 <div className="text-sm truncate">Team meeting</div>
-                <div className="text-xs text-white/40">2:00 PM today</div>
+                <div className="text-xs text-white/40 truncate">Today at 2:00 PM</div>
               </div>
             </div>
           </Link>
