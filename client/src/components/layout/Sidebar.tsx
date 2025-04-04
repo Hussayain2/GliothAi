@@ -26,7 +26,7 @@ export default function Sidebar() {
       {/* Logo and app name */}
       <div className="p-5">
         <div className="flex items-center">
-          <span className="text-xl glioth-logo">Glioth</span>
+          <span className="text-xl glioth-logo">Assistant</span>
         </div>
         <div className="text-xs text-white/40 mt-1">AI Interface</div>
       </div>

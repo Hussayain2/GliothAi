@@ -158,16 +158,16 @@ export default function Landing() {
         <div className="max-w-3xl mx-auto px-5 relative z-10">
           {/* Ultra-minimalist heading with benefits as revolving text - Scale AI style */}
           <h1 className="text-4xl sm:text-5xl font-light tracking-tight text-center leading-[1.1] mb-8 text-white">
-            <span className="glioth-logo">Glioth</span> <span className="text-white/80">
+            <span className="text-white/80">
               <TypeAnimation
                 sequence={[
-                  'save time with intelligent workflow',
+                  'Save time with intelligent workflow',
                   2000,
-                  'reduce errors with AI assistance',
+                  'Reduce errors with AI assistance',
                   2000,
-                  'streamline clinical communications',
+                  'Streamline clinical communications',
                   2000,
-                  'optimize resource allocation',
+                  'Optimize resource allocation',
                   2000,
                   'HIPAA-compliant documentation',
                   2000,
@@ -181,7 +181,7 @@ export default function Landing() {
           
           {/* Clean, crisp description - ChatGPT style */}
           <p className="text-sm md:text-base text-center text-white/60 max-w-xl mx-auto mb-10 leading-relaxed font-light">
-            Not a tool powered by AI, but the AI interface itself. Glioth streamlines clinical workflows through natural conversation.
+            Not a tool powered by AI, but the AI interface itself. Our platform streamlines clinical workflows through natural conversation.
           </p>
           
           {/* ChatGPT-inspired action buttons - exact style match */}
@@ -190,7 +190,7 @@ export default function Landing() {
               <Button 
                 className="w-full sm:w-auto h-10 px-4 bg-white text-black hover:bg-white/95 border-0 rounded-md transition-colors"
               >
-                <span className="font-normal text-sm">Try Glioth</span>
+                <span className="font-normal text-sm">Try it now</span>
               </Button>
             </Link>
             <a 
@@ -303,7 +303,7 @@ export default function Landing() {
                 <div className="w-3 h-3 rounded-full bg-white/10"></div>
                 <div className="w-3 h-3 rounded-full bg-white/10"></div>
               </div>
-              <div className="text-xs text-white/40 font-extralight">glioth.ai/assistant</div>
+              <div className="text-xs text-white/40 font-extralight">ai-interface.app/assistant</div>
               <div className="w-4"></div>
             </div>
             
@@ -314,9 +314,9 @@ export default function Landing() {
                 {/* Logo and app name */}
                 <div className="p-2 mb-2">
                   <div className="flex items-center">
-                    <span className="text-xl text-white font-light">Glioth</span>
+                    <span className="text-xl text-white font-light">AI Interface</span>
                   </div>
-                  <div className="text-xs text-white/40 mt-1">AI Interface</div>
+                  <div className="text-xs text-white/40 mt-1">Business Suite</div>
                 </div>
                 
                 <div className="space-y-1">
@@ -462,7 +462,7 @@ export default function Landing() {
                     </div>
                     
                     <div className="flex items-start gap-4 mb-4">
-                      <div className="w-8 h-8 rounded-full bg-white/5 flex items-center justify-center text-xs text-white/90 border border-white/10">G</div>
+                      <div className="w-8 h-8 rounded-full bg-white/5 flex items-center justify-center text-xs text-white/90 border border-white/10">A</div>
                       <div className="flex-1">
                         <div className="max-w-3xl p-4 bg-zinc-900 border border-white/5 rounded-lg rounded-tl-none text-white/90">
                           <p className="leading-relaxed font-light">I'll help you create and send an invoice to ABC Corp. I found these details in your records:</p>
@@ -503,7 +503,7 @@ export default function Landing() {
                   <div className="relative">
                     <input 
                       type="text" 
-                      placeholder="Message Glioth..."
+                      placeholder="Message AI Assistant..."
                       className="w-full bg-zinc-900 border border-white/5 rounded-lg py-3 px-4 text-white focus:outline-none focus:border-white/20 placeholder:text-white/30 font-light"
                     />
                     <div className="absolute right-3 top-1/2 -translate-y-1/2 text-white/40">
@@ -1015,7 +1015,7 @@ export default function Landing() {
                 </div>
                 
                 <h3 className="text-xl font-light mb-4 text-white">
-                  Glioth Intelligence
+                  AI Intelligence
                 </h3>
                 
                 <p className="text-white/60 mb-6 leading-relaxed font-light">
@@ -1194,7 +1194,7 @@ export default function Landing() {
         <div className="max-w-7xl mx-auto px-6 relative z-10">
           <div className="text-center mb-16">
             <h2 className="text-3xl sm:text-4xl md:text-5xl font-light mb-6 text-white">
-              See how Glioth benefits your practice
+              See how our platform benefits your practice
             </h2>
             <p className="text-lg text-white/60 max-w-2xl mx-auto font-light">
               Explore real-world use cases and benefits for clinical operations
@@ -1243,7 +1243,7 @@ export default function Landing() {
                         <span className="text-sm text-white/80">Automated Task Prioritization</span>
                       </div>
                       <p className="text-sm text-white/60 font-light">
-                        Glioth automatically prioritizes tasks based on urgency, staff availability, and clinical importance.
+                        Our platform automatically prioritizes tasks based on urgency, staff availability, and clinical importance.
                       </p>
                     </div>
                     
@@ -1276,7 +1276,7 @@ export default function Landing() {
                   <div className="flex-1 space-y-4 overflow-hidden">
                     <div className="bg-zinc-900/80 p-3 rounded-md border border-white/5">
                       <div className="flex items-start">
-                        <div className="w-7 h-7 rounded-full bg-white/5 flex items-center justify-center text-xs text-white/90 border border-white/10 mr-3 mt-1">G</div>
+                        <div className="w-7 h-7 rounded-full bg-white/5 flex items-center justify-center text-xs text-white/90 border border-white/10 mr-3 mt-1">A</div>
                         <div className="flex-1">
                           <p className="text-sm text-white/80 font-light">
                             Hello Rebecca, I noticed your upcoming appointment with Dr. Miller. Would you like to complete your pre-visit forms now?
@@ -1293,7 +1293,7 @@ export default function Landing() {
                     
                     <div className="bg-zinc-900/80 p-3 rounded-md border border-white/5">
                       <div className="flex items-start">
-                        <div className="w-7 h-7 rounded-full bg-white/5 flex items-center justify-center text-xs text-white/90 border border-white/10 mr-3 mt-1">G</div>
+                        <div className="w-7 h-7 rounded-full bg-white/5 flex items-center justify-center text-xs text-white/90 border border-white/10 mr-3 mt-1">A</div>
                         <div className="flex-1">
                           <p className="text-sm text-white/80 font-light">
                             Great! I've sent the forms to your email and they're also available in your patient portal. Is there anything else I can help with?
@@ -1479,7 +1479,7 @@ export default function Landing() {
                     
                     <div className="bg-zinc-900/50 p-4 rounded-md border border-white/5">
                       <p className="text-xs text-white/60 italic">
-                        "Glioth maintains BAA agreements and ensures all systems are continuously updated to meet and exceed HIPAA Security and Privacy Rule requirements."
+                        "Our platform maintains BAA agreements and ensures all systems are continuously updated to meet and exceed HIPAA Security and Privacy Rule requirements."
                       </p>
                     </div>
                   </div>
@@ -1544,7 +1544,7 @@ export default function Landing() {
               <span className="font-light tracking-tight">IMPLEMENTATION</span>
             </div>
             <h2 className="text-3xl sm:text-4xl md:text-5xl font-light mb-6 text-white">
-              How Glioth works
+              How our platform works
             </h2>
             <p className="text-lg text-white/60 max-w-3xl mx-auto font-light">
               A seamless integration process designed to adapt to your clinical workflow
@@ -1624,7 +1624,7 @@ export default function Landing() {
                         <div className="ml-3 px-2 py-0.5 rounded-full border border-white/10 bg-zinc-900 text-xs text-white/60 font-light">HIPAA Compliant</div>
                       </div>
                       <p className="text-white/60 max-w-2xl font-light">
-                        Glioth is designed with security as its foundation. Patient data is protected with end-to-end encryption and advanced access controls that exceed healthcare industry standards.
+                        Our platform is designed with security as its foundation. Patient data is protected with end-to-end encryption and advanced access controls that exceed healthcare industry standards.
                       </p>
                     </div>
                   </div>
@@ -1728,7 +1728,7 @@ export default function Landing() {
               Transform your clinical operations
             </h2>
             <p className="text-lg text-white/60 max-w-2xl mx-auto font-light">
-              Join the growing network of modern practices using Glioth
+              Join the growing network of modern practices using our platform
             </p>
           </div>
           
@@ -1783,7 +1783,7 @@ export default function Landing() {
           <div className="grid grid-cols-1 md:grid-cols-5 gap-12 mb-16">
             <div className="md:col-span-2">
               <div className="mb-4">
-                <div className="text-xl glioth-logo">Glioth</div>
+                <div className="text-xl glioth-logo">Assistant</div>
               </div>
               <p className="text-white/50 max-w-xs text-sm font-light leading-relaxed mb-6">
                 The unified AI interface for clinical operations that streamlines workflows and enhances patient care through intelligent automation.
@@ -1833,7 +1833,7 @@ export default function Landing() {
           
           <div className="flex flex-col md:flex-row justify-between items-center pt-6 border-t border-white/5">
             <div className="text-xs text-white/40 mb-4 md:mb-0 font-light">
-              © 2025 Glioth. All rights reserved.
+              © 2025 Assistant. All rights reserved.
             </div>
             <div className="flex items-center">
               <div className="text-xs text-white/40 font-light flex items-center">

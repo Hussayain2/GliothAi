@@ -20,7 +20,7 @@ export function useAssistant() {
   const [messages, setMessages] = useState<MessageType[]>([
     {
       id: "welcome",
-      content: "Hello! I'm Glioth, your AI assistant. How can I help you today?",
+      content: "Hello! I'm your AI assistant. How can I help you today?",
       sender: "ai",
       timestamp: new Date()
     }
@@ -107,7 +107,7 @@ export function useAssistant() {
   const clearConversation = () => {
     setMessages([{
       id: "welcome",
-      content: "Hello! I'm Glioth, your AI assistant. How can I help you today?",
+      content: "Hello! I'm your AI assistant. How can I help you today?",
       sender: "ai",
       timestamp: new Date()
     }]);

@@ -51,7 +51,7 @@ export default function AssistantChat() {
     <div className="bg-white border border-gray-200 rounded-lg shadow-sm flex-1 flex flex-col overflow-hidden">
       <div className="p-4 border-b border-gray-200 flex justify-between items-center">
         <div>
-          <h2 className="text-lg font-semibold text-gray-800">Glioth AI Assistant</h2>
+          <h2 className="text-lg font-semibold text-gray-800">AI Assistant</h2>
           <p className="text-sm text-gray-500">Ask me to handle tasks, manage communications, or create documents for you.</p>
         </div>
         <Button 
@@ -88,7 +88,7 @@ export default function AssistantChat() {
         
         {isTyping && (
           <div className="flex items-center p-4 mb-4 bg-gray-100 rounded-lg max-w-[80%]">
-            <div className="mr-2 text-gray-600">Glioth is typing</div>
+            <div className="mr-2 text-gray-600">Assistant is typing</div>
             <div className="flex space-x-1">
               <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style={{ animationDelay: "0ms" }}></div>
               <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style={{ animationDelay: "150ms" }}></div>

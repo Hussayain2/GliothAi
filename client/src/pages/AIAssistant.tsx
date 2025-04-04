@@ -27,7 +27,7 @@ function MessageBubble({ message }: { message: MessageType }) {
     )}>
       <div className="flex-1 min-w-0">
         <div className="text-xs text-white/40 mb-1.5 font-light">
-          {isUserMessage ? "You" : "Glioth"}
+          {isUserMessage ? "You" : "Assistant"}
         </div>
         <div className="whitespace-pre-wrap break-words leading-relaxed text-white/90 text-sm font-light">
           {message.content}
@@ -43,7 +43,7 @@ function TypingIndicator() {
     <div className="py-5 px-4 md:px-8 lg:px-16 xl:px-32 flex items-start bg-black border-b border-white/5">
       <div className="flex-1 min-w-0">
         <div className="text-xs text-white/40 mb-1.5 font-light">
-          Glioth
+          Assistant
         </div>
         <div className="flex space-x-1 items-center">
           <div className="typing-dot w-1.5 h-1.5 rounded-full bg-white/50"></div>
@@ -219,7 +219,7 @@ export default function AIAssistant() {
               value={inputValue}
               onChange={(e) => setInputValue(e.target.value)}
               onKeyDown={handleKeyDown}
-              placeholder="Message Glioth..."
+              placeholder="Message Assistant..."
               className="w-full bg-zinc-900 border border-white/5 focus:border-white/10 rounded-md resize-none py-3 px-3 pr-10 text-white/80 text-sm min-h-[56px] max-h-[150px] focus:outline-none placeholder:text-white/40"
             />
             
@@ -245,7 +245,7 @@ export default function AIAssistant() {
             </div>
           </form>
           <p className="text-xs text-center mt-3 text-white/40 font-light">
-            Glioth can make mistakes. Consider checking important information.
+            Assistant can make mistakes. Consider checking important information.
           </p>
         </div>
       </div>

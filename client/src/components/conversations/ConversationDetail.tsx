@@ -171,7 +171,7 @@ export default function ConversationDetail({
                   disabled={isSuggesting}
                   className="text-xs text-white/60 hover:text-white/80 px-2 py-1 transition-colors"
                 >
-                  {isSuggesting ? "Generating..." : "Let Glioth suggest a response"}
+                  {isSuggesting ? "Generating..." : "Let Assistant suggest a response"}
                 </button>
               </div>
             )}
@@ -239,7 +239,7 @@ export default function ConversationDetail({
             {['whatsapp', 'messenger', 'email'].includes(conversation.channelType) 
               ? `Messages sent directly to ${conversation.channelType}` 
               : `Replying via ${conversation.channelType.charAt(0).toUpperCase() + conversation.channelType.slice(1)}`
-            } • Glioth AI can suggest responses
+            } • AI can suggest responses
           </span>
         </div>
       </div>
