@@ -461,7 +461,7 @@ export default function Landing() {
                           <svg className="h-3.5 w-3.5 mr-1.5 opacity-70" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                             <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/>
                           </svg>
-                          Smart Filters
+                          Views
                         </button>
                       </div>
                       <button className="px-3 py-1.5 bg-white/5 text-white/70 rounded-md hover:bg-white/10 transition-colors text-xs">
@@ -470,67 +470,67 @@ export default function Landing() {
                     </div>
                   </div>
                   
-                  {/* Filter categories */}
+                  {/* View categories */}
                   <div className="flex mb-6 border-b border-white/5 pb-4">
                     <div className="mr-4 px-3 py-1.5 bg-white/10 text-white rounded-md text-xs flex items-center">
-                      <div className="w-2 h-2 rounded-full bg-red-400 mr-2"></div>
-                      Urgent
-                      <span className="ml-2 px-1.5 py-0.5 bg-white/10 rounded text-[10px]">2</span>
-                    </div>
-                    <div className="mr-4 px-3 py-1.5 text-white/60 hover:bg-white/5 rounded-md text-xs flex items-center cursor-pointer">
-                      <div className="w-2 h-2 rounded-full bg-yellow-400 mr-2"></div>
-                      Awaiting Reply
+                      <div className="w-2 h-2 rounded-full bg-blue-400 mr-2"></div>
+                      Finance
                       <span className="ml-2 px-1.5 py-0.5 bg-white/10 rounded text-[10px]">3</span>
                     </div>
                     <div className="mr-4 px-3 py-1.5 text-white/60 hover:bg-white/5 rounded-md text-xs flex items-center cursor-pointer">
-                      <div className="w-2 h-2 rounded-full bg-green-400 mr-2"></div>
-                      Resolved
+                      <div className="w-2 h-2 rounded-full bg-purple-400 mr-2"></div>
+                      Marketing
                       <span className="ml-2 px-1.5 py-0.5 bg-white/10 rounded text-[10px]">5</span>
+                    </div>
+                    <div className="mr-4 px-3 py-1.5 text-white/60 hover:bg-white/5 rounded-md text-xs flex items-center cursor-pointer">
+                      <div className="w-2 h-2 rounded-full bg-green-400 mr-2"></div>
+                      Support
+                      <span className="ml-2 px-1.5 py-0.5 bg-white/10 rounded text-[10px]">2</span>
                     </div>
                   </div>
                   
-                  {/* Conversation list - Urgent */}
+                  {/* Conversation list - Finance */}
                   <div className="space-y-3">
-                    <div className="p-4 border-l-2 border-red-400 border border-white/5 bg-white/5 rounded-lg">
+                    <div className="p-4 border-l-2 border-blue-400 border border-white/5 bg-white/5 rounded-lg">
                       <div className="flex justify-between items-center mb-2">
                         <div className="flex items-center">
                           <div className="w-6 h-6 rounded-full bg-white/10 mr-3 flex items-center justify-center text-xs">
-                            S
+                            I
                           </div>
-                          <span className="text-white font-light">Support Request</span>
-                          <span className="ml-2 px-1.5 py-0.5 bg-white/10 rounded-sm text-[10px] text-red-300">Urgent</span>
+                          <span className="text-white font-light">Invoice #4392</span>
+                          <span className="ml-2 px-1.5 py-0.5 bg-white/10 rounded-sm text-[10px] text-blue-300">Finance</span>
                         </div>
                         <span className="text-xs text-white/40">1h ago</span>
                       </div>
-                      <p className="text-sm text-white/60 truncate">Customer needs urgent help with account access before their presentation</p>
+                      <p className="text-sm text-white/60 truncate">Client requesting clarification on service fees for monthly retainer</p>
                       <div className="flex mt-3">
                         <div className="px-2 py-1 bg-white/10 text-xs rounded text-white/70 cursor-pointer hover:bg-white/15 transition-colors">
-                          Reply Now
+                          Reply
                         </div>
                       </div>
                     </div>
                     
-                    <div className="p-4 border-l-2 border-red-400 border border-white/5 bg-white/5 rounded-lg">
+                    <div className="p-4 border-l-2 border-blue-400 border border-white/5 bg-white/5 rounded-lg">
                       <div className="flex justify-between items-center mb-2">
                         <div className="flex items-center">
                           <div className="w-6 h-6 rounded-full bg-white/10 mr-3 flex items-center justify-center text-xs">
-                            B
+                            P
                           </div>
-                          <span className="text-white font-light">Billing Issue</span>
-                          <span className="ml-2 px-1.5 py-0.5 bg-white/10 rounded-sm text-[10px] text-red-300">Urgent</span>
+                          <span className="text-white font-light">Project Budget</span>
+                          <span className="ml-2 px-1.5 py-0.5 bg-white/10 rounded-sm text-[10px] text-blue-300">Finance</span>
                         </div>
                         <span className="text-xs text-white/40">3h ago</span>
                       </div>
-                      <p className="text-sm text-white/60 truncate">Double charge on invoice #4392 - Customer requesting immediate refund</p>
+                      <p className="text-sm text-white/60 truncate">Updated Q2 project budget approved - please review allocation details</p>
                       <div className="flex mt-3">
                         <div className="px-2 py-1 bg-white/10 text-xs rounded text-white/70 cursor-pointer hover:bg-white/15 transition-colors">
-                          Reply Now
+                          Reply
                         </div>
                       </div>
                     </div>
                     
                     <div className="text-xs text-white/40 mt-4 mb-2 font-light">
-                      AI has prioritized these conversations based on urgency, response time, and customer status
+                      Finance-related conversations automatically categorized by AI
                     </div>
                   </div>
                 </div>
