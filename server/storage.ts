@@ -161,19 +161,52 @@ export class MemStorage implements IStorage {
       isUnread: false
     });
     
+    // Add email conversation with proper email formatting
+    this.createConversation({
+      userId: 1,
+      contactName: "Myprotein Store",
+      contactInitials: "M",
+      contactBgColor: "green-200",
+      channelType: "email",
+      lastMessage: "Subject: Your Order Confirmation #12345",
+      lastMessageTime: new Date(Date.now() - 2 * 60 * 60 * 1000),
+      isUnread: true,
+      category: "sales",
+      source: "email"
+    });
+
     // Initialize with sample messages for Lucy's conversation
     this.createMessage({
       userId: 1,
       content: "Hi there, I'd like to confirm my appointment for today at 4pm. Is that still available?",
       sender: "contact",
-      conversationId: 1
+      conversationId: 1,
+      timestamp: new Date(Date.now() - 60 * 60 * 1000)
     });
     
     this.createMessage({
       userId: 1,
       content: "Yes, Lucy! Your appointment for 4:00 PM today is confirmed. Is there anything specific you'd like to discuss during our session?",
       sender: "user",
-      conversationId: 1
+      conversationId: 1,
+      timestamp: new Date(Date.now() - 30 * 60 * 1000)
+    });
+
+    // Add email messages with proper email formatting
+    this.createMessage({
+      userId: 1,
+      content: "Subject: Your Order Confirmation #12345\n\nDear Valued Customer,\n\nThank you for your recent order! We're excited to confirm your purchase of:\n\n• Impact Whey Protein - Chocolate (2.5kg)\n• Creatine Monohydrate (1kg)\n• Multivitamin Tablets (180 count)\n\nOrder Total: $89.99\nEstimated Delivery: 3-5 business days\n\nYour order is being prepared and will be shipped soon. You'll receive a tracking number once it's dispatched.\n\nBest regards,\nThe Myprotein Team",
+      sender: "contact",
+      conversationId: 4,
+      timestamp: new Date(Date.now() - 2 * 60 * 60 * 1000)
+    });
+
+    this.createMessage({
+      userId: 1,
+      content: "Subject: Re: Your Order Confirmation #12345\n\nThank you for the confirmation! Looking forward to receiving my order.",
+      sender: "user",
+      conversationId: 4,
+      timestamp: new Date(Date.now() - 90 * 60 * 1000)
     });
     
     // Initialize with sample forms
