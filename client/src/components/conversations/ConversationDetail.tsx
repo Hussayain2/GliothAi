@@ -20,10 +20,15 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 
 // Component to properly display email content
 interface EmailMessageContentProps {
-  content: string;
+  content: string | null | undefined;
 }
 
 function EmailMessageContent({ content }: EmailMessageContentProps) {
+  // Handle null/undefined content
+  if (!content) {
+    return <div className="text-sm text-white/50 font-light italic">No content available</div>;
+  }
+  
   // Check if this looks like an email (has Subject: prefix)
   const isEmail = content.startsWith('Subject:');
   
