@@ -47,8 +47,15 @@ app.use((req, res, next) => {
 });
 
 (async () => {
-  // Skip database initialization when using in-memory storage
-  // Database initialization can be enabled when PostgreSQL is available
+  // Initialize database before starting server
+  try {
+    console.log('Initializing database...');
+    await initializeDatabase();
+    console.log('Database initialized successfully');
+  } catch (error) {
+    console.error('Failed to initialize database:', error);
+    process.exit(1);
+  }
   
   const server = await registerRoutes(app);
 

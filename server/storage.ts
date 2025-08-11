@@ -1085,6 +1085,5 @@ export class DatabaseStorage implements IStorage {
 // Import and use the PostgreSQL storage implementation
 import { PgStorage } from "./pgStorage";
 
-// Use in-memory storage temporarily to avoid database connection issues
-// Switch back to PgStorage when database is properly configured
-export const storage = new MemStorage();
+// Use PostgreSQL storage for persistent data
+export const storage = new PgStorage();
