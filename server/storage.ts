@@ -1086,5 +1086,8 @@ export class DatabaseStorage implements IStorage {
   }
 }
 
-// Use MemStorage for now while database connection issues are resolved
-export const storage = new MemStorage();
+// Import and use the PostgreSQL storage implementation
+import { PgStorage } from "./pgStorage";
+
+// Use database storage since emails are imported into the database
+export const storage = new PgStorage();
