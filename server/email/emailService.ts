@@ -338,6 +338,7 @@ export async function importEmailsAsConversations(accountId: number, emailsToImp
           conversationId: conversation.id,
           content: `Subject: ${email.subject}\n\n${email.body}`,
           sender: isFromContact ? 'contact' : 'user',
+          timestamp: email.date,
         });
       }
       

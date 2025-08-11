@@ -85,8 +85,19 @@ export default function ConversationDetail({
   };
   
   // Format timestamp in message bubbles
-  const formatMessageTime = (timestamp: Date) => {
-    return format(new Date(timestamp), "h:mm a");
+  const formatMessageTime = (timestamp: Date | string | null | undefined) => {
+    if (!timestamp) return "Unknown time";
+    
+    try {
+      const date = new Date(timestamp);
+      if (isNaN(date.getTime())) {
+        return "Invalid time";
+      }
+      return format(date, "h:mm a");
+    } catch (error) {
+      console.warn("Error formatting message time:", error, timestamp);
+      return "Invalid time";
+    }
   };
 
   return (

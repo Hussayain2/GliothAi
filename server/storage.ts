@@ -578,7 +578,7 @@ export class MemStorage implements IStorage {
     const message: Message = { 
       ...insertMessage, 
       id, 
-      timestamp: new Date() 
+      timestamp: insertMessage.timestamp || new Date() 
     };
     this.messages.set(id, message);
     
