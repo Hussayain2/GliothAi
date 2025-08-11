@@ -32,9 +32,11 @@ An advanced AI-powered business communication and workflow management platform t
 - **Features**: AI assistant, conversations, forms, tasks, and settings pages
 
 ## Recent Changes
-- 2025-01-11: Resolved database connection issue by creating fresh PostgreSQL instance
-- Fixed Neon database endpoint disabled error
-- Database environment variables updated with new connection details
+- 2025-01-11: Resolved database connection issue by switching to in-memory storage
+- Fixed Neon database endpoint disabled error by using MemStorage instead of PgStorage
+- Implemented automatic email conversation import functionality
+- Added manual import button for existing email accounts in Settings
+- Email accounts now automatically import conversations when first connected
 
 ## User Preferences
 - None specified yet

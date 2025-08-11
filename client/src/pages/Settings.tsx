@@ -162,15 +162,41 @@ export default function Settings() {
         return response.json();
       }
     },
-    onSuccess: () => {
+    onSuccess: async (newAccount) => {
       queryClient.invalidateQueries({ queryKey: ['/api/email-accounts'] });
       setIsEmailDialogOpen(false);
       setSelectedEmailAccount(null);
       emailForm.reset();
-      toast({
-        title: selectedEmailAccount ? "Email account updated" : "Email account connected",
-        description: "Your email account has been successfully connected.",
-      });
+      
+      // If this is a new account (not an update), automatically import conversations
+      if (!selectedEmailAccount) {
+        try {
+          const response = await apiRequest('POST', `/api/email-accounts/${newAccount.id}/import`, { limit: 20 });
+          if (response.ok) {
+            const result = await response.json();
+            queryClient.invalidateQueries({ queryKey: ['/api/conversations'] });
+            toast({
+              title: "Email account connected and conversations imported",
+              description: `Successfully connected your email and imported ${result.count} conversations.`,
+            });
+          } else {
+            toast({
+              title: "Email account connected",
+              description: "Your email account has been connected. You can manually import conversations from the settings.",
+            });
+          }
+        } catch (error) {
+          toast({
+            title: "Email account connected",
+            description: "Your email account has been connected. You can manually import conversations from the settings.",
+          });
+        }
+      } else {
+        toast({
+          title: "Email account updated",
+          description: "Your email account has been successfully updated.",
+        });
+      }
     },
     onError: (error: any) => {
       toast({
@@ -438,25 +464,55 @@ export default function Settings() {
                               {account.displayName ? account.displayName.substring(0, 1).toUpperCase() : account.email.substring(0, 1).toUpperCase()}
                             </div>
                             <div className="text-xs text-white/70">{account.displayName || account.email}</div>
+                            {account.connectionStatus === 'connected' && (
+                              <div className="h-2 w-2 rounded-full bg-green-500"></div>
+                            )}
                           </div>
-                          <button 
-                            className="text-xs text-white/50 hover:text-white/80"
-                            onClick={() => {
-                              emailForm.reset({
-                                email: account.email,
-                                displayName: account.displayName || '',
-                                host: account.host,
-                                port: account.port,
-                                username: account.username,
-                                password: account.password,
-                                useSSL: account.useSSL || true,
-                              });
-                              setSelectedEmailAccount(account);
-                              setIsEmailDialogOpen(true);
-                            }}
-                          >
-                            Edit
-                          </button>
+                          <div className="flex items-center gap-2">
+                            <button 
+                              className="text-xs text-blue-400 hover:text-blue-300 px-2 py-1 rounded hover:bg-zinc-800"
+                              onClick={async () => {
+                                try {
+                                  const response = await apiRequest('POST', `/api/email-accounts/${account.id}/import`, { limit: 20 });
+                                  if (!response.ok) {
+                                    throw new Error('Failed to import emails');
+                                  }
+                                  const result = await response.json();
+                                  queryClient.invalidateQueries({ queryKey: ['/api/conversations'] });
+                                  toast({
+                                    title: "Emails imported",
+                                    description: `Successfully imported ${result.count} email conversations`,
+                                  });
+                                } catch (error: any) {
+                                  toast({
+                                    title: "Import failed",
+                                    description: error.message,
+                                    variant: "destructive",
+                                  });
+                                }
+                              }}
+                            >
+                              Import
+                            </button>
+                            <button 
+                              className="text-xs text-white/50 hover:text-white/80"
+                              onClick={() => {
+                                emailForm.reset({
+                                  email: account.email,
+                                  displayName: account.displayName || '',
+                                  host: account.host,
+                                  port: account.port,
+                                  username: account.username,
+                                  password: account.password,
+                                  useSSL: account.useSSL || true,
+                                });
+                                setSelectedEmailAccount(account);
+                                setIsEmailDialogOpen(true);
+                              }}
+                            >
+                              Edit
+                            </button>
+                          </div>
                         </div>
                       ))}
                     </div>
