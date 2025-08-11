@@ -47,15 +47,9 @@ app.use((req, res, next) => {
 });
 
 (async () => {
-  // Initialize the database
-  try {
-    log("Initializing database...", "express");
-    await initializeDatabase();
-    log("Database initialized successfully", "express");
-  } catch (error) {
-    log(`Error initializing database: ${error}`, "express");
-  }
-
+  // Skip database initialization when using in-memory storage
+  // Database initialization can be enabled when PostgreSQL is available
+  
   const server = await registerRoutes(app);
 
   app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {

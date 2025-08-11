@@ -546,7 +546,8 @@ export class MemStorage implements IStorage {
       category: insertConversation.category || "uncategorized",
       source: insertConversation.source || "internal",
       keywords: insertConversation.keywords || [],
-      aiConfidence: insertConversation.aiConfidence || "0.0"
+      aiConfidence: insertConversation.aiConfidence || "0.0",
+      customViewId: insertConversation.customViewId || null
     };
     this.conversations.set(id, conversation);
     return conversation;
@@ -636,8 +637,11 @@ export class MemStorage implements IStorage {
       status: insertForm.status || null,
       recipient: insertForm.recipient || null,
       amount: insertForm.amount || null,
-      isTemplate: insertForm.isTemplate || null,
-      createdBy: insertForm.createdBy || null
+      isTemplate: insertForm.isTemplate || false,
+      createdBy: insertForm.createdBy || "user",
+      templateId: insertForm.templateId || null,
+      shareableLink: insertForm.shareableLink || null,
+      blocks: insertForm.blocks || {}
     };
     this.forms.set(id, form);
     return form;
@@ -774,5 +778,8 @@ export class MemStorage implements IStorage {
 }
 
 // Use appropriate storage implementation
-import { PgStorage } from "./pgStorage";
-export const storage = new PgStorage();
+// import { PgStorage } from "./pgStorage";
+// export const storage = new PgStorage();
+
+// Using MemStorage due to database connection issues
+export const storage = new MemStorage();
