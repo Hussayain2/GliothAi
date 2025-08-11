@@ -18,6 +18,67 @@ import {
 } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 
+// Component to properly display email content
+interface EmailMessageContentProps {
+  content: string;
+}
+
+function EmailMessageContent({ content }: EmailMessageContentProps) {
+  // Check if this looks like an email (has Subject: prefix)
+  const isEmail = content.startsWith('Subject:');
+  
+  if (!isEmail) {
+    return <div className="text-sm whitespace-pre-wrap font-light">{content}</div>;
+  }
+  
+  // Parse email content
+  const lines = content.split('\n');
+  const subjectLine = lines[0];
+  const subject = subjectLine.replace('Subject: ', '');
+  
+  // Find where the body starts (after the first empty line after subject)
+  let bodyStartIndex = 1;
+  while (bodyStartIndex < lines.length && lines[bodyStartIndex].trim() === '') {
+    bodyStartIndex++;
+  }
+  
+  const bodyLines = lines.slice(bodyStartIndex);
+  const body = bodyLines.join('\n');
+  
+  // Simple HTML tag detection and cleanup
+  const hasHtmlTags = /<[^>]+>/.test(body);
+  
+  let displayBody = body;
+  if (hasHtmlTags) {
+    // Remove HTML tags for plain text display, but preserve structure
+    displayBody = body
+      .replace(/<br\s*\/?>/gi, '\n')
+      .replace(/<\/p>/gi, '\n\n')
+      .replace(/<p[^>]*>/gi, '')
+      .replace(/<\/div>/gi, '\n')
+      .replace(/<div[^>]*>/gi, '')
+      .replace(/<[^>]+>/g, '')
+      .replace(/&nbsp;/g, ' ')
+      .replace(/&amp;/g, '&')
+      .replace(/&lt;/g, '<')
+      .replace(/&gt;/g, '>')
+      .replace(/&quot;/g, '"')
+      .trim();
+  }
+  
+  return (
+    <div className="space-y-2">
+      <div className="border-b border-white/10 pb-2">
+        <div className="text-xs text-white/50 font-light mb-1">Subject</div>
+        <div className="text-sm font-medium text-white/90">{subject}</div>
+      </div>
+      <div className="text-sm whitespace-pre-wrap font-light leading-relaxed">
+        {displayBody}
+      </div>
+    </div>
+  );
+}
+
 interface ConversationDetailProps {
   conversation: Conversation;
   messages: Message[];
@@ -161,7 +222,7 @@ export default function ConversationDetail({
                     ? 'bg-zinc-900 border border-white/5 text-white/90' 
                     : 'bg-zinc-800 border border-white/5 text-white/90'
                 }`}>
-                  <p className="text-sm whitespace-pre-wrap font-light">{message.content}</p>
+                  <EmailMessageContent content={message.content} />
                   <div className="mt-1 text-xs text-white/40 font-light">
                     {formatMessageTime(message.timestamp)}
                   </div>
