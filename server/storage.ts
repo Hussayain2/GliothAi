@@ -180,16 +180,14 @@ export class MemStorage implements IStorage {
       userId: 1,
       content: "Hi there, I'd like to confirm my appointment for today at 4pm. Is that still available?",
       sender: "contact",
-      conversationId: 1,
-      timestamp: new Date(Date.now() - 60 * 60 * 1000)
+      conversationId: 1
     });
     
     this.createMessage({
       userId: 1,
       content: "Yes, Lucy! Your appointment for 4:00 PM today is confirmed. Is there anything specific you'd like to discuss during our session?",
       sender: "user",
-      conversationId: 1,
-      timestamp: new Date(Date.now() - 30 * 60 * 1000)
+      conversationId: 1
     });
 
     // Add email messages with proper email formatting
@@ -197,16 +195,14 @@ export class MemStorage implements IStorage {
       userId: 1,
       content: "Subject: Your Order Confirmation #12345\n\nDear Valued Customer,\n\nThank you for your recent order! We're excited to confirm your purchase of:\n\n• Impact Whey Protein - Chocolate (2.5kg)\n• Creatine Monohydrate (1kg)\n• Multivitamin Tablets (180 count)\n\nOrder Total: $89.99\nEstimated Delivery: 3-5 business days\n\nYour order is being prepared and will be shipped soon. You'll receive a tracking number once it's dispatched.\n\nBest regards,\nThe Myprotein Team",
       sender: "contact",
-      conversationId: 4,
-      timestamp: new Date(Date.now() - 2 * 60 * 60 * 1000)
+      conversationId: 4
     });
 
     this.createMessage({
       userId: 1,
       content: "Subject: Re: Your Order Confirmation #12345\n\nThank you for the confirmation! Looking forward to receiving my order.",
       sender: "user",
-      conversationId: 4,
-      timestamp: new Date(Date.now() - 90 * 60 * 1000)
+      conversationId: 4
     });
     
     // Initialize with sample forms
@@ -1089,5 +1085,6 @@ export class DatabaseStorage implements IStorage {
 // Import and use the PostgreSQL storage implementation
 import { PgStorage } from "./pgStorage";
 
-// Use database storage since emails are imported into the database
-export const storage = new PgStorage();
+// Use in-memory storage temporarily to avoid database connection issues
+// Switch back to PgStorage when database is properly configured
+export const storage = new MemStorage();

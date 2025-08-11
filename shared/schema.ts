@@ -86,7 +86,7 @@ export const conversations = pgTable("conversations", {
   source: text("source").default("internal"), // 'email', 'whatsapp', 'messenger', 'internal'
   keywords: text("keywords").array(), // Keywords extracted from messages for AI categorization
   aiConfidence: decimal("ai_confidence", { precision: 4, scale: 2 }).default("0.0"), // Confidence score of AI categorization
-  customViewId: integer("custom_view_id").references(() => customViews.id), // Reference to user-defined view
+  customViewId: integer("custom_view_id"), // Reference to user-defined view
   classifiedBy: text("classified_by").default("ai") // 'ai', 'user', 'rule' - who/what classified this conversation
 });
 
@@ -122,7 +122,7 @@ export const forms = pgTable("forms", {
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
   isTemplate: boolean("is_template").default(false), // Ensure this matches actual DB column name
   createdBy: text("created_by").default("user"), // 'user' or 'ai'
-  templateId: integer("template_id").references(() => forms.id), // For forms created from a template
+  templateId: integer("template_id"), // For forms created from a template
   shareableLink: text("shareable_link"), // Unique link for sharing the form
 });
 
