@@ -5,9 +5,9 @@ import * as schema from '@shared/schema';
 
 const { Pool } = pg;
 
-// Create a PostgreSQL connection pool
+// Create a PostgreSQL connection pool - fallback to manual table creation
 const pool = new Pool({
-  connectionString: process.env.DATABASE_URL,
+  connectionString: process.env.DATABASE_URL || `postgresql://${process.env.PGUSER}:${process.env.PGPASSWORD}@${process.env.PGHOST}:${process.env.PGPORT}/${process.env.PGDATABASE}`,
 });
 
 export const db = drizzle(pool, { schema });
@@ -15,9 +15,9 @@ export const db = drizzle(pool, { schema });
 // Function to run migrations and initialize the database
 export async function initializeDatabase() {
   try {
-    console.log('Initializing database...');
+    console.log('Initializing database with full schema...');
     
-    // Create tables from our schema
+    // Create tables from our schema with all required fields
     await db.execute(`
       CREATE TABLE IF NOT EXISTS users (
         id SERIAL PRIMARY KEY,
@@ -27,6 +27,48 @@ export async function initializeDatabase() {
         email TEXT NOT NULL,
         avatar_initials TEXT NOT NULL,
         avatar_bg TEXT NOT NULL
+      );
+
+      CREATE TABLE IF NOT EXISTS email_accounts (
+        id SERIAL PRIMARY KEY,
+        user_id INTEGER NOT NULL REFERENCES users(id),
+        email_address TEXT NOT NULL,
+        provider TEXT NOT NULL,
+        host TEXT NOT NULL,
+        port INTEGER NOT NULL,
+        username TEXT NOT NULL,
+        password TEXT NOT NULL,
+        use_tls BOOLEAN NOT NULL DEFAULT true,
+        is_connected BOOLEAN NOT NULL DEFAULT false,
+        last_sync TIMESTAMP,
+        created_at TIMESTAMP NOT NULL DEFAULT NOW(),
+        updated_at TIMESTAMP NOT NULL DEFAULT NOW()
+      );
+
+      CREATE TABLE IF NOT EXISTS whatsapp_accounts (
+        id SERIAL PRIMARY KEY,
+        user_id INTEGER NOT NULL REFERENCES users(id),
+        phone_number TEXT NOT NULL,
+        account_name TEXT NOT NULL,
+        is_business BOOLEAN NOT NULL DEFAULT false,
+        is_connected BOOLEAN NOT NULL DEFAULT false,
+        qr_code TEXT,
+        session_data TEXT,
+        webhook_url TEXT,
+        created_at TIMESTAMP NOT NULL DEFAULT NOW(),
+        updated_at TIMESTAMP NOT NULL DEFAULT NOW()
+      );
+
+      CREATE TABLE IF NOT EXISTS messenger_accounts (
+        id SERIAL PRIMARY KEY,
+        user_id INTEGER NOT NULL REFERENCES users(id),
+        page_id TEXT NOT NULL,
+        page_name TEXT NOT NULL,
+        access_token TEXT NOT NULL,
+        is_connected BOOLEAN NOT NULL DEFAULT false,
+        webhook_url TEXT,
+        created_at TIMESTAMP NOT NULL DEFAULT NOW(),
+        updated_at TIMESTAMP NOT NULL DEFAULT NOW()
       );
 
       CREATE TABLE IF NOT EXISTS conversations (
@@ -54,15 +96,14 @@ export async function initializeDatabase() {
         id SERIAL PRIMARY KEY,
         user_id INTEGER NOT NULL REFERENCES users(id),
         title TEXT NOT NULL,
-        type TEXT NOT NULL,
-        content JSONB NOT NULL,
-        status TEXT,
-        recipient TEXT,
-        amount TEXT,
+        description TEXT,
+        type TEXT NOT NULL DEFAULT 'custom',
+        is_template BOOLEAN NOT NULL DEFAULT false,
+        template_id INTEGER,
+        shareable_link TEXT,
+        blocks JSONB NOT NULL DEFAULT '{}',
         created_at TIMESTAMP NOT NULL DEFAULT NOW(),
-        updated_at TIMESTAMP NOT NULL DEFAULT NOW(),
-        is_template BOOLEAN DEFAULT FALSE,
-        created_by TEXT DEFAULT 'user'
+        updated_at TIMESTAMP NOT NULL DEFAULT NOW()
       );
 
       CREATE TABLE IF NOT EXISTS tasks (
@@ -71,10 +112,32 @@ export async function initializeDatabase() {
         title TEXT NOT NULL,
         description TEXT,
         due_date TIMESTAMP,
-        is_completed BOOLEAN DEFAULT FALSE,
-        priority TEXT DEFAULT 'normal',
-        related_to JSONB,
+        is_completed BOOLEAN NOT NULL DEFAULT false,
+        priority TEXT NOT NULL DEFAULT 'normal',
+        status TEXT NOT NULL DEFAULT 'pending',
+        task_type TEXT NOT NULL DEFAULT 'todo',
+        meeting_link TEXT,
+        meeting_platform TEXT,
+        start_time TIMESTAMP,
+        end_time TIMESTAMP,
+        participants TEXT[],
+        related_to TEXT,
         created_at TIMESTAMP NOT NULL DEFAULT NOW()
+      );
+
+      CREATE TABLE IF NOT EXISTS custom_views (
+        id SERIAL PRIMARY KEY,
+        user_id INTEGER NOT NULL REFERENCES users(id),
+        name TEXT NOT NULL,
+        description TEXT,
+        view_type TEXT NOT NULL DEFAULT 'custom',
+        filters JSONB NOT NULL DEFAULT '{}',
+        sort_options JSONB NOT NULL DEFAULT '{}',
+        color TEXT NOT NULL DEFAULT '#FFFFFF',
+        is_default BOOLEAN NOT NULL DEFAULT false,
+        sort_order INTEGER NOT NULL DEFAULT 0,
+        created_at TIMESTAMP NOT NULL DEFAULT NOW(),
+        updated_at TIMESTAMP NOT NULL DEFAULT NOW()
       );
     `);
 

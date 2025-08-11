@@ -810,9 +810,280 @@ export class MemStorage implements IStorage {
   }
 }
 
-// Use appropriate storage implementation
-// import { PgStorage } from "./pgStorage";
-// export const storage = new PgStorage();
+// Database storage implementation using Drizzle ORM
+import { db } from "./db";
+import { eq, and, desc } from "drizzle-orm";
+import { 
+  users, 
+  conversations, 
+  messages, 
+  forms, 
+  tasks, 
+  emailAccounts, 
+  whatsappAccounts, 
+  messengerAccounts,
+  customViews
+} from "@shared/schema";
 
-// Using MemStorage due to database connection issues
-export const storage = new MemStorage();
+export class DatabaseStorage implements IStorage {
+  // USER METHODS
+  async getUser(id: number): Promise<User | undefined> {
+    const [user] = await db.select().from(users).where(eq(users.id, id));
+    return user || undefined;
+  }
+
+  async getUserByUsername(username: string): Promise<User | undefined> {
+    const [user] = await db.select().from(users).where(eq(users.username, username));
+    return user || undefined;
+  }
+
+  async createUser(insertUser: InsertUser): Promise<User> {
+    const [user] = await db
+      .insert(users)
+      .values(insertUser)
+      .returning();
+    return user;
+  }
+
+  // EMAIL ACCOUNT METHODS
+  async getEmailAccounts(userId: number): Promise<EmailAccount[]> {
+    return await db.select().from(emailAccounts).where(eq(emailAccounts.userId, userId));
+  }
+
+  async getEmailAccount(id: number): Promise<EmailAccount | undefined> {
+    const [account] = await db.select().from(emailAccounts).where(eq(emailAccounts.id, id));
+    return account || undefined;
+  }
+
+  async createEmailAccount(insertAccount: InsertEmailAccount): Promise<EmailAccount> {
+    const [account] = await db
+      .insert(emailAccounts)
+      .values(insertAccount)
+      .returning();
+    return account;
+  }
+
+  async updateEmailAccount(id: number, updates: Partial<EmailAccount>): Promise<EmailAccount | undefined> {
+    const [account] = await db
+      .update(emailAccounts)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(emailAccounts.id, id))
+      .returning();
+    return account || undefined;
+  }
+
+  // WHATSAPP ACCOUNT METHODS
+  async getWhatsappAccounts(userId: number): Promise<WhatsappAccount[]> {
+    return await db.select().from(whatsappAccounts).where(eq(whatsappAccounts.userId, userId));
+  }
+
+  async createWhatsappAccount(insertAccount: InsertWhatsappAccount): Promise<WhatsappAccount> {
+    const [account] = await db
+      .insert(whatsappAccounts)
+      .values(insertAccount)
+      .returning();
+    return account;
+  }
+
+  async updateWhatsappAccount(id: number, updates: Partial<WhatsappAccount>): Promise<WhatsappAccount | undefined> {
+    const [account] = await db
+      .update(whatsappAccounts)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(whatsappAccounts.id, id))
+      .returning();
+    return account || undefined;
+  }
+
+  // MESSENGER ACCOUNT METHODS
+  async getMessengerAccounts(userId: number): Promise<MessengerAccount[]> {
+    return await db.select().from(messengerAccounts).where(eq(messengerAccounts.userId, userId));
+  }
+
+  async createMessengerAccount(insertAccount: InsertMessengerAccount): Promise<MessengerAccount> {
+    const [account] = await db
+      .insert(messengerAccounts)
+      .values(insertAccount)
+      .returning();
+    return account;
+  }
+
+  async updateMessengerAccount(id: number, updates: Partial<MessengerAccount>): Promise<MessengerAccount | undefined> {
+    const [account] = await db
+      .update(messengerAccounts)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(messengerAccounts.id, id))
+      .returning();
+    return account || undefined;
+  }
+
+  // CONVERSATION METHODS
+  async getConversations(userId: number): Promise<Conversation[]> {
+    return await db.select().from(conversations)
+      .where(eq(conversations.userId, userId))
+      .orderBy(desc(conversations.lastMessageTime));
+  }
+
+  async getConversation(id: number): Promise<Conversation | undefined> {
+    const [conversation] = await db.select().from(conversations).where(eq(conversations.id, id));
+    return conversation || undefined;
+  }
+
+  async createConversation(insertConversation: InsertConversation): Promise<Conversation> {
+    const [conversation] = await db
+      .insert(conversations)
+      .values(insertConversation)
+      .returning();
+    return conversation;
+  }
+
+  async updateConversation(id: number, updates: Partial<Conversation>): Promise<Conversation | undefined> {
+    const [conversation] = await db
+      .update(conversations)
+      .set(updates)
+      .where(eq(conversations.id, id))
+      .returning();
+    return conversation || undefined;
+  }
+
+  // MESSAGE METHODS
+  async getMessages(conversationId: number): Promise<Message[]> {
+    return await db.select().from(messages)
+      .where(eq(messages.conversationId, conversationId))
+      .orderBy(messages.timestamp);
+  }
+
+  async createMessage(insertMessage: InsertMessage): Promise<Message> {
+    const [message] = await db
+      .insert(messages)
+      .values({
+        ...insertMessage,
+        timestamp: insertMessage.timestamp || new Date()
+      })
+      .returning();
+    
+    // Update the corresponding conversation's last message
+    if (message) {
+      await db
+        .update(conversations)
+        .set({
+          lastMessage: message.content,
+          lastMessageTime: message.timestamp
+        })
+        .where(eq(conversations.id, message.conversationId));
+    }
+    
+    return message;
+  }
+
+  // FORM METHODS
+  async getForms(userId: number, type?: string, isTemplateFilter?: boolean): Promise<Form[]> {
+    let query = db.select().from(forms).where(eq(forms.userId, userId));
+    
+    // Add template filter if provided
+    if (isTemplateFilter !== undefined) {
+      query = query.where(and(eq(forms.userId, userId), eq(forms.isTemplate, isTemplateFilter)));
+    }
+    // Add type filter if provided (but not when filtering by template)
+    else if (type) {
+      query = query.where(and(eq(forms.userId, userId), eq(forms.type, type)));
+    }
+    
+    return await query.orderBy(desc(forms.updatedAt));
+  }
+
+  async getForm(id: number): Promise<Form | undefined> {
+    const [form] = await db.select().from(forms).where(eq(forms.id, id));
+    return form || undefined;
+  }
+
+  async getFormByShareableLink(shareableLink: string): Promise<Form | undefined> {
+    const [form] = await db.select().from(forms).where(eq(forms.shareableLink, shareableLink));
+    return form || undefined;
+  }
+
+  async createForm(insertForm: InsertForm): Promise<Form> {
+    const [form] = await db
+      .insert(forms)
+      .values(insertForm)
+      .returning();
+    return form;
+  }
+
+  async updateForm(id: number, updates: Partial<Form>): Promise<Form | undefined> {
+    const [form] = await db
+      .update(forms)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(forms.id, id))
+      .returning();
+    return form || undefined;
+  }
+
+  // TASK METHODS
+  async getTasks(userId: number, completed?: boolean): Promise<Task[]> {
+    let query = db.select().from(tasks).where(eq(tasks.userId, userId));
+    
+    if (completed !== undefined) {
+      query = query.where(and(eq(tasks.userId, userId), eq(tasks.isCompleted, completed)));
+    }
+    
+    return await query.orderBy(tasks.dueDate);
+  }
+
+  async getTask(id: number): Promise<Task | undefined> {
+    const [task] = await db.select().from(tasks).where(eq(tasks.id, id));
+    return task || undefined;
+  }
+
+  async createTask(insertTask: InsertTask): Promise<Task> {
+    const [task] = await db
+      .insert(tasks)
+      .values(insertTask)
+      .returning();
+    return task;
+  }
+
+  async updateTask(id: number, updates: Partial<Task>): Promise<Task | undefined> {
+    const [task] = await db
+      .update(tasks)
+      .set(updates)
+      .where(eq(tasks.id, id))
+      .returning();
+    return task || undefined;
+  }
+
+  // CUSTOM VIEW METHODS
+  async getCustomViews(userId: number): Promise<CustomView[]> {
+    return await db.select().from(customViews)
+      .where(eq(customViews.userId, userId))
+      .orderBy(customViews.name);
+  }
+
+  async getCustomView(id: number): Promise<CustomView | undefined> {
+    const [view] = await db.select().from(customViews).where(eq(customViews.id, id));
+    return view || undefined;
+  }
+
+  async createCustomView(insertView: InsertCustomView): Promise<CustomView> {
+    const [view] = await db
+      .insert(customViews)
+      .values(insertView)
+      .returning();
+    return view;
+  }
+
+  async updateCustomView(id: number, updates: Partial<CustomView>): Promise<CustomView | undefined> {
+    const [view] = await db
+      .update(customViews)
+      .set(updates)
+      .where(eq(customViews.id, id))
+      .returning();
+    return view || undefined;
+  }
+
+  async deleteCustomView(id: number): Promise<boolean> {
+    const result = await db.delete(customViews).where(eq(customViews.id, id));
+    return result.rowCount > 0;
+  }
+}
+
+export const storage = new DatabaseStorage();
